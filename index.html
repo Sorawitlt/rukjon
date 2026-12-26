@@ -343,6 +343,7 @@ td.n,th.n{text-align:right}
   <section id="stats">
     <div class="top"><h2>สถิติ</h2><span class="sub" id="st-sub"></span></div>
     <div class="pfcard" id="st-pf"></div>
+    <div class="pfcard" id="cloud-row" hidden style="flex-wrap:wrap"></div>
     <div class="chips vswitch" id="st-v"></div>
     <div class="chips vswitch" id="st-m" style="margin-bottom:14px"></div>
     <div id="st-body"></div>
@@ -2202,7 +2203,7 @@ const VNAME = { ch: 'หมากรุกสากล', mk: 'หมากรุ
 /* ---------- storage ---------- */
 const KEY = 'rukpen.v1';
 let S = { view: 'play', game: null, stats: {}, history: [], lessons: {}, puzzles: {}, flip: false, learnV: 'ch', pzV: 'ch', stV: 'all', stM: 'all', pref: null, daily: null, mistakes: [] };
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} try { if (typeof HASCLOUD !== 'undefined' && HASCLOUD) CLOUD.dirty(); } catch (e) {} }
 function loadSaved(extra) {
   let got = false;
   try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && typeof x === 'object') { Object.assign(S, x); got = true; } } catch (e) {}
@@ -2882,9 +2883,127 @@ var NET = (function () {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) NET.wake(); });
 window.addEventListener('online', () => NET.wake());
 
+/* Google sign-in and cloud save through Firebase (only in the build for outside Claude, and only once a Firebase config is set).
+   One Firestore document per player: players/{uid}. Local data stays the working copy; it is merged with the cloud copy at sign-in
+   and pushed a few seconds after each change. */
+var CLOUD = (function () {
+  const CFG = {"apiKey": "AIzaSyD3KRMtbTL914DR5UdC57N7CI-Oi2q1pF4", "authDomain": "rukjon.firebaseapp.com", "projectId": "rukjon", "storageBucket": "rukjon.firebasestorage.app", "messagingSenderId": "165758056863", "appId": "1:165758056863:web:b7f3a7dda2bafd418525aa"};
+  const VER = '13.5.1', BASE = 'https://www.gstatic.com/firebasejs/' + VER + '/';
+  let fb = null, loading = null, user = null, busy = false, msg = '', pushT = null, lastPushed = '', ready = false;
+  const on = () => !!(CFG && CFG.apiKey && CFG.projectId);
+  const uidId = u => String(u || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16).padEnd(6, '0');
+  const ERR = {
+    'auth/unauthorized-domain': 'เว็บนี้ยังไม่ได้อยู่ในรายชื่อโดเมนที่อนุญาตของ Firebase',
+    'auth/network-request-failed': 'เชื่อมต่อไม่ได้ ลองเช็กเน็ตแล้วกดใหม่',
+    'auth/operation-not-allowed': 'ยังไม่ได้เปิดการล็อกอินด้วย Google ใน Firebase',
+    'auth/configuration-not-found': 'ยังไม่ได้เปิดการล็อกอินด้วย Google ใน Firebase',
+    'permission-denied': 'Firebase ไม่ยอมให้บันทึก ลองเช็กกฎของ Firestore'
+  };
+  const errText = e => ERR[e && e.code] || 'ล็อกอินไม่สำเร็จ (' + String(e && (e.code || e.message) || e).slice(0, 60) + ')';
+
+  /* ----- merge two copies of the player data ----- */
+  function merge(L, R) {
+    R = R || {}; const out = {};
+    const hk = h => [h.t || 0, h.v, h.r, h.mode, h.level, h.n].join('|');
+    const H = new Map(); [...(R.history || []), ...(L.history || [])].forEach(h => { if (h && typeof h === 'object') H.set(hk(h), h); });
+    out.history = [...H.values()].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-300);
+    out.lessons = Object.assign({}, R.lessons || {}, L.lessons || {});
+    out.puzzles = {}; for (const k of new Set([...Object.keys(R.puzzles || {}), ...Object.keys(L.puzzles || {})])) { const a = (L.puzzles || {})[k] || {}, b = (R.puzzles || {})[k] || {}; out.puzzles[k] = Object.assign({}, b, a, { ok: !!(a.ok || b.ok) }); }
+    const M = new Map(); [...(R.mistakes || []), ...(L.mistakes || [])].forEach(x => { if (!x || !x.id) return; const o = M.get(x.id); M.set(x.id, o ? Object.assign({}, o, x, { fixed: !!(o.fixed || x.fixed) }) : x); });
+    out.mistakes = [...M.values()].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-100);
+    out.friends = {}; for (const k of new Set([...Object.keys(R.friends || {}), ...Object.keys(L.friends || {})])) { const a = (L.friends || {})[k] || {}, b = (R.friends || {})[k] || {}, nw = (a.t || 0) >= (b.t || 0) ? a : b; out.friends[k] = { name: nw.name, av: nw.av, t: Math.max(a.t || 0, b.t || 0), w: Math.max(a.w || 0, b.w || 0), l: Math.max(a.l || 0, b.l || 0), d: Math.max(a.d || 0, b.d || 0) }; }
+    const rl = L.rating, rr = R.rating; out.rating = rl && rr ? ((rr.n || 0) > (rl.n || 0) ? rr : rl) : rl || rr || null;
+    const dl = L.daily || {}, dr = R.daily || {}; out.daily = (dr.last || '') > (dl.last || '') ? Object.assign({}, dr, { best: Math.max(dl.best || 0, dr.best || 0) }) : Object.assign({}, dl, { best: Math.max(dl.best || 0, dr.best || 0) });
+    out.profile = R.profile || L.profile || null;
+    return out;
+  }
+  const payload = () => ({ v: 1, t: Date.now(), profile: S.profile || null, history: S.history || [], lessons: S.lessons || {}, puzzles: S.puzzles || {}, mistakes: S.mistakes || [], friends: S.friends || {}, rating: S.rating || null, daily: S.daily || null });
+
+  /* ----- Firebase ----- */
+  async function load() {
+    if (fb) return fb; if (loading) return loading;
+    loading = (async () => {
+      const imp = window.RUK_FB_LOADER || (n => import(BASE + 'firebase-' + n + '.js'));
+      const [A, U, F] = await Promise.all([imp('app'), imp('auth'), imp('firestore')]);
+      const app = A.initializeApp(CFG), auth = U.getAuth(app), db = F.getFirestore(app);
+      try { U.useDeviceLanguage && U.useDeviceLanguage(auth); } catch (e) {}
+      fb = { U, F, auth, db };
+      U.onAuthStateChanged(auth, u => { user = u || null; if (user) { S.cloud = { email: user.email || '', name: user.displayName || '' }; pull(); } else { ready = false; if (S.cloud) { delete S.cloud; save(); } } render(); });
+      try { await U.getRedirectResult(auth); } catch (e) { msg = errText(e); render(); }
+      return fb;
+    })();
+    try { return await loading; } catch (e) { loading = null; throw e; }
+  }
+  async function pull() {
+    if (!user || !fb) return;
+    const { F, db } = fb, ref = F.doc(db, 'players', user.uid);
+    busy = true; msg = 'กำลังซิงก์สถิติ'; render();
+    try {
+      const snap = await F.getDoc(ref);
+      const remote = snap.exists() ? snap.data() : null;
+      const m = merge(payload(), remote);
+      Object.assign(S, { history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
+      const p = cleanPf(m.profile) || (S.profile ? cleanPf(S.profile) : null);
+      if (p) S.profile = Object.assign(p, { id: uidId(user.uid) });
+      save(); ready = true; msg = '';
+      await pushNow();
+      try { renderPlay(); } catch (e) {}
+      if (S.view === 'stats') renderStats();
+      if (!S.profile) openProfile(null, 'ล็อกอินแล้ว ตั้งชื่อกับรูปที่จะใช้กับบัญชีนี้ ทุกเครื่องที่ล็อกอินจะใช้ชื่อเดียวกัน');
+      if (typeof HASNET !== 'undefined' && HASNET) NET.sendProfile();
+    } catch (e) { msg = errText(e); }
+    busy = false; render();
+  }
+  async function pushNow() {
+    clearTimeout(pushT); pushT = null;
+    if (!user || !fb || !ready) return;
+    const data = payload(), key = JSON.stringify(Object.assign({}, data, { t: 0 }));
+    if (key === lastPushed) return;
+    try { await fb.F.setDoc(fb.F.doc(fb.db, 'players', user.uid), data); lastPushed = key; if (msg) { msg = ''; render(); } }
+    catch (e) { msg = errText(e); render(); }
+  }
+  function dirty() { if (user && ready && !pushT) pushT = setTimeout(pushNow, 4000); }
+  async function signIn() {
+    if (!on()) return; msg = 'กำลังเปิดหน้าล็อกอิน'; busy = true; render();
+    try {
+      const { U, auth } = await load();
+      const prov = new U.GoogleAuthProvider(); try { prov.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      try { await U.signInWithPopup(auth, prov); msg = ''; }
+      catch (e) {
+        if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || '')) { await U.signInWithRedirect(auth, prov); return; }
+        msg = e && e.code === 'auth/popup-closed-by-user' ? '' : errText(e);
+      }
+    } catch (e) { msg = 'โหลดระบบล็อกอินไม่ได้ ลองเช็กเน็ตแล้วกดใหม่'; }
+    busy = false; render();
+  }
+  async function signOut() { if (!fb) return; await pushNow(); try { await fb.U.signOut(fb.auth); } catch (e) {} user = null; ready = false; delete S.cloud; save(); msg = 'ออกจากระบบแล้ว สถิติในเครื่องนี้ยังอยู่'; render(); }
+
+  /* ----- the row on the stats page ----- */
+  function render() {
+    const el = document.getElementById('cloud-row'); if (!el) return;
+    if (!on()) { el.hidden = true; return; }
+    el.hidden = false;
+    const who = user ? (user.email || user.displayName || 'บัญชี Google') : S.cloud ? S.cloud.email : '';
+    el.innerHTML = user
+      ? `<span class="sub">☁️ ซิงก์สถิติกับ <b>${esc(who)}</b> ทุกเครื่องที่ล็อกอินบัญชีนี้</span><button class="btn" type="button" id="cl-out">ออกจากระบบ</button>`
+      : `<span class="sub">ล็อกอินด้วย Google เพื่อเก็บสถิติ บทเรียน และโจทย์ไว้ ใช้ต่อได้ทุกเครื่อง</span><button class="btn p" type="button" id="cl-in"${busy ? ' disabled' : ''}>ล็อกอินด้วย Google</button>`;
+    if (msg) el.innerHTML += `<p class="note" style="margin:0;width:100%">${esc(msg)}</p>`;
+    const i = document.getElementById('cl-in'), o = document.getElementById('cl-out');
+    if (i) i.onclick = signIn; if (o) o.onclick = signOut;
+  }
+  function boot() {
+    render();
+    if (on() && S.cloud) load().catch(() => { msg = 'ยังต่อระบบซิงก์ไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน'; render(); });
+    addEventListener('online', () => { if (user) pull(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pushNow(); });
+  }
+  return { on, boot, render, dirty, pushNow, signIn, signOut, merge, signedIn: () => !!user, _uidId: uidId };
+})();
+
 const isPvp = () => G().opp === 'human';
 const isNet = () => G().opp === 'net';
 const HASNET = typeof NET !== 'undefined';
+const HASCLOUD = typeof CLOUD !== 'undefined' && CLOUD.on();
 function meColor() { const g = G(); if (g.opp === 'human') return g.rot && gpos ? gpos.turn : WHITE; return g.me === 'b' ? BLACK : WHITE; }
 function isPractice() { return G().mode !== 'rated' && G().mode !== 'net'; }
 function canPlay() { return !thinking && !G().over && !rv && !pendConfirm && (isPvp() || gpos.turn === meColor()) && (!isNet() || (HASNET && NET.live())); }
@@ -3576,6 +3695,7 @@ function renderStats() {
   $('st-pf').innerHTML = P ? `<span class="big" aria-hidden="true">${P.av}</span><div class="nm"><b>${esc(P.name)}</b><span class="sub">โปรไฟล์ในเครื่องนี้ เพื่อนเห็นชื่อนี้ตอนเล่นออนไลน์</span></div><button class="btn" type="button" id="st-pf-ed">แก้ไข</button>`
     : `<span class="big" aria-hidden="true">👤</span><div class="nm"><b>ยังไม่มีโปรไฟล์</b><span class="sub">ตั้งชื่อกับรูป เพื่อนจะเห็นตอนเล่นออนไลน์</span></div><button class="btn p" type="button" id="st-pf-ed">ตั้งโปรไฟล์</button>`;
   $('st-pf-ed').onclick = () => openProfile();
+  if (HASCLOUD) CLOUD.render();
   const FR = Object.values(S.friends && typeof S.friends === 'object' ? S.friends : {}).filter(f => f && f.name).sort((a, b) => (b.t || 0) - (a.t || 0));
   $('st-fr').innerHTML = FR.length ? '<h3>เพื่อนที่เคยเล่นออนไลน์ด้วย</h3><ul class="frl">' + FR.slice(0, 30).map(f => `<li><span class="a" aria-hidden="true">${AVS.includes(f.av) ? f.av : '👤'}</span><span class="n">${esc(cleanName(f.name))}</span><span class="sub">ชนะ ${f.w || 0} · แพ้ ${f.l || 0} · เสมอ ${f.d || 0}</span></li>`).join('') + '</ul>' : '';
   const H = S.history.filter(h => (S.stV === 'all' || !S.stV || h.v === S.stV) && (S.stM === 'all' || !S.stM || h.mode === S.stM));
@@ -3620,6 +3740,7 @@ function start(data) {
   AU.pref(); renderAudioBtns(); applyTone(); apply2dTheme();
   renderPlay(); aiTurn();
   if (HASNET) NET.boot();
+  if (HASCLOUD) CLOUD.boot();
   const qLesson = (() => { try { return new URLSearchParams(location.search).get('lesson'); } catch (e) { return null; } })();
   if (qLesson && findLesson(qLesson)[0]) { openLesson(qLesson, 0); S.view = 'learn'; }
   else if (S.lessonAt && findLesson(S.lessonAt.id)[0]) openLesson(S.lessonAt.id, S.lessonAt.step); else renderLessonList();
