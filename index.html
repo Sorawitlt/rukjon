@@ -1617,7 +1617,11 @@ function analyze(pos, played, opt) {
     else sPlayed = -s.think(pos, { time: opt.time || 900, depth: Math.max(1, d - 1) }).score;
     pos.unmake();
   }
-  return { best: best ? pos.uci(best) : '', bestSan: best ? pos.san(best, legal) : '', sBest, sPlayed, depth: d, same: pm === best };
+  let why = '', whyBad = '';
+  if (opt.explain !== false) {
+    try { why = best ? explainGood(pos, best) : ''; if (pm && pm !== best && sBest - sPlayed >= 60) whyBad = explainBad(pos, pm, best); } catch (e) { why = ''; whyBad = ''; }
+  }
+  return { best: best ? pos.uci(best) : '', bestSan: best ? pos.san(best, legal) : '', sBest, sPlayed, depth: d, same: pm === best, why, whyBad };
 }
 
 /* Makruk counting rules, replayed from the start of a game */
@@ -1656,7 +1660,155 @@ function mkCount(start, moves) {
   return st ? { kind: st.kind, side: st.side, n: st.n, limit: st.limit, draw } : null;
 }
 
-const api = { Pos, Searcher, START, MK_START, mkCount, analyze, KHON, MET, PROMO, sqName, sqNameTh, FILES_TH, sqIdx, LEVELS, choose, MATE, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, WHITE, BLACK, mFrom, mTo, mPromo, mFlag };
+/* ---------- plain-language reasons for a move (Thai) ---------- */
+const sp = s => s.replace(/[+#]/g, '');
+const PN = { ch: ['', 'เบี้ย', 'ม้า', 'บิชอป', 'เรือ', 'ควีน', 'คิง', ''], mk: ['', 'เบี้ย', 'ม้า', 'โคน', 'เรือ', 'เม็ด', 'ขุน', 'เบี้ยหงาย'] };
+function xMat(pos, side) { let s = 0; for (let i = 0; i < 64; i++) { const p = pos.b[i]; if (p && (p & 24) === side && (p & 7) !== KING) s += pos.val[p & 7]; } return s; }
+const xBal = (pos, us) => xMat(pos, us) - xMat(pos, us ^ 24);
+function xAs(pos, side) { // same board, `side` to move (no en passant)
+  if (pos.turn === side) return pos.clone();
+  const f = pos.fen().split(' '); f[1] = side === WHITE ? 'w' : 'b'; f[3] = '-';
+  try { return new Pos(f.join(' '), pos.v); } catch (e) { return null; }
+}
+/* enemy pieces that `side` could win now: undefended, or worth clearly more than the attacker */
+function xTargets(pos, side) {
+  const q = xAs(pos, side); if (!q) return [];
+  const them = side ^ 24, out = {};
+  for (const m of q.gen([])) {
+    const from = m & 63, to = (m >> 6) & 63, t = q.b[to];
+    if (!t || (t & 24) !== them || (t & 7) === KING) continue;
+    const v = q.val[t & 7], a = q.val[q.b[from] & 7], def = q.attacked(to, them);
+    const gain = def ? v - ((q.b[from] & 7) === KING ? 9999 : a) : v;
+    if (gain >= 60 && (!out[to] || out[to].gain < gain)) out[to] = { sq: to, type: t & 7, gain, from };
+  }
+  return Object.values(out).sort((a, b) => b.gain - a.gain);
+}
+function xNames(pos) { const N = PN[pos.v], SQ = pos.mk ? sqNameTh : sqName; return { N, SQ, nm: (t, s) => N[t] + ' ' + SQ(s) + ' ', mate: pos.mk ? 'จน' : 'รุกฆาต' }; }
+/* play the best line a few plies ahead and return the material balance for `us` */
+function xLine(pos, us, S, plies) {
+  let n = 0; const seq = [];
+  for (; n < plies; n++) {
+    if (!pos.legal().length) break;
+    const r = S.think(pos, { depth: 3, nodes: 15000 });
+    if (!r.move) break;
+    seq.push(r.move); pos.make(r.move);
+  }
+  const b = xBal(pos, us);
+  for (let i = 0; i < n; i++) pos.unmake();
+  return b;
+}
+/* what one move does right now: check, fork, threat (pos is before the move) */
+function xTactic(pos, m) {
+  const X = xNames(pos), us = pos.turn, to = (m >> 6) & 63;
+  pos.make(m);
+  const chk = pos.inCheck(), mine = xTargets(pos, us).filter(t => t.from === to);
+  pos.unmake();
+  if (chk && mine.length) return 'รุกพร้อมจับ' + X.nm(mine[0].type, mine[0].sq);
+  if (mine.length >= 2) return 'จับ' + X.nm(mine[0].type, mine[0].sq) + 'กับ' + X.nm(mine[1].type, mine[1].sq) + 'พร้อมกัน';
+  if (mine.length) return 'ขู่กิน' + X.nm(mine[0].type, mine[0].sq);
+  if (chk) return 'รุก';
+  return '';
+}
+let shared3 = null;
+function explainGood(pos, m, S) {
+  S = S || (shared3 = shared3 || new Searcher());
+  const X = xNames(pos), us = pos.turn, them = us ^ 24, legal = pos.legal();
+  if (!m || !legal.includes(m)) return '';
+  const from = m & 63, to = (m >> 6) & 63, flag = m >> 15, moved = pos.b[from] & 7;
+  const capT = pos.b[to] ? pos.b[to] & 7 : (flag & 1) ? PAWN : 0;
+  const before = xBal(pos, us);
+  const threatened = xTargets(pos, them);
+  pos.make(m);
+  const done = () => pos.unmake();
+  if (!pos.legal().length) { const mate = pos.inCheck(); done(); return mate ? X.mate + ' ชนะเกมทันที' : ''; }
+  const r = S.think(pos, { depth: 5, nodes: 60000 });
+  const sc = -r.score;
+  if (sc > MATE - 1000) { const n = Math.ceil((MATE - sc) / 2); done(); return 'บังคับให้' + X.mate + 'ได้ใน ' + n + ' ตา อีกฝ่ายหนีไม่พ้น'; }
+  const after = xLine(pos, us, S, 6), gain = after - before;
+  const chk = pos.inCheck(), recap = capT && pos.attacked(to, them);
+  const still = xTargets(pos, them);
+  let trap = '';
+  if (capT && recap && gain >= pos.val[capT] - 60) {
+    // they can take back, but it costs them: show what happens
+    const rc = pos.legal().filter(x => ((x >> 6) & 63) === to).sort((a, b) => pos.val[pos.b[a & 63] & 7] - pos.val[pos.b[b & 63] & 7]);
+    const k = rc.find(x => (pos.b[x & 63] & 7) === KING) || rc[0];
+    if (k) {
+      const who = X.N[pos.b[k & 63] & 7];
+      pos.make(k);
+      const rr = S.think(pos, { depth: 4, nodes: 40000 });
+      if (rr.move) { const tac = xTactic(pos, rr.move); if (tac) trap = 'ถ้าอีกฝ่ายเอา' + who + 'กินคืน จะเดิน ' + sp(pos.san(rr.move)) + ' ' + tac + ' ได้'; }
+      pos.unmake();
+    }
+  }
+  done();
+  const parts = [];
+  if ((m >> 12) & 7) parts.push(pos.mk ? 'เบี้ยหงายเป็นเม็ด' : 'เลื่อนเบี้ยเป็น' + X.N[(m >> 12) & 7]);
+  if (capT) {
+    const what = X.nm(capT, (flag & 1) ? to + (us === WHITE ? 8 : -8) : to);
+    if (!recap) parts.push('กิน' + what + 'ได้ฟรี ไม่มีหมากกินคืน');
+    else if (gain >= pos.val[capT] - 60) parts.push('กิน' + what + 'ได้ฟรี');
+    else if (gain >= 60) parts.push('กิน' + what + 'แลกกันแล้วยังได้หมากเปรียบ');
+    else if (gain > -60 && pos.val[capT] - pos.val[moved] > 100) parts.push('กิน' + what + 'แล้วอีกฝ่ายได้หมากคืนพอๆ กัน');
+    else if (gain > -60) parts.push('แลก' + X.N[moved] + 'กับ' + X.N[capT] + (before >= 150 ? ' ตอนนำอยู่ แลกหมากให้น้อยลงจะชนะง่ายขึ้น' : before <= -150 ? '' : ''));
+    if (trap) parts.push(trap);
+  }
+  if (!capT || !trap) {
+    const tac = xTactic(pos, m);
+    if (tac && !(capT && tac.startsWith('ขู่'))) parts.push(tac === 'รุก' && !capT ? 'รุก ให้อีกฝ่ายต้องแก้ก่อน' : tac);
+  }
+  if (threatened.length && !parts.length) {
+    const t = threatened[0], left = !still.some(x => x.sq === t.sq) || t.sq === from;
+    if (left) parts.push(t.sq === from ? 'พา' + X.nm(t.type, t.sq) + 'หนีจากที่โดนจับ' : 'กัน' + X.nm(t.type, t.sq) + 'ไม่ให้โดนกินฟรี');
+  }
+  if (!parts.length && gain >= 90) parts.push('อีกไม่กี่ตาจะได้หมากเปรียบ');
+  if (!parts.length && (flag & 2)) parts.push('เข้าป้อม ให้คิงปลอดภัยและเรือออกมาช่วยได้');
+  if (!parts.length && sc - before >= 250 && before < 150) parts.push('ได้เปรียบชัดจากตำแหน่งหมาก');
+  if (!parts.length && capT) parts.push('กิน' + X.nm(capT, to) + 'ตามแผนที่ AI คิดไว้หลายตาข้างหน้า');
+  if (!parts.length) {
+    const mob = (q, sq) => q ? q.gen([]).filter(x => (x & 63) === sq).length : 0;
+    const m0 = mob(pos, from); pos.make(m); const q1 = xAs(pos, us); const m1 = mob(q1, to); pos.unmake();
+    const fileFree = f => { for (let r = 0; r < 8; r++) if ((pos.b[r * 8 + f] & 7) === PAWN) return false; return true; };
+    if (moved === ROOK && (from & 7) !== (to & 7) && fileFree(to & 7)) parts.push('เอาเรือเข้าตาที่ไม่มีเบี้ยขวาง เดินได้ไกลขึ้น');
+    else if (moved !== PAWN && moved !== KING && m1 - m0 >= 3) parts.push('ย้าย' + X.N[moved] + 'ไปช่องที่เดินได้มากขึ้น ' + m0 + ' เป็น ' + m1 + ' ทาง');
+  }
+  if (!parts.length) {
+    const home = us === WHITE ? (from >> 3) >= 6 : (from >> 3) <= 1;
+    if (home && moved !== PAWN && moved !== KING && pos.full <= 12) parts.push('ออกหมากจากแถวหลัง ให้พร้อมสู้');
+    else if (moved === PAWN && pos.full <= 10 && (to & 7) >= 2 && (to & 7) <= 5) parts.push('เดินเบี้ยกลางกระดาน เพื่อคุมพื้นที่และเปิดทางให้หมากตัวอื่นออก');
+    else if (moved === PAWN && (us === WHITE ? 8 - (to >> 3) : (to >> 3) + 1) >= 5) parts.push('ดันเบี้ยเข้าแดนอีกฝ่าย เพิ่มพื้นที่ให้หมากของเรา');
+    else parts.push('ยังไม่มีอะไรให้กินหรือขู่ในตานี้ จึงวางหมากให้ดีขึ้นโดยไม่เปิดจุดอ่อนให้อีกฝ่าย');
+  }
+  return parts.slice(0, 2).map(x => x.replace(/\s+/g, ' ').trim()).join(' · ');
+}
+function explainBad(pos, played, best, S) {
+  S = S || (shared3 = shared3 || new Searcher());
+  const X = xNames(pos), us = pos.turn, legal = pos.legal();
+  if (!played || !legal.includes(played)) return '';
+  const before = xBal(pos, us), to = (played >> 6) & 63, movedT = pos.b[played & 63] & 7;
+  let bestGain = 0;
+  if (best && legal.includes(best)) { pos.make(best); bestGain = xLine(pos, us, S, 5) - before; pos.unmake(); }
+  pos.make(played);
+  let out = '';
+  if (pos.legal().length) {
+    const r = S.think(pos, { depth: 5, nodes: 60000 });
+    if (r.score > MATE - 1000) { const n = Math.ceil((MATE - r.score) / 2); out = 'เปิดให้อีกฝ่าย' + X.mate + (n <= 1 ? 'ได้ทันที' : 'ได้ใน ' + n + ' ตา'); }
+    else if (r.move) {
+      const after = xLine(pos, us, S, 6), loss = before - after;
+      const rto = (r.move >> 6) & 63, cap = pos.b[rto] & 7, rsan = sp(pos.san(r.move));
+      if (loss >= 90) {
+        if (cap && rto === to) out = 'เดิน' + X.N[movedT] + 'ไปช่องที่โดนกินได้ อีกฝ่ายตอบ ' + rsan;
+        else if (cap) out = 'อีกฝ่ายกิน' + X.nm(cap, rto) + 'ได้ด้วย ' + rsan;
+        else { const tac = xTactic(pos, r.move); out = 'อีกฝ่ายตอบ ' + rsan + (tac ? ' ' + tac : '') + ' แล้วจะได้หมากเปรียบ'; }
+      }
+    }
+  }
+  pos.unmake();
+  out = out.replace(/\s+/g, ' ').trim();
+  if (!out && best && bestGain >= 90) { const g = explainGood(pos, best, S); out = 'พลาดโอกาส ' + sp(pos.san(best, legal)) + (g ? ' ซึ่ง' + g : ''); }
+  return out;
+}
+
+const api = { Pos, explainGood, explainBad, Searcher, START, MK_START, mkCount, analyze, KHON, MET, PROMO, sqName, sqNameTh, FILES_TH, sqIdx, LEVELS, choose, MATE, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, WHITE, BLACK, mFrom, mTo, mPromo, mFlag };
 root.RukEngine = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -2096,8 +2248,9 @@ function judge(a) {
   const loss = Math.max(0, winP(a.sBest) - winP(a.sPlayed));
   const acc = a.same ? 100 : Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
   const cls = (a.same || loss < 0.6) ? 'best' : loss <= 2 ? 'great' : loss <= 5 ? 'good' : loss <= 10 ? 'ok' : loss <= 20 ? 'inacc' : loss <= 30 ? 'mistake' : 'blunder';
-  return { acc: Math.round(acc), cls, loss: Math.round(loss * 10) / 10, best: a.best, bestSan: a.bestSan, same: a.same };
+  return { acc: Math.round(acc), cls, loss: Math.round(loss * 10) / 10, best: a.best, bestSan: a.bestSan, same: a.same, why: a.why || '', whyBad: cls === 'best' || !a.whyBad || a.whyBad.startsWith('พลาดโอกาส') ? '' : a.whyBad };
 }
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const accCol = a => a >= 90 ? '#8fe3a0' : a >= 75 ? '#ffd36b' : a >= 55 ? '#ffab73' : '#ff7d6b';
 
 /* ---------- look: board themes, 2D or 3D, app colours ---------- */
@@ -2260,7 +2413,7 @@ function makeBoard(host, cfg) {
 const uciSq = u => [sqIdx(u.slice(0, 2)), sqIdx(u.slice(2, 4))];
 
 /* ---------- workers: one plays, one judges ---------- */
-const WSRC = $('eng').textContent + '\n;self.onmessage=function(e){var d=e.data,R=self.RukEngine,p=new R.Pos(d.start,d.v);for(var i=0;i<d.moves.length;i++)p.make(p.fromUci(d.moves[i]));var out;if(d.kind==="analyze"){out=R.analyze(p,d.played,{time:d.time});}else{var r;if(d.kind==="hint"){self.hs=self.hs||new R.Searcher();r=self.hs.think(p,{time:d.time||1200});}else if(d.kind==="score"){self.ss=self.ss||new R.Searcher();r=self.ss.think(p,{time:d.time||250});}else r=R.choose(p,d.level,undefined,d.style,d.tlimit);out={uci:r.move?p.uci(r.move):"",score:r.score,depth:r.depth};}out.id=d.id;self.postMessage(out);};';
+const WSRC = $('eng').textContent + '\n;self.onmessage=function(e){var d=e.data,R=self.RukEngine,p=new R.Pos(d.start,d.v);for(var i=0;i<d.moves.length;i++)p.make(p.fromUci(d.moves[i]));var out;if(d.kind==="analyze"){out=R.analyze(p,d.played,{time:d.time});}else{var r;if(d.kind==="hint"){self.hs=self.hs||new R.Searcher();r=self.hs.think(p,{time:d.time||1200});}else if(d.kind==="score"){self.ss=self.ss||new R.Searcher();r=self.ss.think(p,{time:d.time||250});}else r=R.choose(p,d.level,undefined,d.style,d.tlimit);out={uci:r.move?p.uci(r.move):"",score:r.score,depth:r.depth};if(d.kind==="hint"&&r.move){try{out.why=R.explainGood(p,r.move);}catch(x){}}}out.id=d.id;self.postMessage(out);};';
 function mkWorker() {
   try {
     const w = new Worker(URL.createObjectURL(new Blob([WSRC], { type: 'text/javascript' })));
@@ -2280,7 +2433,8 @@ function ask(W, msg) {
       const p = new Pos(msg.start, msg.v); msg.moves.forEach(u => p.make(p.fromUci(u)));
       if (msg.kind === 'analyze') { const a = E.analyze(p, msg.played, { time: Math.min(msg.time || 600, 600) }); a.id = id; return res(a); }
       const r = msg.kind === 'hint' || msg.kind === 'score' ? new E.Searcher().think(p, { time: msg.time || 800 }) : E.choose(p, msg.level, undefined, msg.style, msg.tlimit);
-      res({ id, uci: r.move ? p.uci(r.move) : '', score: r.score });
+      let why = ''; if (msg.kind === 'hint' && r.move) { try { why = E.explainGood(p, r.move); } catch (x) { } }
+      res({ id, uci: r.move ? p.uci(r.move) : '', score: r.score, why });
     }, 30);
   });
 }
@@ -2447,7 +2601,7 @@ const TCS = [['none', 'ไม่จับเวลา'], ['3+2', '3 นาที
 const AI_ELO = [600, 900, 1200, 1600, 2000];
 const REASON = { time: 'หมดเวลา', mate: 'รุกฆาต', stalemate: 'อับ เดินไม่ได้แต่ไม่โดนรุก', material: 'หมากเหลือไม่พอรุกฆาต', fifty: 'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย', repetition: 'ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง', count: 'นับศักดิ์ครบแล้วยังไม่จน', resign: 'ยอมแพ้' };
 const pb = makeBoard($('play-board'), { onMove: u => playerMove(u), onPremove: u => { premove = u; renderPlay(); }, canPick: () => canPlay() || canPremove() });
-let gpos, gtoken = 0, thinking = false, hintArrow = null, hintSan = '', anaToken = 0, freshAnim = false, premove = null, pendConfirm = null, rv = null;
+let gpos, gtoken = 0, thinking = false, hintArrow = null, hintSan = '', hintWhy = '', anaToken = 0, freshAnim = false, premove = null, pendConfirm = null, rv = null;
 function parseTc(k) { const m = /^(\d+)\+(\d+)$/.exec(k || ''); return m ? { b: +m[1] * 60000, i: +m[2] * 1000, k } : null; }
 function newGameState(v, mode, level, me, x) {
   x = x || {}; const tc = parseTc(x.tc);
@@ -2761,10 +2915,10 @@ function renderPlay() {
     g.over = null;
     const who = c => pvp ? sideName(c) : c === meColor() ? 'คุณ' : opN;
     const cnt = st.count ? ` · ${st.count.kind === 'piece' ? 'นับศักดิ์หมาก' : 'นับศักดิ์กระดาน'} ${st.count.n}/${st.count.limit} (${who(st.count.side)}นับ)` : '';
-    if (pvp) { sEl.textContent = 'ตา' + sideName(gpos.turn) + (st.check ? ' โดนรุก!' : ''); sub.textContent = (hintArrow ? 'ตาที่ดี: ' + hintSan : 'แตะหรือลากหมากเพื่อเดิน') + cnt; }
+    if (pvp) { sEl.textContent = 'ตา' + sideName(gpos.turn) + (st.check ? ' โดนรุก!' : ''); sub.textContent = (hintArrow ? 'ตาที่ดี: ' + hintSan + (hintWhy ? ' · ' + hintWhy : '') : 'แตะหรือลากหมากเพื่อเดิน') + cnt; }
     else if (isNet() && !(HASNET && NET.live())) { sEl.textContent = gpos.turn === meColor() ? 'ตาคุณเดิน' : 'ตาเพื่อน'; sub.textContent = 'รอเชื่อมต่อกับเพื่อนก่อนจึงเดินได้' + cnt; }
     else if (thinking) { sEl.textContent = 'AI กำลังคิด'; sub.textContent = premove ? 'จองตาเดินไว้แล้ว จะเดินทันทีถ้ายังเดินได้ (แตะช่องว่างเพื่อยกเลิก)' : 'จะจองตาเดินล่วงหน้าก็ได้' + cnt; }
-    else if (gpos.turn === meColor()) { sEl.textContent = pendConfirm ? 'ยืนยันตานี้ไหม' : st.check ? (mk ? 'คุณโดนรุก! ต้องแก้' : 'คุณโดนรุก! ต้องแก้รุก') : 'ตาคุณเดิน'; sub.textContent = (hintArrow ? 'ตาที่ดี: ' + hintSan : 'แตะหรือลากหมากของคุณเพื่อเดิน') + cnt; }
+    else if (gpos.turn === meColor()) { sEl.textContent = pendConfirm ? 'ยืนยันตานี้ไหม' : st.check ? (mk ? 'คุณโดนรุก! ต้องแก้' : 'คุณโดนรุก! ต้องแก้รุก') : 'ตาคุณเดิน'; sub.textContent = (hintArrow ? 'ตาที่ดี: ' + hintSan + (hintWhy ? ' · ' + hintWhy : '') : 'แตะหรือลากหมากของคุณเพื่อเดิน') + cnt; }
     else { sEl.textContent = 'ตา' + opN; sub.textContent = isNet() ? 'รอเพื่อนเดิน' + cnt : cnt.slice(3); }
   }
   $('confirm').hidden = !pendConfirm || !!st.over;
@@ -2799,8 +2953,11 @@ function renderVerdict(st, ev, lastMine) {
   } else if (prac && ev && lastMine >= g.moves.length - 2) {
     const c = CLS[CI[ev.cls]];
     h += `<p><span class="badge" style="background:${c.col}">${c.sym} ${c.name}</span> <span class="sub">ความแม่นยำตานี้ ${ev.acc}%</span></p>`;
-    if (ev.cls === 'best') h += `<p class="sub">${ev.same ? 'ตรงกับตาที่ AI เห็นว่าดีที่สุด' : 'ดีเท่ากับตาที่ดีที่สุด (' + ev.bestSan + ')'}</p>`;
-    else h += `<p class="sub">ตาที่ดีที่สุดคือ <b style="color:var(--good)">${ev.bestSan}</b> (ลูกศรสีเขียว) แตะ ถอย เพื่อลองใหม่ได้</p>`;
+    if (ev.cls === 'best') h += `<p class="sub">${ev.same ? 'ตรงกับตาที่ AI เห็นว่าดีที่สุด' : 'ดีเท่ากับตาที่ดีที่สุด (' + ev.bestSan + ')'}${ev.same && ev.why ? ' · ' + esc(ev.why) : ''}</p>`;
+    else {
+      if (ev.whyBad) h += `<p class="sub"><b>ตาที่เดิน:</b> ${esc(ev.whyBad)}</p>`;
+      h += `<p class="sub">ตาที่ดีที่สุดคือ <b style="color:var(--good)">${ev.bestSan}</b> (ลูกศรสีเขียว)${ev.why ? ' · ' + esc(ev.why) : ''} แตะ ถอย เพื่อลองใหม่ได้</p>`;
+    }
     if (sum) h += `<div class="meter"><span>เฉลี่ยทั้งเกม</span><div class="bar"><i style="width:${sum.acc}%;background:${accCol(sum.acc)}"></i></div><b>${sum.acc}%</b></div>`;
   } else if (prac && pendingAna) h += '<p class="sub">กำลังตรวจตาที่คุณเดิน</p>';
   else if (isNet() && !st.over) h += '';
@@ -2839,7 +2996,7 @@ function keepMistake(g, ply, jv) {
   const p = new Pos(g.start, g.v); for (const u of g.moves.slice(0, ply)) { const m = p.fromUci(u); if (!m) return; p.make(m); }
   const fen = p.fen(), played = g.moves[ply];
   if (S.mistakes.some(x => x.fen === fen && x.played === played)) return;
-  S.mistakes.push({ id: 'x' + Date.now().toString(36) + ply, v: g.v, fen, played, playedSan: g.sans[ply], best: jv.best, bestSan: jv.bestSan, loss: jv.loss, cls: jv.cls, t: Date.now(), fixed: false });
+  S.mistakes.push({ id: 'x' + Date.now().toString(36) + ply, v: g.v, fen, played, playedSan: g.sans[ply], best: jv.best, bestSan: jv.bestSan, why: jv.why || '', loss: jv.loss, cls: jv.cls, t: Date.now(), fixed: false });
   while (S.mistakes.length > 100) { const i = S.mistakes.findIndex(x => x.fixed); S.mistakes.splice(i >= 0 ? i : 0, 1); }
   save();
 }
@@ -2908,7 +3065,7 @@ $('b-hint').onclick = async () => {
   $('b-hint').disabled = true;
   const r = await ask(W1, { kind: 'hint', v: g.v, start: g.start, moves: g.moves.slice(), time: 1200 });
   if (tok !== gtoken || !r.uci) { renderPlay(); return; }
-  const m = gpos.fromUci(r.uci); hintSan = m ? gpos.san(m) : r.uci;
+  const m = gpos.fromUci(r.uci); hintSan = m ? gpos.san(m) : r.uci; hintWhy = r.why || '';
   hintArrow = uciSq(r.uci); g.hints = (g.hints || 0) + 1; renderPlay();
 };
 $('b-resign').onclick = () => { if (!G().over && G().moves.length) $('rs-sheet').classList.add('on'); };
@@ -3027,7 +3184,7 @@ function renderReview(graphOnly) {
   if (ev) { const c = CLS[CI[ev.cls]]; pb.tag = { sq: last[1], sym: c.sym, col: c.col }; pb.render(); }
   const firstW = new Pos(g.start, g.v).turn === WHITE, num = k => Math.floor((k + (firstW ? 0 : 1)) / 2) + 1;
   let t = R.i ? `ตาที่ ${R.i}/${R.n}: ${num(R.i - 1)}${(R.i - 1 + (firstW ? 0 : 1)) % 2 ? '...' : '.'} ${g.sans[R.i - 1]}` : 'ตำแหน่งเริ่มต้น';
-  if (ev) t += ` · ${CLS[CI[ev.cls]].name} ${ev.acc}%` + (ev.cls !== 'best' && ev.bestSan ? ` · ตาที่ดีกว่าคือ ${ev.bestSan} (ลูกศรเขียว)` : '');
+  if (ev) t += ` · ${CLS[CI[ev.cls]].name} ${ev.acc}%` + (ev.whyBad ? ` · ${ev.whyBad}` : '') + (ev.cls !== 'best' && ev.bestSan ? ` · ตาที่ดีกว่าคือ ${ev.bestSan} (ลูกศรเขียว)` + (ev.why ? ` ${ev.why}` : '') : ev.same && ev.why ? ` · ${ev.why}` : '');
   $('rv-text').textContent = t;
   $('rv-first').disabled = $('rv-prev').disabled = R.i === 0; $('rv-last').disabled = $('rv-next').disabled = R.i === R.n;
 }
@@ -3174,7 +3331,7 @@ const pzOf = v => v === 'mk' ? D.MK_PUZZLES : D.PUZZLES;
 const GOAL = { ch: { mate1: 'รุกฆาตในตาเดียว', mate2: 'รุกฆาตใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' }, mk: { mate1: 'ทำให้จนในตาเดียว', mate2: 'ทำให้จนใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' } };
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function dailyOf(v, key = dayKey()) { const Z = pzOf(v); let h = 7; for (const c of key + v) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Z[h % Z.length]; }
-function mistakeObj(x) { return { id: x.id, lvl: 0, goal: 'fix', fen: x.fen, line: [x.best], played: x.played, hint: 'ในเกม คุณเดิน ' + x.playedSan + ' ซึ่งเสียเปรียบ ลองหาตาอื่น', why: 'ตาที่ดีที่สุดคือ ' + x.bestSan, mist: true }; }
+function mistakeObj(x) { return { id: x.id, lvl: 0, goal: 'fix', fen: x.fen, line: [x.best], played: x.played, hint: 'ในเกม คุณเดิน ' + x.playedSan + ' ซึ่งเสียเปรียบ ลองหาตาอื่น', why: 'ตาที่ดีที่สุดคือ ' + x.bestSan + (x.why ? ' · ' + x.why : ''), mist: true }; }
 const LVL = { ch: { 1: 'ระดับ 1 · รุกฆาตในตาเดียว', 2: 'ระดับ 2 · ยุทธวิธีชนะหมาก', 3: 'ระดับ 3 · รุกฆาตใน 2 ตา' }, mk: { 1: 'ระดับ 1 · จนในตาเดียว', 2: 'ระดับ 2 · หาตาได้หมาก', 3: 'ระดับ 3 · จนใน 2 ตา' } };
 const zb = makeBoard($('pz-board'), { onMove: u => pzMove(u), canPick: () => !pzBusy && !pzDone });
 let pzDaily = '', curPz = null, pv = 'ch', ppos = null, pk = 0, pzDone = false, pzBusy = false, pzHints = 0, pzGen = 0, pzMain = true, pzSide = WHITE;
