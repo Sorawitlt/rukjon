@@ -2826,7 +2826,7 @@ const LV_NOTE = ['เดินมั่วบ้าง เหมาะกับ�
 const LV_FSF = ['เดินพลาดบ่อย เหมาะกับคนเพิ่งเริ่ม', 'เริ่มไม่ปล่อยหมากฟรี แต่ยังพลาดอยู่', 'เล่นเป็นระบบ พลาดน้อยลง', 'เล่นจริงจัง ต้องคิดให้ดี', 'เก่งระดับนักแข่ง'];
 const nLv = () => fsfOk() ? 6 : 5;
 function lvNote(i, style) {
-  if (!fsfOk()) return LV_NOTE[Math.min(4, i)];
+  if (!fsfOk()) return LV_NOTE[Math.min(4, i)] + (typeof FSF !== 'undefined' && FSF.failed() ? ' · เครื่องนี้เปิด Fairy-Stockfish ไม่สำเร็จ (' + FSF.failed().slice(0, 60) + ') จึงใช้ AI ของแอปแทน' : '');
   if (i === 5) return 'Fairy-Stockfish เต็มกำลัง คิดตาละราว 2.5 วินาที แข็งที่สุดในแอป';
   return 'Fairy-Stockfish ลดฝีมือเหลือราว Elo ' + FSF_ELO[i] + ' · ' + LV_FSF[i] + (style && style !== 'bal' ? ' · นิสัยบุกหรือตั้งรับใช้ AI ของแอปเองแทน' : '');
 }
@@ -3169,7 +3169,7 @@ var CLOUD = (function () {
    Only in the build for outside Claude: it needs threads, so the page must be cross-origin isolated (sw.js adds the headers).
    Two engines: 'a' plays and gives hints, 'b' judges moves and reviews games. Any failure falls back to the app's own engine. */
 var FSF = (function () {
-  const BASE = 'fsf/';
+  const BASE = new URL('fsf/', location.href).href;
   const can = () => { try { return !!(self.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined' && typeof WebAssembly === 'object'); } catch (e) { return false; } };
   let factP = null, failed = '', ready = false;
   const eng = {};
