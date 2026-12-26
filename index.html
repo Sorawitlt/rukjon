@@ -30,7 +30,28 @@ section{display:none}section.on{display:block}
 .tab[aria-selected=true] svg{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .stage{display:grid;gap:16px;align-items:start}
-@media(min-width:900px){body{padding-bottom:24px}.tabs{position:static;max-width:640px;margin:6px auto 10px;border:1px solid var(--line);border-radius:18px}.stage{grid-template-columns:minmax(0,600px) minmax(0,1fr)}}
+@media(min-width:900px){body{padding-bottom:24px}.tabs{position:static;max-width:640px;margin:6px auto 10px;border:1px solid var(--line);border-radius:18px}}
+/* the board is as big as the screen allows: --chrome is the height taken by everything else in that view */
+.stage{--chrome:300px}#learn-view .stage,#pz-view .stage{--chrome:215px}
+.stage .bwrap{max-width:min(100%,calc(100dvh - var(--chrome)),980px)}
+@media(orientation:landscape) and (min-width:820px) and (min-height:600px){main,header{max-width:1700px}.stage{--chrome:290px;grid-template-columns:minmax(0,min(calc(100dvh - var(--chrome)),calc(100vw - 372px),980px)) minmax(300px,1fr)}#learn-view .stage,#pz-view .stage{--chrome:205px}.stage .bwrap{max-width:none}}
+@media(orientation:portrait) and (min-width:700px){.stage .side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.stage .side>.card:first-child,#learn-view .side>*,#pz-view .side>*{grid-column:1/-1}}
+@media(orientation:landscape) and (max-height:599px) and (min-width:560px){header{display:none}body{padding-bottom:10px}.tabs{position:static;max-width:560px;margin:4px auto 6px;padding:4px;border:1px solid var(--line);border-radius:14px}.tab{min-height:38px;flex-direction:row;gap:6px}.tab svg{width:18px;height:18px}
+  .stage{--chrome:150px;grid-template-columns:minmax(0,min(calc(100dvh - var(--chrome)),calc(100vw - 332px))) minmax(260px,1fr)}#learn-view .stage,#pz-view .stage{--chrome:70px}.stage .bwrap{max-width:none}}
+/* phones held upright: in a lesson or puzzle the board stays at the top and the step buttons stay at the bottom, so nothing needs scrolling back and forth */
+@media(orientation:portrait) and (max-width:699px){
+  body:has(section.on #learn-view:not([hidden])) .tabs,body:has(section.on #pz-view:not([hidden])) .tabs{display:none}
+  body:has(section.on #learn-view:not([hidden])),body:has(section.on #pz-view:not([hidden])){padding-bottom:0}
+  body:has(section.on #learn-view:not([hidden])) header,body:has(section.on #pz-view:not([hidden])) header{padding-top:6px}
+  body:has(section.on #learn-view:not([hidden])) header p,body:has(section.on #pz-view:not([hidden])) header p{display:none}
+  #learn-view .stage,#pz-view .stage{gap:10px}
+  #learn-view .stage>div:first-child,#pz-view .stage>div:first-child{position:sticky;top:0;z-index:6;background:var(--bg);padding:4px 0}
+  #learn-view .stage .bwrap,#pz-view .stage .bwrap{max-width:min(100%,calc(100dvh - 330px))}
+  #learn-view .back,#pz-view .back{min-height:36px}
+  #l-title,#p-title{font-size:20px!important}
+  .navbar{position:sticky;bottom:0;z-index:6;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .navbar .btn{padding:0 6px;font-size:14px;min-height:46px}
+}
 .side{display:grid;gap:12px}
 .card{background:var(--panel);border-radius:18px;padding:14px 16px}
 .card h3{margin:0 0 8px;font-size:17px}
@@ -244,7 +265,7 @@ td.n,th.n{text-align:right}
           <button class="btn" id="b-flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>หมุน</button>
           <button class="btn" id="b-resign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>ยอมแพ้</button>
         </div>
-        <div class="card"><h3>ตาที่เดินแล้ว</h3><ol class="moves" id="moves"></ol><p class="foot" id="legend-mk" hidden style="margin:10px 0 0">อักษรย่อ: K ขุน · M เม็ด · S โคน · N ม้า · R เรือ · =M เบี้ยหงาย</p></div>
+        <div class="card"><h3>ตาที่เดินแล้ว</h3><ol class="moves" id="moves"></ol><p class="foot" id="legend-mk" hidden style="margin:10px 0 0">ช่องเรียกด้วยอักษรไทย ก ถึง ญ จากซ้ายไปขวา · =เม็ด คือเบี้ยหงาย</p></div>
         <p class="foot">เกมและสถิติบันทึกไว้ในเบราว์เซอร์นี้ เปิดใหม่แล้วเล่นต่อได้</p>
       </div>
     </div>
@@ -266,9 +287,9 @@ td.n,th.n{text-align:right}
           <div class="card"><p class="lesson-text" id="l-text"></p></div>
           <div class="quiz" id="l-quiz" role="group" aria-label="ตัวเลือกคำตอบ"></div>
           <p class="fb" id="l-fb" aria-live="polite"></p>
-          <div class="row">
+          <div class="row navbar" id="l-nav">
             <button class="btn" id="l-prev">‹ ก่อนหน้า</button>
-            <button class="btn" id="l-reset">เริ่มขั้นนี้ใหม่</button>
+            <button class="btn" id="l-reset">เริ่มใหม่</button>
             <button class="btn" id="l-show">ดูคำตอบ</button>
             <button class="btn p" id="l-next">ถัดไป ›</button>
           </div>
@@ -293,7 +314,7 @@ td.n,th.n{text-align:right}
         <div class="side">
           <div class="card"><h2 id="p-title" style="margin:0;font-size:26px;line-height:1.15"></h2><div class="prompt" style="margin-top:6px"><span class="turnchip" id="p-chip"></span><span id="p-prompt"></span></div></div>
           <p class="fb" id="p-fb" aria-live="polite"></p>
-          <div class="row">
+          <div class="row navbar" id="p-nav">
             <button class="btn" id="p-hint">คำใบ้</button>
             <button class="btn" id="p-sol">เฉลย</button>
             <button class="btn" id="p-reset">เริ่มใหม่</button>
@@ -791,9 +812,10 @@ function create3D(THREE, opt) {
     camera.fov = 34; camera.updateProjectionMatrix();
     const dir = camMode === 'top' ? new THREE.Vector3(0, 15.2, 1.95).normalize() : new THREE.Vector3(0, 11.95, 9.35).normalize();
     const tgt = camMode === 'top' ? new THREE.Vector3(0, 0, 0.25) : new THREE.Vector3(0, -0.35, 0.55);
-    const pts = []; for (const x of [-4.55, 4.55]) for (const z of [-4.55, 4.55]) for (const y of [-0.42, 0.02]) pts.push(new THREE.Vector3(x, y, z));
-    for (const x of [-3.9, 3.9]) pts.push(new THREE.Vector3(x, 1.5, -3.5), new THREE.Vector3(x, 1.5, 3.5));
-    let d = camMode === 'top' ? 15.3 : 15.2; const v = new THREE.Vector3(), M = 0.95;
+    // fit the squares plus a thin strip of the frame, and the heads of the far-rank pieces; the outer frame edge may be cut a little so the board is as big as possible
+    const pts = []; for (const x of [-4.22, 4.22]) for (const z of [-4.22, 4.22]) pts.push(new THREE.Vector3(x, 0.02, z));
+    for (const x of [-3.6, 3.6]) pts.push(new THREE.Vector3(x, 1.35, -3.5));
+    let d = camMode === 'top' ? 15.3 : 15.2; const v = new THREE.Vector3(), M = 0.995;
     for (let it = 0; it < 6; it++) {
       camera.position.copy(tgt).addScaledVector(dir, d); camera.lookAt(tgt); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
       let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { v.copy(p).project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
@@ -887,7 +909,7 @@ function create3D(THREE, opt) {
     if (ray.ray.intersectPlane(lift, hit)) { g.position.set(clamp(hit.x, -4.3, 4.3), 0.45, clamp(hit.z, -4.3, 4.3)); kick(); }
   }
   function project(s) { const p = vpos(s).project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
-  return { sync, resize, pick, pick2, drag, project, render: () => renderer.render(scene, camera), setTheme(t) { theme = t; boardKey = ''; if (S) sync(Object.assign({}, S, { theme: t, anim: null })); }, setCam(m) { camMode = m; setCam(); kick(); }, renderer, scene, camera, dispose() { renderer.dispose(); } };
+  return { sync, resize, pick, pick2, drag, project, render: () => renderer.render(scene, camera), setTheme(t) { theme = t; boardKey = ''; if (S) sync(Object.assign({}, S, { theme: t, anim: null })); }, setCam(m) { camMode = m; setCam(); kick(); }, aspect: m => (m || camMode) === 'top' ? 1 : 1.16, renderer, scene, camera, dispose() { renderer.dispose(); } };
 }
 
 const api = { THEMES, THEME_KEYS, paint, boardPixels, tiles2d, create3D };
@@ -1898,6 +1920,65 @@ MK_LESSONS.push(
   ]}
 );
 
+/* Round 4: answers to openings, pawn structures and how strong players think. Mirrored into data.js before `const api`. */
+LESSONS.push(
+  { id: 'answer-e4', group: 'การเปิดเกม', title: 'เขาเปิด e4 เราตอบยังไง', steps: [
+    { fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'คุณเล่นฝ่ายดำ และขาวเปิดด้วย e4 ซึ่งพบบ่อยที่สุด ตำรามีคำตอบหลัก 4 แบบ คือ e5 ซิซิเลียน (c5) เฟรนช์ (e6) และคาโร-คานน์ (c6) บทนี้จะให้ลองเดินทีละแบบ แล้วดูว่าแต่ละแบบได้อะไรและเสียอะไร', hl: ['e4'] },
+    { fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'แบบแรก ตอบ e5 ยึดกลางเท่ากับขาว แล้วป้องกันเบี้ยด้วยม้า เดิน e5 แล้วม้า c6 (AI เดินฝั่งขาวให้)', arrows: [['e7', 'e5']], task: { line: ['e7e5', 'g1f3', 'b8c6'] }, ok: 'นี่คือแบบคลาสสิก ข้อดีคือเล่นตามหลักง่าย หมากออกเร็ว ข้อเสียคือขาวยังได้เลือกเปิดแบบที่ตัวเองเตรียมมา เช่น อิตาเลียน' },
+    { fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'แบบที่สอง ซิซิเลียน ตอบ c5 แล้วรอให้ขาวดัน d4 จากนั้นเอาเบี้ย c กินเบี้ย d ลองเดิน c5, d6 แล้วกิน d4', arrows: [['c7', 'c5']], task: { line: ['c7c5', 'g1f3', 'd7d6', 'd2d4', 'c5d4'] }, ok: 'ดำแลกเบี้ยข้างกับเบี้ยกลางของขาว ตอนนี้ดำมีเบี้ยกลาง 2 ตัว ขาวเหลือ 1 ตัว และดำได้ไฟล์ c ไว้ให้เรือบุก ข้อเสียคือขาวออกหมากได้เร็วและมักบุกฝั่งคิงแรง เกมจึงดุเดือด' },
+    { fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'แบบที่สาม เฟรนช์ เตรียม e6 ก่อน แล้วค่อยดัน d5 ท้าเบี้ยขาว ลองเดิน e6 แล้ว d5', arrows: [['e7', 'e6']], task: { line: ['e7e6', 'd2d4', 'd7d5'] }, ok: 'รูปเฟรนช์แน่นมาก เบี้ย d5 ได้เบี้ย e6 คุ้ม ข้อเสียคือบิชอป c8 ถูกเบี้ย e6 ของตัวเองขวาง ออกยาก' },
+    { fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'แบบที่สี่ คาโร-คานน์ เตรียม c6 แล้วดัน d5 เหมือนเฟรนช์ แต่ไม่ปิดทางบิชอป ลองเดิน c6 แล้ว d5', arrows: [['c7', 'c6']], task: { line: ['c7c6', 'd2d4', 'd7d5'] }, ok: 'คาโร-คานน์ได้รูปแน่นเหมือนเฟรนช์ และบิชอป c8 ยังออกได้ ข้อเสียคือเล่นค่อนข้างช้า มีโอกาสบุกน้อยกว่าซิซิเลียน' },
+    { fen: 'rnbqkbnr/pp2pppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4', orient: 'b', text: 'นี่คือซิซิเลียนที่เพิ่งเดิน ดำได้อะไรจากการเอาเบี้ย c ไปแลกเบี้ย d ของขาว', hl: ['d4', 'c7'], task: { quiz: ['ได้เบี้ยกลางมากกว่า และได้ไฟล์ c ไว้บุก', 'ได้กินหมากฟรี', 'ทำให้คิงขาวเดินไม่ได้'], a: 0 }, ok: 'ถูกต้อง แลกเบี้ยข้างกับเบี้ยกลางเป็นการแลกที่ได้เปรียบ และไฟล์ c ที่เปิดเป็นทางบุกของเรือดำ', no: 'ลองนับเบี้ยกลาง d กับ e ของแต่ละฝ่าย' },
+    { fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'จากที่ลองเล่นมา ถ้าคุณชอบเกมแน่น ไม่เสี่ยง และไม่อยากให้บิชอป c8 ติด ควรตอบแบบไหน', task: { quiz: ['ซิซิเลียน', 'เฟรนช์', 'คาโร-คานน์'], a: 2 }, ok: 'ใช่ คาโร-คานน์แน่นและบิชอปออกได้ ถ้าชอบเกมดุเดือดค่อยเลือกซิซิเลียน', no: 'ลองนึกว่ารูปไหนที่เบี้ย e ไม่ขวางบิชอป c8' }
+  ]},
+  { id: 'answer-d4', group: 'การเปิดเกม', title: 'เขาเปิด d4 เราตอบยังไง', steps: [
+    { fen: 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'ขาวเปิด d4 แล้วมักตามด้วย c4 เรียกว่าควีนแกมบิต คือยื่นเบี้ย c ให้กินเพื่อดึงเบี้ย d ของดำออกจากกลาง ลองตอบ d5 แล้วคุ้มด้วย e6 โดยไม่รับเบี้ย', arrows: [['d7', 'd5']], task: { line: ['d7d5', 'c2c4', 'e7e6'] }, ok: 'นี่คือควีนแกมบิตปฏิเสธ ดำรักษาเบี้ย d5 ไว้กลางกระดาน รูปแน่น ข้อเสียคือบิชอป c8 ถูกเบี้ย e6 ขวางเหมือนเฟรนช์' },
+    { fen: 'rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3', orient: 'b', text: 'ถ้าดำรับแกมบิตด้วยการกิน c4 แบบนี้ ทำไมขาวจึงไม่ได้เสียเบี้ยจริง', hl: ['c4'], task: { quiz: ['เพราะขาวเอาเบี้ย c4 คืนได้ง่าย และได้เวลาดัน e4 ยึดกลาง', 'เพราะผิดกติกา', 'เพราะดำต้องคืนเบี้ยทันที'], a: 0 }, ok: 'ถูกต้อง เบี้ย c4 ของดำรักษายาก ขาวมักได้เบี้ยคืนพร้อมกลางกระดาน ดำที่รับต้องรีบออกหมากแทนการเก็บเบี้ยไว้', no: 'ดูว่าเบี้ย c4 ของดำมีอะไรคุ้มอยู่บ้าง' },
+    { fen: 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'อีกแนวคือรูปอินเดียน ไม่รีบแย่งกลางด้วยเบี้ย แต่คุมด้วยหมากก่อน ลองเดินม้า f6 แล้ว g6 เตรียมพาบิชอปไป g7', arrows: [['g8', 'f6']], task: { line: ['g8f6', 'c2c4', 'g7g6'] }, ok: 'นี่คือคิงส์อินเดียน ดำยอมให้ขาวยึดกลางก่อน แล้วค่อยตีกลางทีหลังด้วยบิชอป g7 กับเบี้ย e5 หรือ c5 ข้อดีคือเกมยืดหยุ่นและมีโอกาสบุก ข้อเสียคือถ้าตีกลางช้า ดำจะอึดอัด' },
+    { fen: 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1', orient: 'b', text: 'สรุป ตอบ d4 ได้ 2 ทาง ทางไหนที่ยอมให้ขาวยึดกลางก่อน แล้วค่อยตีกลางทีหลัง', task: { quiz: ['ควีนแกมบิตปฏิเสธ (d5 และ e6)', 'คิงส์อินเดียน (ม้า f6 และ g6)'], a: 1 }, ok: 'ใช่ ส่วนควีนแกมบิตปฏิเสธยึดกลางด้วยเบี้ย d5 ตั้งแต่ตาแรก', no: 'ดูว่าแบบไหนไม่ได้ดันเบี้ยกลางในตาแรก' }
+  ]},
+  { id: 'pawns-ch', group: 'โครงสร้างเบี้ย', title: 'โครงสร้างเบี้ยที่ต้องรู้', steps: [
+    { fen: '4k3/pp4pp/8/3P4/8/8/PP4PP/4K3 w - - 0 1', text: 'เบี้ยกำหนดแผนของทั้งเกม เพราะเบี้ยเดินถอยไม่ได้ เริ่มจากเบี้ยผ่าน คือเบี้ยที่ไม่มีเบี้ยอีกฝ่ายขวางหน้า หรือคุมช่องข้างหน้าในไฟล์ข้างๆ เบี้ยขาวตัวไหนเป็นเบี้ยผ่าน', task: { quiz: ['d5', 'a2', 'h2'], a: 0 }, ok: 'ถูกต้อง ไม่มีเบี้ยดำที่ไฟล์ c d e จะหยุด d5 ได้ เบี้ยผ่านยิ่งใกล้ปลายยิ่งอันตราย อีกฝ่ายต้องใช้หมากมาเฝ้า', no: 'ดูไฟล์ข้างหน้าและไฟล์ข้างๆ ของแต่ละเบี้ย' },
+    { fen: '4k3/pp4pp/8/3P4/8/8/PP4PP/4K3 w - - 0 1', text: 'เบี้ยผ่านต้องดัน ลองดันเบี้ย d5 ขึ้นไป', arrows: [['d5', 'd6']], task: { line: ['d5d6'] }, ok: 'ทุกตาที่ดันได้ อีกฝ่ายต้องเสียเวลาไล่ตาม ขณะที่หมากเราทำอย่างอื่นได้' },
+    { fen: 'r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2N2N2/PP2BPPP/R1BQ1RK1 w - - 0 9', text: 'เบี้ยโดดเดี่ยว คือเบี้ยที่ไม่มีเบี้ยฝ่ายเดียวกันในไฟล์ข้างๆ เบี้ยขาวตัวไหนโดดเดี่ยว', task: { quiz: ['d4', 'b2', 'f2'], a: 0 }, ok: 'ถูกต้อง ไม่มีเบี้ย c และ e มาคุ้ม หมากต้องคอยเฝ้า และช่อง d5 ข้างหน้าเป็นที่ยืนดีของหมากดำ ข้อดีคือหมากขาวมีพื้นที่และไฟล์เปิด ฝ่ายที่มีเบี้ยโดดเดี่ยวจึงควรบุกก่อนเกมเข้าช่วงท้าย', no: 'ดูว่าเบี้ยตัวไหนไม่มีเพื่อนในไฟล์ติดกัน' },
+    { fen: 'r1bqkb1r/p1pp1ppp/2p2n2/4p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5', text: 'เบี้ยซ้อน คือเบี้ยสองตัวในไฟล์เดียวกัน ดำมีเบี้ยซ้อนที่ไฟล์ไหน', task: { quiz: ['ไฟล์ c', 'ไฟล์ e', 'ไฟล์ a'], a: 0 }, ok: 'ใช่ เบี้ยซ้อนคุ้มกันกันเองไม่ได้ และตัวหลังมักเดินไม่ออก แต่ในตำแหน่งนี้ดำได้บิชอปครบคู่เป็นการชดเชย จึงไม่ได้เสียเปรียบมาก', no: 'หาไฟล์ที่มีเบี้ยดำ 2 ตัว' },
+    { fen: 'rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4', text: 'โซ่เบี้ย คือเบี้ยที่เรียงทแยงคุ้มกันกัน ขาวมีโซ่ d4 กับ e5 ชี้ไปทางฝั่งคิงดำ หลักคือ บุกไปทางที่โซ่ชี้ และโจมตีโซ่ของอีกฝ่ายที่ฐาน ดำควรโจมตีโซ่ขาวที่ไหน', hl: ['d4', 'e5'], task: { quiz: ['ที่ฐาน d4', 'ที่หัว e5', 'ไม่ต้องโจมตี'], a: 0 }, ok: 'ถูกต้อง ฐานไม่มีเบี้ยคุ้ม ถ้าฐานพัง หัวโซ่ก็อ่อน ดำจึงดัน c5 ตี d4 ส่วนขาวบุกฝั่งคิงตามทางที่โซ่ชี้', no: 'ดูว่าเบี้ยตัวไหนในโซ่ไม่มีเบี้ยคุ้ม' },
+    { fen: 'rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4', text: 'ตำแหน่งเดิม เบี้ยดำ d5 กับ e6 ยืนช่องสีขาวทั้งคู่ บิชอปดำตัวไหนจะออกยากกว่า', task: { quiz: ['บิชอป c8 ที่เดินช่องขาว', 'บิชอป f8 ที่เดินช่องดำ'], a: 0 }, ok: 'ใช่ บิชอปที่เบี้ยตัวเองยืนช่องสีเดียวกันขวางทาง เรียกว่าบิชอปไม่ดี ดำจึงพยายามหาทางแลกบิชอปตัวนี้ หรือพาออกก่อนทางจะปิด', no: 'ดูว่าเบี้ยดำยืนช่องสีอะไร' }
+  ]},
+  { id: 'plan-ch', group: 'คิดแบบเซียน', title: 'วางแผนเมื่อไม่มีอะไรให้กิน', steps: [
+    { fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/N1PP1N2/PP3PPP/R1BQ1RK1 w - - 0 8', text: 'คนเล่นเก่งคิดทุกตาเป็นลำดับ 1 อีกฝ่ายขู่อะไร 2 มีรุก กิน หรือขู่ให้เราเล่นไหม 3 ถ้าไม่มี ให้หาหมากที่ทำงานน้อยที่สุด แล้วพาไปที่ดีกว่า 4 วางแผนตามโครงสร้างเบี้ย ตำแหน่งนี้ไม่มีอะไรให้กิน หมากขาวตัวไหนทำงานน้อยที่สุด', task: { quiz: ['ม้า a3', 'บิชอป c4', 'ม้า f3'], a: 0 }, ok: 'ใช่ ม้าที่ริมกระดานคุมได้แค่ 4 ช่อง และไม่ได้คุมกลางเลย', no: 'นับว่าแต่ละตัวคุมช่องได้กี่ช่อง' },
+    { fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/N1PP1N2/PP3PPP/R1BQ1RK1 w - - 0 8', text: 'ลองพาม้า a3 ไป c2 จากนั้นม้าจะไป e3 ได้ ช่วยคุมช่องกลาง d5 และ f5', arrows: [['a3', 'c2']], task: { line: ['a3c2'] }, ok: 'การพาหมากที่แย่ที่สุดไปที่ดีเป็นแผนที่ใช้ได้เกือบทุกตำแหน่ง เมื่อไม่รู้จะเดินอะไร' },
+    { fen: '8/5k2/4p3/8/8/4P3/5PPP/6K1 w - - 0 1', text: 'ช่วงท้ายเกมที่ควีนออกไปหมดแล้ว คิงไม่ต้องหลบอีกต่อไป ควรทำอะไร', task: { quiz: ['ออกมากลางกระดานช่วยเบี้ย', 'หลบอยู่มุมเหมือนเดิม', 'รอให้อีกฝ่ายเดินก่อน'], a: 0 }, ok: 'ถูกต้อง ในช่วงท้าย คิงเป็นหมากที่แข็งแรงตัวหนึ่ง ฝ่ายที่คิงออกมาก่อนมักได้เปรียบ', no: 'ช่วงท้ายไม่มีควีนมารุกฆาตแล้ว คิงจึงทำงานได้' },
+    { fen: '8/5k2/4p3/8/8/4P3/5PPP/6K1 w - - 0 1', text: 'ลองพาคิงขาวเดินออกมาหนึ่งก้าว', task: { any: ['g1'] }, ok: 'คิงขาวกำลังเข้าไปกลางกระดาน ตาต่อไปจะได้ช่วยเบี้ยเดินหน้า' },
+    { fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/N1PP1N2/PP3PPP/R1BQ1RK1 w - - 0 8', text: 'ทบทวน ถ้าอีกฝ่ายไม่ได้ขู่อะไร และไม่มีรุกหรือกินให้เล่น ควรทำอะไรก่อน', task: { quiz: ['พาหมากที่ทำงานน้อยที่สุดไปที่ดีกว่า', 'ดันเบี้ยริมไปเรื่อยๆ', 'เดินคิงไปมา'], a: 0 }, ok: 'ใช่ นี่คือวิธีคิดที่เซียนใช้เมื่อตำแหน่งเงียบ', no: 'ย้อนดูลำดับ 4 ข้อในขั้นแรก' }
+  ]}
+);
+MK_LESSONS.push(
+  { id: 'mk-answer', group: 'รูปหมาก (การขึ้นหมาก)', title: 'เขาเปิดมาอย่างนี้ เราสู้ยังไง', steps: [
+    { fen: 'rnsmksnr/8/pppppppp/8/5P2/PPPPPNPP/3N4/R1SKMS1R b - - 0 1', orient: 'b', text: 'คุณเล่นฝ่ายดำ ขาวเดินก่อนจึงมักเป็นฝ่ายบุก ส่วนดำต้องเลือกรูปรับให้เหมาะ ตำแหน่งนี้ขาวขึ้นม้าโยงขวา ม้า ง2 กับ ม้า ฉ3 ตามตำรา ม้าเทียมเป็นรูปรับที่รับได้แทบทุกรูป', hl: ['d2', 'f3'] },
+    { fen: 'rnsmksnr/8/pppppppp/8/5P2/PPPPPNPP/3N4/R1SKMS1R b - - 0 1', orient: 'b', text: 'ลองขึ้นม้าเทียมฝั่งดำ ม้า ข8 ไป ง7 แล้วม้า ช8 ไป จ7 (AI เดินฝั่งขาวให้)', arrows: [['b8', 'd7'], ['g8', 'e7']], task: { line: ['b8d7', 'e3e4', 'g8e7'] }, ok: 'ได้ม้าเทียมฝั่งดำแล้ว ม้าสองตัวยืนชิดขุน รูปแน่น และยังไม่ต้องดันเบี้ยให้เกิดจุดอ่อน' },
+    { fen: 'rnsmksnr/8/pppppppp/8/2P5/PPNPPPPP/4N3/R1SKMS1R b - - 0 1', orient: 'b', text: 'คราวนี้ขาวขึ้นม้าโยงซ้าย ม้า ค3 กับ ม้า จ2 ตำราบอกว่าดำควรรับด้วยรูปไหน', hl: ['c3', 'e2'], task: { quiz: ['ม้าโยงซ้ายเหมือนกัน', 'ม้าเทียม', 'ม้าโยงขวา'], a: 1 }, ok: 'ใช่ ตำราบอกว่าดำที่ใช้ม้าซ้ายรับม้าซ้ายจะเสียเปรียบ และม้าโยงขวารับม้าซ้ายได้แย่กว่าม้าเทียม', no: 'นึกถึงรูปที่ตำราบอกว่ารับได้แทบทุกรูป' },
+    { fen: 'rnsmksnr/8/pppppppp/5P2/4P1P1/PPPP3P/8/RNSKMSNR b - - 0 1', orient: 'b', text: 'อีกเรื่องที่ต้องระวังตอนรับคือเบี้ยสูง ตำราจัดค่าเบี้ยสูงจากมากไปน้อยคือ สูงหน้าโคน สูงหน้าเม็ด สูงหน้าขุน สูงหน้าม้า และสูงหน้าเรือหรือสูงริม เบี้ยขาวที่ ฉ5 เป็นเบี้ยสูงแบบไหน', hl: ['f5'], task: { quiz: ['สูงหน้าโคน', 'สูงหน้าม้า', 'สูงริม'], a: 0 }, ok: 'ถูกต้อง ฉ5 อยู่ตรงหน้าโคนดำที่ ฉ8 ตำราถือว่ามีค่ามากที่สุด เพราะขัดขวางการขึ้นตัวของเม็ด โคน และม้า ฝ่ายดำจึงต้องหาทางแก้ก่อนจะอึดอัด', no: 'ดูว่าช่อง ฉ5 ตรงกับหมากดำตัวไหนในแถว 8' },
+    { fen: 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR b - - 0 1', orient: 'b', text: 'สรุปสำหรับฝ่ายดำ ถ้ายังไม่แน่ใจว่าขาวจะมารูปไหน ควรเลือกรูปอะไรไว้ก่อน', task: { quiz: ['ม้าเทียม', 'ม้าโยงซ้าย', 'ดันเบี้ยริมไปก่อน'], a: 0 }, ok: 'ใช่ ม้าเทียมขึ้นเร็วและรับได้แทบทุกรูป จากนั้นค่อยดูว่าขาวจะบุกทางไหน', no: 'ย้อนดูขั้นแรกของบทนี้' }
+  ]},
+  { id: 'mk-pawnstruct', group: 'โครงสร้างหน้าเบี้ย', title: 'หน้าเบี้ยดีและไม่ดี', steps: [
+    { fen: 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1', text: 'หน้าเบี้ยคือแผงเบี้ยข้างหน้าหมาก ตำราถือว่าเป็นเรื่องสำคัญของการได้เปรียบ เพราะหน้าเบี้ยกำหนดว่าหมากตัวใหญ่จะขึ้นไปทางไหนได้ บทนี้จะดูหน้าเบี้ยแบบดี 3 แบบ และแบบไม่ดี 3 แบบ' },
+    { fen: 'rnsmksnr/8/pppppppp/8/4P3/PPPP1PPP/8/RNSKMSNR w - - 0 1', text: 'แบบดีแบบแรก เบี้ยคู่ คือเบี้ยสองตัวยืนเคียงกันในแนวนอน ลองดันเบี้ย ง3 ขึ้นมายืนข้างเบี้ย จ4', arrows: [['d3', 'd4']], task: { line: ['d3d4'] }, ok: 'ได้เบี้ยคู่ ง4 จ4 ตำราบอกว่าเบี้ยคู่กันโคนและม้าของอีกฝ่ายไม่ให้มายึดแท่นได้ แต่กันเรือได้ไม่ดีนัก และมักต้องมีหมากตัวอื่นช่วยรักษา' },
+    { fen: 'rnsmksnr/8/pppppppp/8/3PP3/PPP2PPP/8/RNSKMSNR w - - 0 1', text: 'แบบดีแบบที่สอง เบี้ยผูก คือเบี้ยที่ยืนทแยงคุ้มกันกัน เบี้ย ค3 ผูกเบี้ย ง4 และเบี้ย ฉ3 ผูกเบี้ย จ4 ถูกกินยาก แต่ตำราเตือนให้ระวังช่อง ค4 กับ ฉ4 ข้างหน้า ถ้าแผงเบี้ยถูกทำลาย อีกฝ่ายจะยึดเป็นบ่อเข้ามาก่อกวน', hl: ['c3', 'd4', 'f3', 'e4'] },
+    { fen: 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1', text: 'แบบดีแบบที่สาม เบี้ยสูง คือเบี้ยที่ยึดแถว 5 ได้ถาวร จะขัดขวางการขึ้นตัวของอีกฝ่ายมาก ตำราเรียงค่าจากมากไปน้อยคือ สูงหน้าโคน สูงหน้าเม็ด สูงหน้าขุน สูงหน้าม้า และสูงริม ส่วนสูงริมมักไม่นิยม เบี้ยสูงแบบไหนมีค่ามากที่สุด', hl: ['c5', 'f5'], task: { quiz: ['สูงหน้าโคน', 'สูงหน้าม้า', 'สูงริม'], a: 0 }, ok: 'ถูกต้อง เบี้ยสูงหน้าโคนกดดันทั้งโคน เม็ด และม้าของอีกฝ่าย', no: 'ตำราเรียงไว้ ให้ดูตัวแรกในลำดับ' },
+    { fen: 'rnsmksnr/8/pppppppp/8/2P5/P1PPPPPP/8/RNSKMSNR w - - 0 1', text: 'แบบไม่ดีแบบแรก เบี้ยซ้อน คือเบี้ยสองตัวในแนวตั้งเดียวกัน เบี้ยขาวคู่ไหนเป็นเบี้ยซ้อน', task: { quiz: ['ค3 กับ ค4', 'ก3 กับ ข3', 'จ3 กับ ฉ3'], a: 0 }, ok: 'ใช่ เบี้ยซ้อนขาดการคุ้มกัน และตัวหนึ่งใช้งานไม่ได้ ตำราแนะนำให้เลี่ยงตั้งแต่ต้นเกม', no: 'หาแนวตั้งที่มีเบี้ยขาว 2 ตัว' },
+    { fen: 'rnsmksnr/8/pppppppp/8/2P5/P3PPPP/8/RNSKMSNR w - - 0 1', text: 'แบบไม่ดีแบบที่สอง เบี้ยกระจายหรือเบี้ยฟันหลอ คือเบี้ยที่ไม่รวมกลุ่ม อย่างเบี้ย ก3 กับ ค4 ที่ไม่มีเบี้ยข้างๆ คุ้ม ถูกจับกินและถูกบุกทำลายได้ง่าย ตำราแนะนำให้เลี่ยงตั้งแต่ต้นเกม', hl: ['a3', 'c4'] },
+    { fen: 'rnsmksnr/8/pppppppp/8/4P3/PPPPMPPP/8/RNSK1SNR w - - 0 1', text: 'แบบไม่ดีแบบที่สาม เบี้ยขัดตาเดิน คือเบี้ยที่ไปยืนขวางทางหมากตัวเอง ตำแหน่งนี้เม็ดขึ้นสูงที่ จ3 แล้ว ตาไหนจะทำให้เกิดเบี้ยขัดตาเดิน', hl: ['e3', 'f4'], task: { quiz: ['ดันเบี้ย ฉ3 ไป ฉ4', 'เดินเม็ด จ3 ไป ฉ4', 'ขึ้นม้า ช1 ไป จ2'], a: 0 }, ok: 'ถูกต้อง เบี้ย ฉ4 จะยืนในช่องที่เม็ดอยากขึ้นไป และปิดทางม้ากับโคนด้วย ตำราจึงแนะนำให้เดินเม็ด จ3 ไป ฉ4 แทน', no: 'ดูว่าตาไหนเอาเบี้ยไปยืนในช่องที่หมากตัวใหญ่อยากใช้' }
+  ]},
+  { id: 'mk-plan', group: 'คิดแบบเซียน', title: 'ลำดับการคิดแบบเซียนหมากรุกไทย', steps: [
+    { fen: 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1', text: 'ตำราแบ่งเกมหมากรุกไทยเป็น 5 ระยะ คือ เปิดหมาก แปรรูปแปรทาง ขยายตัวพันตู เบียด แล้วไล่และรุกจน และย้ำว่า ให้เปิดหมากให้ได้เปรียบ แปรทางให้มีประสิทธิภาพ รอบคอบ ไม่สุ่มสี่สุ่มห้าเดิน ส่วนช่วงต่อสู้อยู่ที่ความละเอียดคิดถี่ถ้วน' },
+    { fen: 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1', text: 'ก่อนวางแผน ต้องดูว่าใครได้เปรียบ ตำราให้ดูจาก กำลังหมากที่ทำงานได้ หน้าเบี้ย ตำแหน่งหมากตัวใหญ่ ที่อยู่ขุน และจังหวะการเดินที่ถูกลำดับ ข้อไหนไม่ได้อยู่ในรายการนี้', task: { quiz: ['จำนวนตาที่เดินไปแล้ว', 'หน้าเบี้ย', 'ที่อยู่ขุน'], a: 0 }, ok: 'ใช่ เดินมามากไม่ได้แปลว่าได้เปรียบ สิ่งที่ต้องดูคือหมากทำงานได้แค่ไหน หน้าเบี้ยดีไหม และขุนปลอดภัยไหม', no: 'ย้อนอ่านรายการในข้อความอีกครั้ง' },
+    { fen: '4k3/8/8/4p3/3N4/8/8/3K4 w - - 0 1', text: 'ทุกตาให้เริ่มจากดูว่าอีกฝ่ายขู่อะไร ตาที่แล้วดำดันเบี้ยมา จ5 ขู่กินม้า ลองพาม้าหนีไปช่องที่ปลอดภัย', hl: ['e5', 'd4'], task: { any: ['d4'] }, ok: 'ดีมาก ถ้าไม่ดูว่าเขาขู่อะไรก่อน แผนที่ดีแค่ไหนก็เสียหมากฟรี' },
+    { fen: 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/8/RNSKMSNR w - - 0 1', text: 'เมื่อได้เปรียบแล้ว ตำราให้ขยายความได้เปรียบด้วยเป้าหมาย 5 ข้อ คือ จำกัดทางเดินอีกฝ่ายไม่ให้ขึ้นมาถึงแถว 5 ลดอำนาจหมากเขา กินตัว ทำให้เขาเดินอึดอัด และพาตัวใหญ่ไปยืนตำแหน่งได้เปรียบ โดยถือความปลอดภัยเป็นหลัก คนที่ชอบตั้งรับมักเน้นข้อไหน', task: { quiz: ['จำกัดทางเดินและลดอำนาจหมากเขา', 'กินตัวให้เร็วที่สุด', 'ทำให้เขาอึดอัดด้วยการบุกตลอด'], a: 0 }, ok: 'ใช่ ส่วนคนที่ชอบบุกมักเน้นกินตัวและทำให้เขาอึดอัด แต่ทั้งสองแบบถือความปลอดภัยเป็นหลัก', no: 'ตั้งรับคือการปิดทางเขา ไม่ใช่การกิน' },
+    { fen: 'rnsmksnr/8/pppppppp/8/8/PPPPPPPP/3NNS2/R1SKM2R w - - 0 1', text: 'ตำแหน่งนี้ขาวขึ้นม้าเทียมกับโคนตั้งแล้ว หมากขาวตัวไหนยังไม่ได้ทำงานเลย', hl: ['a1', 'h1'], task: { quiz: ['เรือ', 'ม้า', 'โคน'], a: 0 }, ok: 'ใช่ เรือจะทำงานได้เมื่อมีคลองเปิด แผนต่อไปของขาวจึงเป็นการหาทางเปิดคลองให้เรือ โดยไม่ทำให้หน้าเบี้ยเสีย', no: 'ดูว่าตัวไหนยังยืนที่เดิมตั้งแต่เริ่มเกม' }
+  ]}
+);
+
 const api = { LESSONS, PUZZLES, MK_LESSONS, MK_PUZZLES };
 root.RukData = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -2067,12 +2148,13 @@ function makeBoard(host, cfg) {
     B.v3 = 'loading';
     loadThree().then(T => {
       B.V = R3.create3D(T, { canvas: c3, WHITE, models: typeof RUK_MODELS !== 'undefined' ? RUK_MODELS : null, dpr: dpr(), shadow: dpr() > 1.5 ? 1024 : 2048, q: Math.min(screen.width || 9999, innerWidth || 9999) < 700 ? 96 : 128, still: reduceMotion() });
-      B.V.setCam(LOOK().cam); B.V.resize(host.offsetWidth, host.offsetWidth, dpr());
+      B.V.setCam(LOOK().cam); B.fit3d();
       B.v3 = 'on'; B.render();
     }).catch(e => { B.v3 = 'fail'; no3d = 'เครื่องนี้โหลดภาพ 3 มิติไม่สำเร็จ จึงแสดงแบบ 2 มิติแทน (' + String(e && e.message || e).slice(0, 60) + ')'; host.classList.remove('is3d'); try { renderLook(); if (S.game) renderPlay(); } catch (x) {} });
   }
   B.ensure3d = ensure3d;
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const w = host.offsetWidth; if (!w) return; if (B.V) { B.V.resize(w, w, dpr()); } else if (want3d()) { ensure3d(); } }).observe(host);
+  B.fit3d = () => { if (!B.V) return; const w = host.offsetWidth; if (!w) return; const a = B.V.aspect ? B.V.aspect(LOOK().cam) : 1; c3.style.aspectRatio = String(a); const h = Math.round(w / a); if (B.V._w !== w || B.V._h !== h) { B.V._w = w; B.V._h = h; B.V.resize(w, h, dpr()); } };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const w = host.offsetWidth; if (!w) return; if (B.V) { B.fit3d(); } else if (want3d()) { ensure3d(); } }).observe(host);
   c3.addEventListener('click', e => {
     if (!B.V || !B.pos || Date.now() - noClick < 400) return; const r = c3.getBoundingClientRect(), h = B.V.pick2(e.clientX - r.left, e.clientY - r.top);
     let s = h.piece >= 0 ? h.piece : h.plane;
@@ -2959,7 +3041,7 @@ function renderLook() {
   chips($('lk-view'), [['3d', '3 มิติ สมจริง'], ['2d', '2 มิติ เรียบง่าย']], no3d ? '2d' : L.view, k => { L.view = k; save(); renderLook(); BOARDS.forEach(b => b.render()); });
   $('lk-vnote').textContent = no3d || (L.view === '3d' ? 'หมากไม้ขัดเงา มีแสงและเงา ถ้าเครื่องช้าลง สลับเป็น 2 มิติได้' : 'กระดานแบบแบน เบาเครื่องที่สุด');
   $('lk-camw').hidden = L.view !== '3d' || !!no3d;
-  chips($('lk-cam'), [['tilt', 'เอียงเหมือนนั่งเล่นจริง'], ['top', 'มองจากด้านบน']], L.cam, k => { L.cam = k; save(); renderLook(); BOARDS.forEach(b => b.V && b.V.setCam(k)); });
+  chips($('lk-cam'), [['tilt', 'เอียงเหมือนนั่งเล่นจริง'], ['top', 'มองจากด้านบน']], L.cam, k => { L.cam = k; save(); renderLook(); BOARDS.forEach(b => { if (b.V) { b.V.setCam(k); b.V._w = 0; b.fit3d(); } }); });
   $('lk-board').innerHTML = R3.THEME_KEYS.map(k => { const T = R3.THEMES[k]; return `<button class="swatch" type="button" data-k="${k}" aria-pressed="${k === L.board}"><i style="background:linear-gradient(90deg,${T.sw[0]} 0 25%,${T.sw[1]} 25% 50%,${T.sw[0]} 50% 75%,${T.sw[1]} 75%)"></i>${T.name}</button>`; }).join('');
   $('lk-board').querySelectorAll('.swatch').forEach(b => b.onclick = () => { L.board = b.dataset.k; save(); apply2dTheme(); renderLook(); BOARDS.forEach(x => x.render()); });
   chips($('lk-tone'), [['auto', 'ตามเครื่อง'], ['light', 'สว่าง'], ['dark', 'มืด']], L.tone, k => { L.tone = k; save(); applyTone(); renderLook(); });
@@ -3044,7 +3126,7 @@ async function lessonMove(u) {
     lpos.make(m);
     let s = lpos.status();
     if (t.play === 'promote' && E.mPromo(m) === E.QUEEN && !s.over) { stepDone(); return drawLesson(uciSq(u)); }
-    const drawMsg = r => 'เกมจบแบบเสมอ (' + REASON[r] + ') แตะ เริ่มขั้นนี้ใหม่ เพื่อลองอีกครั้ง';
+    const drawMsg = r => 'เกมจบแบบเสมอ (' + REASON[r] + ') แตะ เริ่มใหม่ เพื่อลองอีกครั้ง';
     if (s.over) { if (s.reason === 'mate') stepDone(); else setFb('bad', drawMsg(s.reason)); return drawLesson(uciSq(u)); }
     lbusy = true; drawLesson(uciSq(u)); setFb('', 'AI กำลังเดิน');
     const r = await ask(W1, { kind: 'move', v: lv, start: st.fen, moves: lessonHistory(), level: 3 });
@@ -3276,9 +3358,11 @@ function start(data) {
   AU.pref(); renderAudioBtns(); applyTone(); apply2dTheme();
   renderPlay(); aiTurn();
   if (HASNET) NET.boot();
-  if (S.lessonAt && findLesson(S.lessonAt.id)[0]) openLesson(S.lessonAt.id, S.lessonAt.step); else renderLessonList();
+  const qLesson = (() => { try { return new URLSearchParams(location.search).get('lesson'); } catch (e) { return null; } })();
+  if (qLesson && findLesson(qLesson)[0]) { openLesson(qLesson, 0); S.view = 'learn'; }
+  else if (S.lessonAt && findLesson(S.lessonAt.id)[0]) openLesson(S.lessonAt.id, S.lessonAt.step); else renderLessonList();
   if (S.pzAt && findPz(S.pzAt)[0]) openPz(S.pzAt); else renderPzList();
-  show(HASNET && NET.joining() ? 'play' : location.hash.slice(1) || S.view);
+  show(HASNET && NET.joining() ? 'play' : qLesson && curLesson ? 'learn' : location.hash.slice(1) || S.view);
 }
 window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(S)));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
