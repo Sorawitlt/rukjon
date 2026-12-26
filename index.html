@@ -82,6 +82,15 @@ details.credits summary{cursor:pointer;font-weight:600}details.credits p{margin:
 .sq .chkl{position:absolute;left:50%;top:-14%;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:#e8321f;color:#fff;border:2px solid #fff;font:800 clamp(10px,3vw,14px)/1.2 Sarabun,sans-serif;z-index:3;pointer-events:none;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.45);animation:chkp 1s ease-in-out infinite alternate}
 @keyframes chkp{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.12)}}
 .sq.chk{animation:chkg 1s ease-in-out infinite alternate}
+.sq.mated{z-index:4}.sq.mated svg.pc{transform-origin:50% 94%;transform:rotate(84deg) translateX(6%)}
+.sq.mated.go svg.pc{animation:kfall 1.15s cubic-bezier(.45,.05,.55,.95) both}
+@keyframes kfall{0%{transform:rotate(0)}12%{transform:rotate(-10deg)}24%{transform:rotate(7deg)}34%{transform:rotate(-4deg)}72%{transform:rotate(96deg) translateX(6%)}84%{transform:rotate(78deg) translateX(6%)}100%{transform:rotate(84deg) translateX(6%)}}
+.sq.mated .chkl{font-size:clamp(12px,3.6vw,17px);background:#b5160b}
+.bwrap.shake{animation:bshake .5s .78s both}
+@keyframes bshake{0%,100%{transform:none}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.mateban{position:absolute;left:50%;top:50%;z-index:9;pointer-events:none;padding:.15em .7em;border-radius:18px;background:linear-gradient(180deg,#e8321f,#9e1208);color:#fff;border:3px solid #fff;font:700 clamp(34px,11vw,76px)/1.15 Mitr,Sarabun,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.55);text-shadow:0 3px 6px rgba(0,0,0,.4);white-space:nowrap;animation:mban 2.9s .85s both}
+@keyframes mban{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-8deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(.92) rotate(-4deg)}22%{transform:translate(-50%,-50%) scale(1.04) rotate(-5deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-5deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9) rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.sq.mated.go svg.pc,.bwrap.shake,.mateban{animation-duration:.01s;animation-delay:0s}}
 @keyframes chkg{from{box-shadow:inset 0 0 0 2px rgba(232,50,31,.6)}to{box-shadow:inset 0 0 0 4px rgba(232,50,31,.95)}}
 .arrows{position:absolute;left:9px;top:9px;pointer-events:none;width:calc(100% - 18px);height:calc(100% - 18px);z-index:3}
 .promo{position:absolute;inset:0;border-radius:16px;background:rgba(10,30,23,.72);display:none;align-items:center;justify-content:center;gap:8px;border-radius:10px;z-index:5;flex-wrap:wrap;padding:20px}
@@ -149,6 +158,10 @@ body.th .sq .co{color:var(--tLine)}body.th .sq.d .co{color:var(--tLab)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;cursor:pointer;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.av{font-size:24px;min-width:52px;padding:0 8px}
+.pfcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--panel2);margin-bottom:12px}
+.pfcard .big{font-size:38px;line-height:1}.pfcard .nm{flex:1;min-width:0}.pfcard .nm b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frl{display:grid;gap:8px;margin:0;padding:0;list-style:none}.frl li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2)}.frl .a{font-size:26px}.frl .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .note{color:var(--mute);font-size:14px;margin:-6px 0 0}
 .top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
 .top h2{margin:0;font-size:32px;line-height:1.05}
@@ -329,9 +342,11 @@ td.n,th.n{text-align:right}
 
   <section id="stats">
     <div class="top"><h2>สถิติ</h2><span class="sub" id="st-sub"></span></div>
+    <div class="pfcard" id="st-pf"></div>
     <div class="chips vswitch" id="st-v"></div>
     <div class="chips vswitch" id="st-m" style="margin-bottom:14px"></div>
     <div id="st-body"></div>
+    <div id="st-fr"></div>
   </section>
 </main>
 
@@ -375,6 +390,16 @@ td.n,th.n{text-align:right}
     <p class="note" style="margin:0">ส่งลิงก์นี้ให้เพื่อน เพื่อนเปิดลิงก์แล้วจะเข้าห้องและเริ่มเล่นได้ทันที เปิดหน้านี้ค้างไว้ระหว่างรอ</p>
     <input id="net-url" type="text" readonly style="width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;font:14px monospace">
     <div class="row"><button class="btn p" id="net-share" type="button" style="flex:1">ส่งลิงก์ให้เพื่อน</button><button class="btn" id="net-copy" type="button">คัดลอก</button><button class="btn" id="net-x" type="button">ปิด</button></div>
+  </div>
+</div>
+<div class="sheet" id="pf-sheet" role="dialog" aria-modal="true" aria-labelledby="pf-t">
+  <div class="box">
+    <h2 id="pf-t">โปรไฟล์ของคุณ</h2>
+    <p class="sub" id="pf-why" style="margin:0"></p>
+    <input id="pf-name" type="text" maxlength="20" autocomplete="nickname" placeholder="ชื่อที่จะให้เพื่อนเห็น" aria-label="ชื่อ" style="width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 12px;font:17px Sarabun,sans-serif">
+    <div><h3 style="margin:0 0 8px">รูปประจำตัว</h3><div class="chips" id="pf-av"></div></div>
+    <p class="note" id="pf-msg" style="margin:0;color:var(--bad)"></p>
+    <div class="row"><button class="btn p" id="pf-ok" style="flex:1">บันทึก</button><button class="btn" id="pf-x">ยกเลิก</button></div>
   </div>
 </div>
 <div class="sheet" id="rs-sheet" role="dialog" aria-modal="true" aria-labelledby="rs-t">
@@ -858,7 +883,7 @@ function create3D(THREE, opt) {
     if (st.chk >= 0) {
       const m = sq(st.chk, OM.chk, chkG, 0.01); m.userData.pulse = true;
       const ring = new THREE.Mesh(chkRing, OM.chk); const p = vpos(st.chk); ring.position.set(p.x, 0.012, p.z); ring.renderOrder = 2; ring.userData.pulse = true; fx.add(ring);
-      const sp = tagSprite({ sym: 'รุก!', col: '#e8321f', fg: '#fff', wide: true }); if (sp) { const kh = (st.b[st.chk] & 7) === 6 ? 1.75 : 1.1; sp.position.set(p.x, kh, p.z); sp.renderOrder = 6; fx.add(sp); }
+      const sp = tagSprite({ sym: st.mate ? (st.mateWord || 'จน!') : 'รุก!', col: st.mate ? '#b5160b' : '#e8321f', fg: '#fff', wide: true }); if (sp) { const kh = st.mate ? 1.05 : (st.b[st.chk] & 7) === 6 ? 1.75 : 1.1; sp.position.set(p.x, kh, p.z); sp.renderOrder = 6; fx.add(sp); }
     }
     (st.dots || []).forEach(s => st.b[s] ? sq(s, OM.ring, ringG, 0.012) : sq(s, OM.dot, disc, 0.012));
     (st.arrows || []).forEach(a => fx.add(arrowMesh(a, a[0], a[1])));
@@ -868,6 +893,19 @@ function create3D(THREE, opt) {
     const byS = {};
     for (let s = 0; s < 64; s++) { const p = st.b[s]; if (!p) continue; const g = pieceMesh(p, st.mk); place(g, s, (p & WHITE) !== 0); g.userData.sq = s; pieces.add(g); byS[s] = g; }
     if (st.sel >= 0 && byS[st.sel]) { const g = byS[st.sel]; g.userData.lift = 0.22; g.position.y = old && old.sel === st.sel ? 0.22 : 0; anims.push({ t0: now(), d: 160, f: k => { g.position.y = 0.22 * k; } }); }
+    if (st.mate && st.chk >= 0 && byS[st.chk]) { // the mated king topples over
+      const g = byS[st.chk], P = vpos(st.chk), r = 0.3, H2 = Math.PI / 2;
+      const setA = a => { g.rotation.z = -a; g.position.x = P.x + (a > 0 ? r - r * Math.cos(a) : 0); g.position.y = a > 0 ? r * Math.sin(a) : 0; };
+      if (st.mateGo && !opt.still) {
+        setA(0);
+        anims.push({ t0: now() + 420, d: 1100, f: k => {
+          if (k < 0.3) { const w = k / 0.3; g.rotation.z = 0.16 * Math.sin(w * Math.PI * 3) * (1 - w); g.position.x = P.x; g.position.y = 0; return; }
+          const t = (k - 0.3) / 0.7; setA(t < 0.75 ? Math.pow(t / 0.75, 2) * H2 : H2 - 0.14 * Math.sin((t - 0.75) / 0.25 * Math.PI));
+        } });
+        const c0 = camera.position.clone();
+        anims.push({ t0: now() + 1240, d: 450, f: k => { const a = (1 - k) * 0.07; camera.position.set(c0.x + a * Math.sin(k * 42), c0.y + a * 0.5 * Math.cos(k * 37), c0.z); if (k >= 1) camera.position.copy(c0); } });
+      } else setA(H2);
+    }
     if (st.tag && byS[st.tag.sq]) { const sp = tagSprite(st.tag); if (sp) { const p = vpos(st.tag.sq); sp.position.set(p.x + 0.36, 1.25 + ((st.b[st.tag.sq] & 7) >= 5 ? 0.3 : 0), p.z - 0.2); sp.renderOrder = 5; fx.add(sp); } }
     if (st.anim && !opt.still) {
       const [from, to] = st.anim, g = byS[to];
@@ -2380,6 +2418,8 @@ function makeBoard(host, cfg) {
     const dots = B.sel >= 0 ? legalFrom(B.sel).map(m => (m >> 6) & 63) : [];
     const A = act();
     const chk = pos.inCheck() ? pos.kings[pos.turn] : -1;
+    const mated = chk >= 0 && !pos.legal().length, mkey = mated ? pos.fen() : '', go = mated && B.mateKey !== mkey;
+    B.mateKey = mkey;
     const names = PNAME[pos.mk ? 'mk' : 'ch'];
     for (let v = 0; v < 64; v++) {
       const s = view2sq(v), c = cells[v], p = pos.b[s], r = s >> 3, f = s & 7;
@@ -2388,12 +2428,12 @@ function makeBoard(host, cfg) {
       if (s === B.sel) cls += ' sel';
       if (B.preSq && (B.preSq[0] === s || B.preSq[1] === s)) cls += ' pre';
       if (B.hl.includes(s)) cls += ' hl';
-      if (s === chk) cls += ' chk';
+      if (s === chk) cls += ' chk' + (mated ? ' mated' + (go ? ' go' : '') : '');
       c.className = cls;
       let h = p ? pieceSvg(p, 'pc', pos.mk) : '';
       if (dots.includes(s)) h += A.b[s] ? '<i class="ring"></i>' : '<i class="dot"></i>';
       if (B.tag && B.tag.sq === s) h += `<i class="tag" style="background:${B.tag.col}">${B.tag.sym}</i>`;
-      if (s === chk) h += '<i class="chkl">รุก!</i>';
+      if (s === chk) h += '<i class="chkl">' + (mated ? (pos.mk ? 'จน!' : 'รุกฆาต!') : 'รุก!') + '</i>';
       if ((v & 7) === 0) h += `<span class="co r">${8 - r}</span>`;
       if ((v >> 3) === 7) h += `<span class="co f">${(pos.mk ? E.FILES_TH : 'abcdefgh')[f]}</span>`;
       c.innerHTML = h;
@@ -2403,10 +2443,13 @@ function makeBoard(host, cfg) {
     const id = host.id;
     arrows.innerHTML = `<defs><marker id="ah${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7b4f"/></marker><marker id="ag${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb565"/></marker></defs>` +
       B.arrows.map(a => { const [x1, y1] = xy(a[0]), [x2, y2] = xy(a[1]); const g = a[2] === 'g'; const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = (L - 0.32) / L; return `<line x1="${x1}" y1="${y1}" x2="${x1 + dx * k}" y2="${y1 + dy * k}" stroke="${g ? '#3fb565' : '#ff7b4f'}" stroke-width="0.17" stroke-linecap="round" opacity="0.92" marker-end="url(#${g ? 'ag' : 'ah'}${id})"/>`; }).join('');
+    let ban = host.querySelector('.mateban');
+    if (go) { if (ban) ban.remove(); ban = document.createElement('div'); ban.className = 'mateban'; ban.textContent = pos.mk ? 'จน!' : 'รุกฆาต!'; host.appendChild(ban); host.classList.remove('shake'); void host.offsetWidth; host.classList.add('shake'); if (B.onMate) B.onMate(); }
+    else if (!mated) { if (ban) ban.remove(); host.classList.remove('shake'); }
     const on3 = want3d();
     if (on3 && B.v3 === 'off') ensure3d();
     host.classList.toggle('is3d', on3 && B.v3 === 'on');
-    if (on3 && B.V) { try { B.V.sync({ b: Array.from(pos.b), mk: !!pos.mk, flip: B.flip, theme: LOOK().board, last: B.last, sel: B.sel, dots, hl: B.hl, chk, arrows: B.arrows, tag: B.tag, anim: B.anim || null, pre: B.preSq }); } catch (e) { console.warn(e); } }
+    if (on3 && B.V) { try { B.V.sync({ b: Array.from(pos.b), mk: !!pos.mk, flip: B.flip, theme: LOOK().board, last: B.last, sel: B.sel, dots, hl: B.hl, chk, mate: mated, mateGo: go, mateWord: pos.mk ? 'จน!' : 'รุกฆาต!', arrows: B.arrows, tag: B.tag, anim: B.anim || null, pre: B.preSq }); } catch (e) { console.warn(e); } }
   };
   return B;
 }
@@ -2493,6 +2536,7 @@ const AU = (() => {
     move: t => { knock(t, 1, 0.5); wood(t, 1, 0.12); },
     capture: t => { knock(t, 2.1, 0.32); knock(t + 0.05, 0.9, 0.55); wood(t + 0.05, 0.85, 0.14); noise(t + 0.05, 0.12, 700, 0.8, 0.1, sfxG); },
     tick: t => tone(1700, t, 0.04, 'square', 0.03, sfxG),
+    fall: t => { knock(t, 0.55, 0.6); wood(t, 0.6, 0.22); noise(t, 0.3, 380, 0.9, 0.16, sfxG); knock(t + 0.16, 0.8, 0.28); wood(t + 0.17, 0.9, 0.08); },
     check: t => { tone(988, t, 0.28, 'triangle', 0.17, sfxG); tone(1319, t + 0.1, 0.32, 'triangle', 0.14, sfxG); },
     promote: t => arp(t, [523, 659, 784, 1047], 0.07),
     best: t => { tone(1568, t, 0.2, 'sine', 0.12, sfxG); tone(2349, t + 0.08, 0.3, 'sine', 0.09, sfxG); },
@@ -2588,6 +2632,39 @@ function show(v) {
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.v));
 addEventListener('hashchange', () => show(location.hash.slice(1)));
+/* ---------- profile: name and picture shown to friends, friends' records ---------- */
+const AVS = ['🦁', '🐯', '🐘', '🐎', '🦅', '🐉', '🐢', '🦊', '🐼', '🐸', '🦉', '🐻'];
+const cleanName = t => String(t || '').replace(/[\u0000-\u001f\u007f<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const cleanPf = p => { if (!p || typeof p !== 'object') return null; const name = cleanName(p.name); if (!name) return null; return { id: typeof p.id === 'string' && /^[a-z0-9]{6,16}$/.test(p.id) ? p.id : '', name, av: AVS.includes(p.av) ? p.av : AVS[0] }; };
+const pfLabel = p => p ? p.av + ' ' + p.name : '';
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+let pfAfter = null, pfCancel = null, pfPick = AVS[0];
+function openProfile(after, why, cancel) {
+  pfAfter = after || null; pfCancel = cancel || null;
+  const p = S.profile; $('pf-name').value = p ? p.name : ''; pfPick = p ? p.av : AVS[Math.floor(Math.random() * AVS.length)];
+  $('pf-why').textContent = why || 'เพื่อนจะเห็นชื่อกับรูปนี้ตอนเข้าห้องเล่นด้วยกัน และใช้แยกสถิติกับเพื่อนแต่ละคน';
+  $('pf-msg').textContent = ''; renderPfAv(); $('pf-sheet').classList.add('on');
+  setTimeout(() => { try { $('pf-name').focus(); } catch (e) {} }, 60);
+}
+function renderPfAv() { $('pf-av').innerHTML = AVS.map(a => `<button type="button" class="chip av" data-a="${a}" aria-pressed="${a === pfPick}" aria-label="รูป ${a}">${a}</button>`).join(''); $('pf-av').querySelectorAll('button').forEach(b => b.onclick = () => { pfPick = b.dataset.a; renderPfAv(); }); }
+function saveProfile() {
+  const n = cleanName($('pf-name').value);
+  if (n.length < 2) { $('pf-msg').textContent = 'ตั้งชื่ออย่างน้อย 2 ตัวอักษร'; return; }
+  S.profile = { id: (S.profile && S.profile.id) || rid(10), name: n, av: AVS.includes(pfPick) ? pfPick : AVS[0] }; save();
+  $('pf-sheet').classList.remove('on');
+  const f = pfAfter; pfAfter = null; pfCancel = null;
+  try { renderPlay(); } catch (e) {}
+  if (S.view === 'stats') renderStats();
+  if (HASNET) NET.sendProfile();
+  if (f) f();
+}
+function recordFriend(g) {
+  const op = g.net && g.net.op; if (!op || !op.id || !g.over) return;
+  const F = S.friends && typeof S.friends === 'object' ? S.friends : (S.friends = {});
+  const won = (g.over === '1-0' && g.me === 'w') || (g.over === '0-1' && g.me === 'b');
+  const f = F[op.id] || (F[op.id] = { w: 0, l: 0, d: 0 });
+  f.name = op.name; f.av = op.av; f.t = Date.now(); f[g.over === '1/2-1/2' ? 'd' : won ? 'w' : 'l']++;
+}
 function chips(el, items, cur, on) {
   el.innerHTML = items.map(([k, t]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join('');
   el.querySelectorAll('button').forEach(b => b.onclick = () => on(b.dataset.k));
@@ -2610,7 +2687,8 @@ function newGameState(v, mode, level, me, x) {
 const G = () => S.game;
 /* Online play with a friend: peer-to-peer through PeerJS (only in the build for outside Claude).
    The host is the authority on the game. Messages:
-   hello {gid}           guest -> host, asks for the game
+   hello {gid,pf}        guest -> host, asks for the game; pf = the sender's profile {id,name,av}
+   pf {pf}               either way, profile changed
    sync {gid,v,start,moves,guest,resigned}   host -> guest, whole game
    move {gid,u,n}        either way, n = ply index of the move
    resign {gid}          either way
@@ -2618,13 +2696,21 @@ const G = () => S.game;
    full {}               host -> extra guest */
 var NET = (function () {
   const PFX = 'rukjon-v1-', ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
-  let peer = null, conn = null, st = 'off', retryT = null, tries = 0, joinRoom = null, closing = false;
+  let curOp = null, peer = null, conn = null, st = 'off', retryT = null, tries = 0, joinRoom = null, closing = false;
   const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('');
   const qRoom = () => { try { const r = new URLSearchParams(location.search).get('room'); return r && /^[a-z0-9]{4,12}$/.test(r) ? r : null; } catch (e) { return null; } };
   const N = () => (G() && G().opp === 'net' && G().net) || null;
   const linkFor = r => location.origin + location.pathname + '?room=' + r;
   const opts = () => Object.assign({ debug: 0 }, window.RUK_PEER_OPTS || {});
   const LABEL = { off: 'ยังไม่ได้เชื่อมต่อ', open: 'กำลังเปิดห้อง', wait: 'รอเพื่อนเข้าห้อง ส่งลิงก์ห้องให้เพื่อนได้เลย', join: 'กำลังเข้าห้อง', on: 'เชื่อมต่อกับเพื่อนแล้ว', lost: 'การเชื่อมต่อหลุด กำลังต่อใหม่', nohost: 'ยังไม่เจอห้อง รอเจ้าของห้องเปิดเกมค้างไว้ กำลังลองใหม่', full: 'ห้องนี้มีคนเล่นอยู่แล้ว', fail: 'ต่อเซิร์ฟเวอร์ไม่ได้ ลองเช็กเน็ต กำลังลองใหม่', nortc: 'เบราว์เซอร์นี้เล่นออนไลน์ไม่ได้ ลองเปิดด้วย Chrome', bye: 'เพื่อนออกจากห้องแล้ว' };
+  const myPf = () => S.profile ? { id: S.profile.id, name: S.profile.name, av: S.profile.av } : null;
+  const helloMsg = gid => ({ t: 'hello', gid, pf: myPf() });
+  function setOp(p) {
+    const c = cleanPf(p); if (!c) return;
+    const fresh = !curOp || curOp.id !== c.id || curOp.name !== c.name || curOp.av !== c.av; curOp = c;
+    const n = N(); if (n) n.op = c;
+    if (fresh) { try { save(); renderPlay(); } catch (e) {} renderSheet(); }
+  }
   function set(s) { st = s; try { renderPlay(); } catch (e) {} renderSheet(); }
   function send(o) { if (conn && conn.open) try { conn.send(o); return true; } catch (e) {} return false; }
   function retry(fn, ms) { clearTimeout(retryT); retryT = setTimeout(fn, ms || Math.min(15000, 2000 + tries++ * 1500)); }
@@ -2633,8 +2719,8 @@ var NET = (function () {
 
   /* ----- game state helpers ----- */
   function resetView() { gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; premove = null; pendConfirm = null; rv = null; S.flip = false; }
-  function makeGame(v, start, me, net) { const g = newGameState(v, 'net', 2, me, { opp: 'net', start: start && start !== (v === 'mk' ? E.MK_START : E.START) ? start : null }); g.net = net; return g; }
-  function syncMsg() { const g = G(), n = g.net; return { t: 'sync', gid: n.gid, v: g.v, start: g.start, moves: g.moves.slice(), guest: g.me === 'w' ? 'b' : 'w', resigned: g.reason === 'resign' ? g.resigned : null }; }
+  function makeGame(v, start, me, net) { const g = newGameState(v, 'net', 2, me, { opp: 'net', start: start && start !== (v === 'mk' ? E.MK_START : E.START) ? start : null }); net.op = curOp; g.net = net; return g; }
+  function syncMsg() { const g = G(), n = g.net; return { t: 'sync', gid: n.gid, v: g.v, start: g.start, moves: g.moves.slice(), guest: g.me === 'w' ? 'b' : 'w', resigned: g.reason === 'resign' ? g.resigned : null, pf: myPf() }; }
   function applySync(m) {
     if (!m || !/^(ch|mk)$/.test(m.v) || !Array.isArray(m.moves) || !/^[wb]$/.test(m.guest)) return;
     let g = G(), n = N();
@@ -2649,10 +2735,10 @@ var NET = (function () {
   }
   function applyMove(m) {
     const g = G(), n = N(); if (!n || m.gid !== n.gid || typeof m.u !== 'string') return;
-    if (m.n !== g.moves.length) { if (m.n < g.moves.length && g.moves[m.n] === m.u) return; return n.host ? send(syncMsg()) : send({ t: 'hello', gid: n.gid }); }
+    if (m.n !== g.moves.length) { if (m.n < g.moves.length && g.moves[m.n] === m.u) return; return n.host ? send(syncMsg()) : send(helloMsg(n.gid)); }
     const them = meColor() === WHITE ? BLACK : WHITE;
-    if (gpos.turn !== them || g.over) return n.host ? send(syncMsg()) : send({ t: 'hello', gid: n.gid });
-    const mv = gpos.fromUci(m.u); if (!mv) return n.host ? send(syncMsg()) : send({ t: 'hello', gid: n.gid });
+    if (gpos.turn !== them || g.over) return n.host ? send(syncMsg()) : send(helloMsg(n.gid));
+    const mv = gpos.fromUci(m.u); if (!mv) return n.host ? send(syncMsg()) : send(helloMsg(n.gid));
     const san = gpos.san(mv); gpos.make(mv); g.moves.push(m.u); g.sans.push(san); freshAnim = true; AU.play(sanSound(san));
     if (/[+#]/.test(san)) try { navigator.vibrate && navigator.vibrate([70, 50, 70]); } catch (e) {}
     renderPlay();
@@ -2660,6 +2746,7 @@ var NET = (function () {
   }
   function onData(m) {
     if (!m || typeof m !== 'object') return;
+    if (m.pf) setOp(m.pf);
     const n = N();
     if (m.t === 'hello' && n && n.host) send(syncMsg());
     else if (m.t === 'sync' && (!n || !n.host)) applySync(m);
@@ -2671,7 +2758,7 @@ var NET = (function () {
   }
   function bind(c) {
     conn = c;
-    c.on('open', () => { tries = 0; set('on'); const n = N(); if (!n || !n.host) send({ t: 'hello', gid: n ? n.gid : null }); else send(syncMsg()); });
+    c.on('open', () => { tries = 0; set('on'); const n = N(); if (!n || !n.host) send(helloMsg(n ? n.gid : null)); else send(syncMsg()); });
     c.on('data', onData);
     c.on('close', () => { if (conn !== c) return; conn = null; if (closing) return; const n = N(); if (n && n.host) set('wait'); else if (joinRoom) { set('lost'); retry(connectHost, 1500); } });
     c.on('error', () => {});
@@ -2725,7 +2812,9 @@ var NET = (function () {
   function renderSheet() {
     const n = N(), on = st === 'on';
     const el = $('net-st'); if (el) { el.textContent = LABEL[st] || ''; el.className = on ? 'on' : ''; }
-    const ss = $('net-sst'); if (ss) ss.textContent = LABEL[st] || '';
+    const lab = on && curOp ? 'เชื่อมต่อกับ ' + pfLabel(curOp) + ' แล้ว' : LABEL[st] || '';
+    if (el) el.textContent = lab;
+    const ss = $('net-sst'); if (ss) ss.textContent = lab;
     const u = $('net-url'); if (u && n) u.value = linkFor(n.room);
     const share = $('net-share'); if (share) share.textContent = navigator.share ? 'ส่งลิงก์ให้เพื่อน' : 'คัดลอกลิงก์';
     if (on && $('net-sheet').classList.contains('on') && n && n.host) $('net-sheet').classList.remove('on');
@@ -2750,7 +2839,7 @@ var NET = (function () {
     $('net-leave').onclick = () => leave(false);
   }
   function leave(keep) {
-    send({ t: 'bye' }); clearTimeout(retryT); joinRoom = null;
+    send({ t: 'bye' }); clearTimeout(retryT); joinRoom = null; curOp = null;
     const op = peer, oc = conn; peer = null; conn = null; st = 'off';
     setTimeout(() => { closing = true; try { oc && oc.close(); } catch (e) {} try { op && op.destroy(); } catch (e) {} closing = false; }, 300);
     try { if (qRoom()) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
@@ -2763,6 +2852,7 @@ var NET = (function () {
     joining: () => !!qRoom(),
     renderBar,
     sendMove: (u, n) => { const x = N(); if (x) send({ t: 'move', gid: x.gid, u, n }); },
+    sendProfile: () => { const p = myPf(); const n = N(); if (p && n) send({ t: 'pf', pf: p }); },
     sendResign: () => { const x = N(); if (x) send({ t: 'resign', gid: x.gid }); },
     again: () => { const n = N(); if (!n) return; if (n.host) newRound(); else if (!send({ t: 'again' })) $('sub').textContent = 'ยังไม่ได้เชื่อมต่อกับเพื่อน'; else $('sub').textContent = 'ส่งคำขอเล่นอีกตาแล้ว รอเจ้าของห้อง'; },
     host: (v, me) => {
@@ -2774,7 +2864,9 @@ var NET = (function () {
     boot: () => {
       wire();
       const r = qRoom(), n = N();
+      if (n && n.op && !curOp) curOp = cleanPf(n.op);
       if (r && n && n.host && n.room === r) return startHost();
+      if (r && !S.profile) return openProfile(() => NET.boot(), 'ตั้งชื่อกับรูปก่อนเข้าห้องของเพื่อน เพื่อนจะได้เห็นว่าใครเข้ามา', () => { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} $('sub').textContent = 'ยังไม่ได้เข้าห้องเพื่อน ถ้าจะเข้า ให้เปิดลิงก์ห้องอีกครั้ง'; });
       if (r) { if (!(n && !n.host && n.room === r)) { if (n) { resetView(); S.game = newGameState(G().v, 'practice', 2, 'w'); rebuild(); renderPlay(); } } return startGuest(r); }
       if (n && n.host) return startHost();
       if (n && !n.host && n.room) { joinRoom = n.room; try { history.replaceState(null, '', location.pathname + '?room=' + n.room + location.hash); } catch (e) {} return startGuest(n.room); }
@@ -2873,12 +2965,12 @@ function renderPlay() {
     $('ai-name').textContent = 'ผู้เล่น' + sideName(topC); $('ai-lvl').textContent = VNAME[g.v] + tcName;
     $('me-name').textContent = 'ผู้เล่น' + sideName(botC); $('me-col').textContent = ''; $('mode-tag').textContent = 'สองคนในเครื่องนี้';
   } else if (isNet()) {
-    $('ai-name').textContent = 'เพื่อน'; $('ai-lvl').textContent = VNAME[g.v] + ' · ' + (g.me === 'w' ? 'ฝ่ายดำ' : 'ฝ่ายขาว');
-    $('me-name').textContent = 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ'; $('mode-tag').textContent = '· ออนไลน์';
+    $('ai-name').textContent = g.net && g.net.op ? pfLabel(g.net.op) : 'เพื่อน'; $('ai-lvl').textContent = VNAME[g.v] + ' · ' + (g.me === 'w' ? 'ฝ่ายดำ' : 'ฝ่ายขาว');
+    $('me-name').textContent = S.profile ? pfLabel(S.profile) : 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ'; $('mode-tag').textContent = '· ออนไลน์';
   } else {
     $('ai-name').textContent = 'AI ' + LV[g.level].name + (g.style !== 'bal' ? ' · ' + STYLES[g.style][0] : '');
     $('ai-lvl').textContent = VNAME[g.v] + ' · ระดับ ' + (g.level + 1) + '/5' + tcName;
-    $('me-name').textContent = 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ';
+    $('me-name').textContent = S.profile ? pfLabel(S.profile) : 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ';
     $('mode-tag').textContent = '· โหมด' + MNAME[g.mode] + (g.mode === 'rated' && S.rating ? ' · เรตติ้ง ' + S.rating.r : '');
   }
   $('thinking').innerHTML = thinking ? '<span class="think"><i></i><i></i><i></i> กำลังคิด</span>' : '';
@@ -2895,21 +2987,21 @@ function renderPlay() {
   pb.set(gpos, { last: lastU ? uciSq(lastU) : null, hl: [], arrows, interactive: true, anim: freshAnim && lastU ? uciSq(lastU) : null, prePos, preSq: premove ? uciSq(premove) : null }); freshAnim = false;
   AU.setTheme(g.v);
   if (ev && (prac || st.over) && lastMine >= g.moves.length - 2) { const c = CLS[CI[ev.cls]], to = uciSq(g.moves[lastMine])[1], pc = gpos.b[to]; if (pc && !!(pc & WHITE) === (meColor() === WHITE)) { pb.tag = { sq: to, sym: c.sym, col: c.col }; pb.render(); } }
-  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกฆาต', opN = isNet() ? 'เพื่อน' : 'AI';
+  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกฆาต', opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : 'AI';
   sEl.className = 'status';
   if (st.over) {
     const draw = st.result === '1/2-1/2', winC = st.result === '1-0' ? WHITE : BLACK;
     const won = !pvp && ((st.result === '1-0' && g.me === 'w') || (st.result === '0-1' && g.me === 'b'));
     if (draw) sEl.textContent = st.reason === 'time' ? 'หมดเวลา แต่เสมอ' : 'เสมอ';
     else if (pvp) { sEl.textContent = sideName(winC) + 'ชนะ' + (st.reason === 'mate' ? ' (' + mw + ')' : st.reason === 'time' ? ' (อีกฝ่ายหมดเวลา)' : st.reason === 'resign' ? ' (อีกฝ่ายยอมแพ้)' : ''); sEl.className = 'status win'; }
-    else if (st.reason === 'resign') { sEl.textContent = won ? 'เพื่อนยอมแพ้ คุณชนะ' : 'คุณยอมแพ้ ' + opN + 'ชนะ'; if (won) sEl.className = 'status win'; }
+    else if (st.reason === 'resign') { sEl.textContent = won ? opN + 'ยอมแพ้ คุณชนะ' : 'คุณยอมแพ้ ' + opN + 'ชนะ'; if (won) sEl.className = 'status win'; }
     else if (st.reason === 'time') { sEl.textContent = won ? opN + 'หมดเวลา คุณชนะ' : 'คุณหมดเวลา ' + opN + 'ชนะ'; if (won) sEl.className = 'status win'; }
     else { sEl.textContent = won ? mw + '! คุณชนะ' : mw + ' ' + opN + 'ชนะ'; if (won) sEl.className = 'status win'; }
     sub.textContent = draw ? (st.reason === 'time' ? 'ฝ่ายที่เหลือเวลามีหมากไม่พอ' + mw : REASON[st.reason]) : pvp ? 'แตะ รีวิวเกม เพื่อไล่ดูทีละตา' : isNet() ? 'แตะ เล่นอีกตา เพื่อเริ่มเกมใหม่กับเพื่อน สลับฝ่ายให้' : won ? 'เยี่ยมมาก ลองขยับระดับ AI ขึ้นดูไหม' : 'ลองดูตาที่มีเครื่องหมายพลาดในรายการตาเดิน';
     if (g.ratingDelta !== undefined && S.rating) sub.textContent += ` · เรตติ้ง ${S.rating.r} (${g.ratingDelta >= 0 ? '+' : ''}${g.ratingDelta})`;
     g.over = st.result; g.reason = st.reason; premove = null; pendConfirm = null;
     if (g.clock) g.clock.last = null;
-    if (!g.endSounded) { g.endSounded = true; setTimeout(() => { AU.play(draw ? 'draw' : (won || pvp) ? 'win' : 'lose'); if (won || pvp) confetti(180); }, 260); }
+    if (!g.endSounded) { g.endSounded = true; const mt = st.reason === 'mate'; if (mt) setTimeout(() => AU.play('fall'), 820); setTimeout(() => { AU.play(draw ? 'draw' : (won || pvp) ? 'win' : 'lose'); if (won || pvp) confetti(180); }, mt ? 1500 : 260); }
     finishGame();
   } else {
     g.over = null;
@@ -3036,6 +3128,7 @@ function finishGame() {
   if (g.counted) return;
   if (pendingAna) { setTimeout(() => { if (G() === g) renderPlay(); }, 400); return; }
   g.counted = true;
+  if (isNet()) recordFriend(g);
   if (isPvp() || isNet()) { save(); return; }
   const won = (g.over === '1-0' && g.me === 'w') || (g.over === '0-1' && g.me === 'b');
   if (g.mode === 'rated' && !g.custom) {
@@ -3096,9 +3189,13 @@ $('b-new').onclick = () => { const g = G(); pick = { v: g.v, mode: g.mode === 'r
 $('sh-x').onclick = () => $('sheet').classList.remove('on');
 $('sh-edit').onclick = () => openEditor();
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('on'); }));
+$('pf-ok').onclick = saveProfile;
+$('pf-name').onkeydown = e => { if (e.key === 'Enter') saveProfile(); };
+$('pf-x').onclick = () => { $('pf-sheet').classList.remove('on'); const c = pfCancel; pfAfter = null; pfCancel = null; if (c) c(); };
 $('sh-go').onclick = () => {
   const me = pick.col === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pick.col, pvp = pick.opp === 'human';
   if (HASNET && isNet()) NET.leave(true);
+  if (HASNET && pick.opp === 'net' && !S.profile) { openProfile(() => $('sh-go').onclick(), 'ตั้งชื่อกับรูปก่อนเปิดห้อง เพื่อนจะได้รู้ว่าเป็นห้องของใคร'); return; }
   if (HASNET && pick.opp === 'net') { $('sheet').classList.remove('on'); NET.host(pick.v, me); return; }
   gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; S.flip = false; premove = null; pendConfirm = null; rv = null;
   S.game = newGameState(pick.v, pvp ? 'pvp' : pick.mode, pick.lvl, pvp ? 'w' : me, { opp: pick.opp, style: pick.style, tc: pick.tc, rot: pick.rot, start: pick.start });
@@ -3475,6 +3572,12 @@ $('p-next').onclick = () => {
 function renderStats() {
   chips($('st-v'), [['all', 'ทุกเกม'], ['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], S.stV || 'all', k => { S.stV = k; save(); renderStats(); });
   chips($('st-m'), [['all', 'ทุกโหมด'], ['practice', 'ฝึกซ้อม'], ['rated', 'แข่งขัน']], S.stM || 'all', k => { S.stM = k; save(); renderStats(); });
+  const P = S.profile;
+  $('st-pf').innerHTML = P ? `<span class="big" aria-hidden="true">${P.av}</span><div class="nm"><b>${esc(P.name)}</b><span class="sub">โปรไฟล์ในเครื่องนี้ เพื่อนเห็นชื่อนี้ตอนเล่นออนไลน์</span></div><button class="btn" type="button" id="st-pf-ed">แก้ไข</button>`
+    : `<span class="big" aria-hidden="true">👤</span><div class="nm"><b>ยังไม่มีโปรไฟล์</b><span class="sub">ตั้งชื่อกับรูป เพื่อนจะเห็นตอนเล่นออนไลน์</span></div><button class="btn p" type="button" id="st-pf-ed">ตั้งโปรไฟล์</button>`;
+  $('st-pf-ed').onclick = () => openProfile();
+  const FR = Object.values(S.friends && typeof S.friends === 'object' ? S.friends : {}).filter(f => f && f.name).sort((a, b) => (b.t || 0) - (a.t || 0));
+  $('st-fr').innerHTML = FR.length ? '<h3>เพื่อนที่เคยเล่นออนไลน์ด้วย</h3><ul class="frl">' + FR.slice(0, 30).map(f => `<li><span class="a" aria-hidden="true">${AVS.includes(f.av) ? f.av : '👤'}</span><span class="n">${esc(cleanName(f.name))}</span><span class="sub">ชนะ ${f.w || 0} · แพ้ ${f.l || 0} · เสมอ ${f.d || 0}</span></li>`).join('') + '</ul>' : '';
   const H = S.history.filter(h => (S.stV === 'all' || !S.stV || h.v === S.stV) && (S.stM === 'all' || !S.stM || h.mode === S.stM));
   const body = $('st-body');
   const solvedPz = Object.values(S.puzzles).filter(x => x.ok).length, lessonsDone = Object.keys(S.lessons).length;
