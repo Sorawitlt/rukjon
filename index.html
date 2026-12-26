@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#163a2d"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#163a2d"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><script>if("serviceWorker"in navigator&&location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));try{if(!self.crossOriginIsolated&&"credentialless"in HTMLIFrameElement.prototype&&!sessionStorage.getItem("rk-coi")){const go=()=>{if(!sessionStorage.getItem("rk-coi")){sessionStorage.setItem("rk-coi","1");location.reload();}};navigator.serviceWorker.addEventListener("controllerchange",go);navigator.serviceWorker.ready.then(()=>{if(navigator.serviceWorker.controller)go();});}}catch(e){}}</script>
 <title>รุกจน หมากรุกฝึกฝีมือ</title>
 <meta name="claude:search" content="เกมหมากรุกสากลและหมากรุกไทยภาษาไทยสำหรับมือถือ เล่นกับ AI ได้ 5 ระดับ มีโหมดฝึกซ้อมที่ถอยได้และบอกตาที่ดีที่สุด โหมดแข่งขัน คะแนนความแม่นยำแต่ละตาเป็นเปอร์เซ็นต์ หน้าสถิติ บทเรียนตั้งแต่พื้นฐานจนถึงการนับศักดิ์ และโจทย์ฝึกพร้อมคำใบ้และเฉลย พื้นเขียวเข้ม กระดานสีครีม Thai chess Makruk and chess trainer with analysis and stats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -508,7 +508,7 @@ section.on{animation:secIn .32s ease both}
       <p>หมากไทย 2 มิติ: ชุด makruk-pieces-image โดย Fulmene สัญญาอนุญาต CC BY-SA 4.0 ย่อขนาดไฟล์แล้ว (github.com/Fulmene/makruk-pieces-image)</p>
       <p>หมากสากล 3 มิติ: "A Beautiful Game" โดย ASWF (MaterialX) และ Ed Mackey สัญญาอนุญาต CC BY 4.0 ลดจำนวนผิวโมเดลลงเพื่อให้เบาเครื่อง (github.com/KhronosGroup/glTF-Sample-Assets)</p>
       <p>หมากไทย 3 มิติ: "Makruk Thai Chess Set" โดย ProgressTH สัญญาอนุญาต CC BY 4.0 ลดจำนวนผิวโมเดลลง และใช้โมเดลเบี้ยกลับหัวเป็นเบี้ยหงาย (thingiverse.com/thing:3272005)</p>
-      <p>กระดาน: ทำขึ้นเองในแอปนี้ · three.js สัญญาอนุญาต MIT</p><p>เล่นกับเพื่อนออนไลน์: PeerJS สัญญาอนุญาต MIT เชื่อมต่อผ่านเซิร์ฟเวอร์ฟรีของ PeerJS</p>
+      <p>กระดาน: ทำขึ้นเองในแอปนี้ · three.js สัญญาอนุญาต MIT</p><p>เล่นกับเพื่อนออนไลน์: PeerJS สัญญาอนุญาต MIT เชื่อมต่อผ่านเซิร์ฟเวอร์ฟรีของ PeerJS</p><p class="web-only">AI และระบบแนะนำในเว็บรุกจน: Fairy-Stockfish โดย Fabian Fichter และทีม Stockfish สัญญาอนุญาต GPL-3.0 (github.com/fairy-stockfish/Fairy-Stockfish) ถ้าเบราว์เซอร์เปิดไม่ได้ แอปใช้ AI ที่เขียนขึ้นเอง</p>
     </details>
     <div class="row"><button class="btn p" id="lk-x" style="flex:1">เสร็จ</button></div>
   </div>
@@ -2579,7 +2579,44 @@ function mkWorker() {
 }
 const W1 = mkWorker(), W2 = mkWorker();
 let reqId = 0;
+const FSF_ELO = [500, 800, 1150, 1500, 1900], FSF_MS = [300, 400, 600, 800, 1200, 2500];
+const fsfOk = () => typeof FSF !== 'undefined' && FSF.usable();
+const fsScore = r => r.mate ? (r.mate > 0 ? E.MATE - 2 * r.mate : -E.MATE - 2 * r.mate) : r.cp;
+async function askFsf(msg) {
+  const p = new Pos(msg.start, msg.v); for (const u of msg.moves) { const m = p.fromUci(u); if (!m) throw new Error('bad move'); p.make(m); }
+  const base = { v: msg.v, start: msg.start, moves: msg.moves };
+  if (msg.kind === 'move') {
+    const lv = Math.min(5, Math.max(0, msg.level | 0)), mt = msg.tlimit ? Math.min(FSF_MS[lv], msg.tlimit) : FSF_MS[lv];
+    const r = await FSF.search('a', Object.assign({}, base, { elo: lv < 5 ? FSF_ELO[lv] : 0, movetime: mt }));
+    if (!r.uci || !p.fromUci(r.uci)) throw new Error('no move'); return { id: msg.id, uci: r.uci, score: fsScore(r), engine: 'fsf' };
+  }
+  if (msg.kind === 'hint' || msg.kind === 'score') {
+    const r = await FSF.search(msg.kind === 'hint' ? 'a' : 'b', Object.assign({}, base, { movetime: msg.time || 800 }));
+    if (!r.uci && msg.kind === 'hint') throw new Error('no move');
+    let why = ''; if (msg.kind === 'hint') { try { why = E.explainGood(p, p.fromUci(r.uci)); } catch (x) {} }
+    return { id: msg.id, uci: r.uci, score: fsScore(r), why, engine: 'fsf' };
+  }
+  if (msg.kind === 'analyze') {
+    const t = Math.max(250, Math.round((msg.time || 800) * 0.75));
+    const a = await FSF.search('b', Object.assign({}, base, { movetime: t }));
+    const bm = a.uci && p.fromUci(a.uci), pm = p.fromUci(msg.played);
+    if (!bm || !pm) throw new Error('no move');
+    const sBest = fsScore(a);
+    let sPlayed = sBest;
+    if (msg.played !== a.uci) sPlayed = Math.min(sBest, fsScore(await FSF.search('b', Object.assign({}, base, { movetime: Math.round(t * 0.7), only: msg.played }))));
+    let why = '', whyBad = '';
+    try { why = E.explainGood(p, bm); if (pm !== bm && sBest - sPlayed >= 60) whyBad = E.explainBad(p, pm, bm); } catch (e) {}
+    return { id: msg.id, best: a.uci, bestSan: p.san(bm), sBest, sPlayed, depth: a.depth, same: msg.played === a.uci, why, whyBad, engine: 'fsf' };
+  }
+  throw new Error('kind');
+}
 function ask(W, msg) {
+  if (fsfOk() && /^(move|hint|score|analyze)$/.test(msg.kind) && !(msg.kind === 'move' && msg.style && msg.style !== 'bal' && msg.level < 5)) {
+    return askFsf(msg).catch(() => ask0(W, Object.assign({}, msg, { level: Math.min(4, msg.level | 0) })));
+  }
+  return ask0(W, msg.kind === 'move' ? Object.assign({}, msg, { level: Math.min(4, msg.level | 0) }) : msg);
+}
+function ask0(W, msg) {
   return new Promise(res => {
     const id = ++reqId; msg.id = id;
     if (W && W.ok) { W.pending[id] = res; W.w.postMessage(msg); return; }
@@ -2784,11 +2821,18 @@ function chips(el, items, cur, on) {
 }
 
 /* ---------- play ---------- */
-const LV = E.LEVELS;
+const LV = E.LEVELS.concat([{ name: 'แชมป์' }]);
 const LV_NOTE = ['เดินมั่วบ้าง เหมาะกับคนเพิ่งเริ่ม', 'มองล่วงหน้า 2 ตา ยังพลาดบ่อย', 'มองล่วงหน้า 3 ตา ไม่ค่อยปล่อยหมากฟรี', 'คิดราว 1 วินาที เล่นจริงจัง', 'คิดราว 3 วินาที แข็งที่สุด'];
+const LV_FSF = ['เดินพลาดบ่อย เหมาะกับคนเพิ่งเริ่ม', 'เริ่มไม่ปล่อยหมากฟรี แต่ยังพลาดอยู่', 'เล่นเป็นระบบ พลาดน้อยลง', 'เล่นจริงจัง ต้องคิดให้ดี', 'เก่งระดับนักแข่ง'];
+const nLv = () => fsfOk() ? 6 : 5;
+function lvNote(i, style) {
+  if (!fsfOk()) return LV_NOTE[Math.min(4, i)];
+  if (i === 5) return 'Fairy-Stockfish เต็มกำลัง คิดตาละราว 2.5 วินาที แข็งที่สุดในแอป';
+  return 'Fairy-Stockfish ลดฝีมือเหลือราว Elo ' + FSF_ELO[i] + ' · ' + LV_FSF[i] + (style && style !== 'bal' ? ' · นิสัยบุกหรือตั้งรับใช้ AI ของแอปเองแทน' : '');
+}
 const STYLES = { bal: ['สมดุล', 'เล่นตามหลัก ไม่บุกหรือรับจนเกินไป'], atk: ['บุกดุดัน', 'ชอบพาหมากเข้าไปใกล้คิงหรือขุนของคุณ ยอมเสี่ยงเพื่อบุก'], safe: ['ตั้งรับแน่น', 'เก็บเบี้ยไว้คุ้มกันคิงหรือขุน และชอบแลกหมากเมื่อได้เปรียบ'] };
 const TCS = [['none', 'ไม่จับเวลา'], ['3+2', '3 นาที +2 วิ'], ['5+0', '5 นาที'], ['10+0', '10 นาที'], ['15+10', '15 นาที +10 วิ']];
-const AI_ELO = [600, 900, 1200, 1600, 2000];
+const AI_ELO = [500, 800, 1150, 1500, 1900, 2600];
 const REASON = { time: 'หมดเวลา', mate: 'รุกฆาต', stalemate: 'อับ เดินไม่ได้แต่ไม่โดนรุก', material: 'หมากเหลือไม่พอรุกฆาต', fifty: 'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย', repetition: 'ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง', count: 'นับศักดิ์ครบแล้วยังไม่จน', resign: 'ยอมแพ้' };
 const pb = makeBoard($('play-board'), { onMove: u => playerMove(u), onPremove: u => { premove = u; renderPlay(); }, canPick: () => canPlay() || canPremove() });
 let gpos, gtoken = 0, thinking = false, hintArrow = null, hintSan = '', hintWhy = '', anaToken = 0, freshAnim = false, premove = null, pendConfirm = null, rv = null;
@@ -3085,6 +3129,7 @@ var CLOUD = (function () {
     try {
       const { U, auth } = await load();
       const prov = new U.GoogleAuthProvider(); try { prov.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      if (self.crossOriginIsolated) { S.cloudPending = Date.now(); save(); await U.signInWithRedirect(auth, prov); return; }
       try { await U.signInWithPopup(auth, prov); msg = ''; }
       catch (e) {
         if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || '')) { await U.signInWithRedirect(auth, prov); return; }
@@ -3112,11 +3157,78 @@ var CLOUD = (function () {
   }
   function boot() {
     render();
-    if (on() && S.cloud) load().catch(() => { msg = 'ยังต่อระบบซิงก์ไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน'; render(); });
+    if (S.cloudPending && Date.now() - S.cloudPending > 600000) delete S.cloudPending;
+    if (on() && (S.cloud || S.cloudPending)) load().then(() => { if (S.cloudPending) { delete S.cloudPending; save(); } }).catch(() => { msg = 'ยังต่อระบบซิงก์ไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน'; render(); });
     addEventListener('online', () => { if (user) pull(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pushNow(); });
   }
   return { on, boot, signedInNow: () => !!(user && ready), render, dirty, pushNow, signIn, signOut, merge, signedIn: () => !!user, _uidId: uidId };
+})();
+
+/* Fairy-Stockfish (GPL-3.0, Fabian Fichter and the Stockfish authors), WebAssembly build fairy-stockfish-nnue.wasm 1.1.12.
+   Only in the build for outside Claude: it needs threads, so the page must be cross-origin isolated (sw.js adds the headers).
+   Two engines: 'a' plays and gives hints, 'b' judges moves and reviews games. Any failure falls back to the app's own engine. */
+var FSF = (function () {
+  const BASE = 'fsf/';
+  const can = () => { try { return !!(self.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined' && typeof WebAssembly === 'object'); } catch (e) { return false; } };
+  let factP = null, failed = '', ready = false;
+  const eng = {};
+  function factory() {
+    if (factP) return factP;
+    factP = new Promise((res, rej) => {
+      if (typeof Stockfish === 'function') return res(Stockfish);
+      const sc = document.createElement('script'); sc.src = BASE + 'stockfish.js';
+      sc.onload = () => typeof Stockfish === 'function' ? res(Stockfish) : rej(new Error('no engine'));
+      sc.onerror = () => rej(new Error('engine file not loaded')); document.head.appendChild(sc);
+    });
+    factP.catch(e => { failed = String(e && e.message || e); factP = null; });
+    return factP;
+  }
+  function engine(k) {
+    if (eng[k]) return eng[k].p;
+    const X = eng[k] = { chain: Promise.resolve(), lines: [], waiter: null, variant: '', limit: null };
+    X.p = factory().then(F => F({ locateFile: f => BASE + f, mainScriptUrlOrBlob: BASE + 'stockfish.js' })).then(async sf => {
+      X.sf = sf;
+      sf.addMessageListener(l => { if (X.waiter && X.waiter.re.test(l)) { const w = X.waiter; X.waiter = null; const out = X.lines; X.lines = []; w.res(out.concat([l])); } else if (X.waiter) X.lines.push(l); });
+      await wait1(X, 'uci', /^uciok/, 15000);
+      sf.postMessage('setoption name Hash value 16');
+      await wait1(X, 'isready', /^readyok/, 15000);
+      ready = true; return X;
+    });
+    X.p.catch(e => { failed = String(e && e.message || e); delete eng[k]; });
+    return X.p;
+  }
+  function wait1(X, cmd, re, ms) {
+    return new Promise((res, rej) => {
+      const t = setTimeout(() => { if (X.waiter && X.waiter.re === re) X.waiter = null; rej(new Error('engine timeout')); }, ms);
+      X.lines = []; X.waiter = { re, res: v => { clearTimeout(t); res(v); } }; X.sf.postMessage(cmd);
+    });
+  }
+  /* one search; returns { uci, cp (side to move), mate, depth } */
+  function search(k, o) {
+    return engine(k).then(X => {
+      const job = X.chain.then(async () => {
+        const vr = o.v === 'mk' ? 'makruk' : 'chess';
+        if (X.variant !== vr) { X.sf.postMessage('setoption name UCI_Variant value ' + vr); X.sf.postMessage('ucinewgame'); X.variant = vr; await wait1(X, 'isready', /^readyok/, 8000); }
+        const lim = o.elo ? String(o.elo) : '';
+        if (X.limit !== lim) { X.sf.postMessage('setoption name UCI_LimitStrength value ' + (lim ? 'true' : 'false')); if (lim) X.sf.postMessage('setoption name UCI_Elo value ' + lim); X.limit = lim; }
+        X.sf.postMessage('position fen ' + String(o.start).replace(/~/g, '') + (o.moves && o.moves.length ? ' moves ' + o.moves.join(' ') : ''));
+        const mt = Math.max(60, Math.round(o.movetime || 800));
+        const out = await wait1(X, 'go movetime ' + mt + (o.only ? ' searchmoves ' + o.only : ''), /^bestmove/, mt + 12000);
+        const bm = /^bestmove\s+(\S+)/.exec(out[out.length - 1]); let cp = 0, mate = 0, depth = 0;
+        for (let i = out.length - 2; i >= 0; i--) { const s = out[i]; if (!/ score /.test(s) || / upperbound| lowerbound/.test(s)) continue; const m = / score (cp|mate) (-?\d+)/.exec(s); if (m) { if (m[1] === 'cp') cp = +m[2]; else mate = +m[2]; const d = / depth (\d+)/.exec(s); depth = d ? +d[1] : 0; break; } }
+        return { uci: bm && bm[1] !== '(none)' ? bm[1] : '', cp, mate, depth };
+      });
+      X.chain = job.catch(() => {});
+      return job;
+    });
+  }
+  return {
+    can, failed: () => failed, ready: () => ready,
+    usable: () => can() && !failed,
+    warm: () => { if (can() && !failed) engine('a').catch(() => {}); },
+    search
+  };
 })();
 
 const isPvp = () => G().opp === 'human';
@@ -3212,7 +3324,7 @@ function renderPlay() {
     $('me-name').textContent = S.profile ? pfLabel(S.profile) : 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ'; $('mode-tag').textContent = '· ออนไลน์';
   } else {
     $('ai-name').textContent = 'AI ' + LV[g.level].name + (g.style !== 'bal' ? ' · ' + STYLES[g.style][0] : '');
-    $('ai-lvl').textContent = VNAME[g.v] + ' · ระดับ ' + (g.level + 1) + '/5' + tcName;
+    $('ai-lvl').textContent = VNAME[g.v] + ' · ระดับ ' + (g.level + 1) + '/' + Math.max(nLv(), g.level + 1) + tcName;
     $('me-name').textContent = S.profile ? pfLabel(S.profile) : 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ';
     $('mode-tag').textContent = '· โหมด' + MNAME[g.mode] + (g.mode === 'rated' && S.rating ? ' · เรตติ้ง ' + S.rating.r : '');
   }
@@ -3420,8 +3532,9 @@ function renderSheet() {
   chips($('sh-opp'), [['ai', 'เล่นกับ AI'], ['human', 'สองคนในเครื่องนี้']].concat(HASNET ? [['net', 'เพื่อนออนไลน์']] : []), pick.opp, k => { if (k === 'net' && pick.opp !== 'net' && pick.tc === 'none') pick.tc = '10+0'; pick.opp = k; renderSheet(); });
   chips($('sh-mode'), [['practice', 'ฝึกซ้อม'], ['rated', 'แข่งขัน']], pick.mode, k => { pick.mode = k; renderSheet(); });
   $('sh-mnote').textContent = pick.mode === 'practice' ? 'ถอยได้ ขอดูตาที่ดีได้ และบอกทุกตาว่าเป็นตาที่ดีที่สุดหรือไม่ พร้อมความแม่นยำเป็น %' : 'ถอยและขอดูตาที่ดีไม่ได้ เหมือนแข่งจริง สรุปความแม่นยำเมื่อจบเกม และคิดเรตติ้งให้' + (pick.start ? ' (ตำแหน่งที่ตั้งเองไม่คิดเรตติ้ง)' : '');
-  chips($('sh-lvl'), LV.map((l, i) => [String(i), (i + 1) + ' ' + l.name]), String(pick.lvl), k => { pick.lvl = +k; renderSheet(); });
-  $('sh-note').textContent = LV_NOTE[pick.lvl];
+  if (pick.lvl >= nLv()) pick.lvl = nLv() - 1;
+  chips($('sh-lvl'), LV.slice(0, nLv()).map((l, i) => [String(i), (i + 1) + ' ' + l.name]), String(pick.lvl), k => { pick.lvl = +k; renderSheet(); });
+  $('sh-note').textContent = lvNote(pick.lvl, pick.style);
   chips($('sh-style'), Object.entries(STYLES).map(([k, v]) => [k, v[0]]), pick.style, k => { pick.style = k; renderSheet(); });
   $('sh-snote').textContent = STYLES[pick.style][1];
   chips($('sh-tc'), TCS, pick.tc, k => { pick.tc = k; renderSheet(); });
@@ -4022,18 +4135,19 @@ function renderStats() {
   body.innerHTML = html;
 }
 
-function normGame(g) { g.v = g.v === 'mk' ? 'mk' : 'ch'; g.opp = g.opp === 'human' ? 'human' : g.opp === 'net' && HASNET && g.net ? 'net' : 'ai'; g.mode = g.opp === 'human' ? 'pvp' : g.opp === 'net' ? 'net' : g.mode === 'rated' ? 'rated' : 'practice'; g.style = STYLES[g.style] ? g.style : 'bal'; g.evals = g.evals || {}; g.t0 = g.t0 || Date.now(); if (!(g.level >= 0 && g.level < 5)) g.level = 2; return g; }
+function normGame(g) { g.v = g.v === 'mk' ? 'mk' : 'ch'; g.opp = g.opp === 'human' ? 'human' : g.opp === 'net' && HASNET && g.net ? 'net' : 'ai'; g.mode = g.opp === 'human' ? 'pvp' : g.opp === 'net' ? 'net' : g.mode === 'rated' ? 'rated' : 'practice'; g.style = STYLES[g.style] ? g.style : 'bal'; g.evals = g.evals || {}; g.t0 = g.t0 || Date.now(); if (!(g.level >= 0 && g.level < 6)) g.level = 2; return g; }
 /* ---------- boot ---------- */
 function start(data) {
   loadSaved(data);
   const g = S.game;
-  if (!g || !Array.isArray(g.moves) || !(g.level >= 0 && g.level < 5)) S.game = newGameState('ch', 'practice', 2, 'w');
+  if (!g || !Array.isArray(g.moves) || !(g.level >= 0 && g.level < 6)) S.game = newGameState('ch', 'practice', 2, 'w');
   else { normGame(g); if (g.clock && !g.over && !(g.opp === 'net' && !g.moves.length)) g.clock.last = Date.now(); }
   rebuild();
   AU.pref(); renderAudioBtns(); applyTone(); apply2dTheme();
   renderPlay(); aiTurn();
   if (HASNET) NET.boot();
   if (HASCLOUD) CLOUD.boot();
+  if (typeof FSF !== 'undefined') setTimeout(() => FSF.warm(), 1500);
   const qLesson = (() => { try { return new URLSearchParams(location.search).get('lesson'); } catch (e) { return null; } })();
   if (qLesson && findLesson(qLesson)[0]) { openLesson(qLesson, 0); S.view = 'learn'; }
   else if (S.lessonAt && findLesson(S.lessonAt.id)[0]) openLesson(S.lessonAt.id, S.lessonAt.step); else renderLessonList();

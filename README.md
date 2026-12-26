@@ -18,3 +18,4 @@
 - หมากรุกสากล 3 มิติ: "A Beautiful Game" (ASWF / MaterialX, Ed Mackey), CC BY 4.0 ลดจำนวนผิวโมเดลแล้ว
 - หมากรุกไทย 3 มิติ: ProgressTH "Makruk Thai Chess Set" (thingiverse.com/thing:3272005), CC BY 4.0 ลดจำนวนผิวโมเดลแล้ว
 - three.js, PeerJS: สัญญาอนุญาต MIT
+- AI และระบบแนะนำ: Fairy-Stockfish (fairy-stockfish-nnue.wasm 1.1.12) โดย Fabian Fichter และทีม Stockfish, GPL-3.0 ไฟล์อยู่ในโฟลเดอร์ fsf/ พร้อมสัญญาอนุญาต (fsf/Copying.txt) และรายชื่อผู้เขียน (fsf/AUTHORS) ซอร์สโค้ด: github.com/fairy-stockfish/Fairy-Stockfish และ github.com/fairy-stockfish/fairy-stockfish.wasm ถ้าเบราว์เซอร์เปิดไม่ได้ แอปใช้ AI ที่เขียนขึ้นเอง
