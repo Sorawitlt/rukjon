@@ -2897,7 +2897,7 @@ var CLOUD = (function () {
     'auth/network-request-failed': 'เชื่อมต่อไม่ได้ ลองเช็กเน็ตแล้วกดใหม่',
     'auth/operation-not-allowed': 'ยังไม่ได้เปิดการล็อกอินด้วย Google ใน Firebase',
     'auth/configuration-not-found': 'ยังไม่ได้เปิดการล็อกอินด้วย Google ใน Firebase',
-    'permission-denied': 'Firebase ไม่ยอมให้บันทึก ลองเช็กกฎของ Firestore'
+    'permission-denied': 'Firebase ยังไม่ให้บันทึก เช็กว่าวางกฎในแท็บ Rules ของ Firestore แล้วกด Publish แล้ว'
   };
   const errText = e => ERR[e && e.code] || 'ล็อกอินไม่สำเร็จ (' + String(e && (e.code || e.message) || e).slice(0, 60) + ')';
 
@@ -2988,8 +2988,10 @@ var CLOUD = (function () {
       ? `<span class="sub">☁️ ซิงก์สถิติกับ <b>${esc(who)}</b> ทุกเครื่องที่ล็อกอินบัญชีนี้</span><button class="btn" type="button" id="cl-out">ออกจากระบบ</button>`
       : `<span class="sub">ล็อกอินด้วย Google เพื่อเก็บสถิติ บทเรียน และโจทย์ไว้ ใช้ต่อได้ทุกเครื่อง</span><button class="btn p" type="button" id="cl-in"${busy ? ' disabled' : ''}>ล็อกอินด้วย Google</button>`;
     if (msg) el.innerHTML += `<p class="note" style="margin:0;width:100%">${esc(msg)}</p>`;
+    if (user && !ready && !busy && msg) el.innerHTML += '<button class="btn" type="button" id="cl-retry">ลองซิงก์อีกครั้ง</button>';
     const i = document.getElementById('cl-in'), o = document.getElementById('cl-out');
     if (i) i.onclick = signIn; if (o) o.onclick = signOut;
+    const rt = document.getElementById('cl-retry'); if (rt) rt.onclick = () => pull();
   }
   function boot() {
     render();
@@ -2997,7 +2999,7 @@ var CLOUD = (function () {
     addEventListener('online', () => { if (user) pull(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pushNow(); });
   }
-  return { on, boot, render, dirty, pushNow, signIn, signOut, merge, signedIn: () => !!user, _uidId: uidId };
+  return { on, boot, signedInNow: () => !!(user && ready), render, dirty, pushNow, signIn, signOut, merge, signedIn: () => !!user, _uidId: uidId };
 })();
 
 const isPvp = () => G().opp === 'human';
@@ -3692,7 +3694,7 @@ function renderStats() {
   chips($('st-v'), [['all', 'ทุกเกม'], ['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], S.stV || 'all', k => { S.stV = k; save(); renderStats(); });
   chips($('st-m'), [['all', 'ทุกโหมด'], ['practice', 'ฝึกซ้อม'], ['rated', 'แข่งขัน']], S.stM || 'all', k => { S.stM = k; save(); renderStats(); });
   const P = S.profile;
-  $('st-pf').innerHTML = P ? `<span class="big" aria-hidden="true">${P.av}</span><div class="nm"><b>${esc(P.name)}</b><span class="sub">โปรไฟล์ในเครื่องนี้ เพื่อนเห็นชื่อนี้ตอนเล่นออนไลน์</span></div><button class="btn" type="button" id="st-pf-ed">แก้ไข</button>`
+  $('st-pf').innerHTML = P ? `<span class="big" aria-hidden="true">${P.av}</span><div class="nm"><b>${esc(P.name)}</b><span class="sub">${HASCLOUD && CLOUD.signedInNow() ? 'โปรไฟล์ของบัญชีนี้ ใช้ทุกเครื่องที่ล็อกอิน' : 'โปรไฟล์ในเครื่องนี้'} เพื่อนเห็นชื่อนี้ตอนเล่นออนไลน์</span></div><button class="btn" type="button" id="st-pf-ed">แก้ไข</button>`
     : `<span class="big" aria-hidden="true">👤</span><div class="nm"><b>ยังไม่มีโปรไฟล์</b><span class="sub">ตั้งชื่อกับรูป เพื่อนจะเห็นตอนเล่นออนไลน์</span></div><button class="btn p" type="button" id="st-pf-ed">ตั้งโปรไฟล์</button>`;
   $('st-pf-ed').onclick = () => openProfile();
   if (HASCLOUD) CLOUD.render();
