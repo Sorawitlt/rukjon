@@ -365,6 +365,41 @@ section.on{animation:secIn .32s ease both}
 .mchip .mpc{width:40px;height:40px;display:block}.mchip .mpc svg{width:100%;height:100%}
 .sq.ghostk svg,.sq.ghostk .pc{opacity:0!important}
 .placec{border:2px dashed var(--acc2)}
+
+.masc{width:56px;height:56px;flex:none;display:inline-block}
+.masc.sm{width:34px;height:34px}.masc.md{display:block;width:64px;height:64px;margin:4px auto}
+.fb.wm{display:flex;align-items:center;gap:8px}.fb.wm .masc{animation:mascIn .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes mascIn{0%{transform:scale(.4) rotate(-14deg)}100%{transform:scale(1) rotate(0)}}
+.aisay{position:relative;display:inline-block;margin-left:8px;padding:2px 10px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:13px;opacity:0;transform:translateY(4px) scale(.9);transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1);vertical-align:middle}
+.aisay.on{opacity:1;transform:none}
+.aisay::before{content:'';position:absolute;left:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:0;border-right-color:var(--ink)}
+.coachcard{position:absolute;left:3%;right:3%;bottom:3%;z-index:11;display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:18px;background:var(--panel);color:var(--ink);border:2px solid var(--acc2);box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .4s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.coachcard.on{opacity:1;transform:none;pointer-events:auto}
+.coachcard .cx{flex:1}.coachcard b{display:block;font:500 16px/1.3 Mitr,sans-serif}.coachcard small{display:block;color:var(--mute);margin:2px 0 8px}
+.coachcard .cb{display:flex;gap:8px;flex-wrap:wrap}.coachcard .btn{min-height:40px;font-size:14px}
+.sq.warn::before{content:'';position:absolute;inset:6%;border-radius:50%;border:3px solid #ff9f1c;box-shadow:0 0 10px #ff9f1c;z-index:2;pointer-events:none;animation:warnP 1.4s ease-in-out infinite}
+@keyframes warnP{50%{opacity:.45}}
+.sq.penfrom{box-shadow:inset 0 0 0 4px #3d8fe0}
+.penbtn{position:absolute;right:-8px;top:-8px;z-index:9;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.penbtn svg{width:20px;height:20px}.penbtn.on{background:#3d8fe0;color:#fff;border-color:#3d8fe0}
+.rankrow{display:flex;align-items:center;gap:10px;margin-top:10px;text-align:left}
+.rkb{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#ffd36b,#e9952c);color:#5a3200;font:600 18px Mitr,sans-serif;box-shadow:0 0 0 3px rgba(255,211,107,.35)}
+.rkx{flex:1}.rkx b{font:500 16px/1.2 Mitr,sans-serif}.rkx small{display:block;color:var(--mute);font-size:12px}
+.xpbar{display:block;height:8px;border-radius:9px;background:var(--panel2);overflow:hidden;margin:4px 0 2px}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd36b,var(--acc));border-radius:9px;transition:width .8s}
+.mission{margin:12px 0}.mission .mh{display:flex;gap:10px;align-items:center;margin-bottom:6px}.mission h3{margin:0;font-size:17px}.mission small{color:var(--mute)}
+.mrowi{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid var(--line)}
+.mrowi i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px}
+.mrowi.ok i{background:var(--good);border-color:var(--good);color:#0d241b}.mrowi span{flex:1}.mrowi em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.mrowi.ok span{text-decoration:line-through;color:var(--mute)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.bitem{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 6px;border-radius:14px;background:var(--panel2);filter:grayscale(1);opacity:.5}
+.bitem.on{filter:none;opacity:1;background:linear-gradient(160deg,var(--panel2),color-mix(in srgb,#ffd36b 22%,var(--panel2)))}
+.bitem span{font-size:30px;line-height:1.2}.bitem b{font:500 14px/1.2 Mitr,sans-serif}.bitem small{font-size:11px;color:var(--mute);line-height:1.3}
+.hmasc .masc{width:72px;height:72px;margin:-4px auto 0;display:block;animation:bob 2.4s ease-in-out infinite}
+.pmasc{display:flex;align-items:center;gap:10px;margin:10px 0 4px}.pmasc p{position:relative;margin:0;padding:8px 12px;border-radius:14px;background:var(--panel);flex:1;font-size:14px}
+.pmasc p small{display:block;color:var(--mute);font-size:12px}
+.pmasc p::before{content:'';position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:var(--panel)}
+.ltoast .bdg{display:block;font-size:40px;line-height:1.1;animation:mascIn .6s cubic-bezier(.2,1.6,.4,1)}
 </style>
 </head>
 <body>
@@ -567,6 +602,7 @@ section.on{animation:secIn .32s ease both}
     <div><h3>ยืนยันก่อนเดินในโหมดแข่งขัน</h3><div class="chips" id="lk-confirm"></div></div>
     <div><h3>สีหมาก</h3><div class="swatches" id="lk-pcs"></div><p class="note" style="margin:6px 0 0">ใช้ทั้งแบบ 2 มิติและ 3 มิติ ถ้าหมากกลืนกับลายกระดาน ลองชุดทองหรือแดง</p></div>
     <div><h3>ป้ายแจ้งระหว่างเกม</h3><div class="chips" id="lk-toast"></div><p class="note" style="margin:6px 0 0">ป้ายเล็กบนขอบกระดาน บอกเมื่อเริ่มนับศักดิ์ ใกล้นับครบ และเมื่อฝ่ายไหนได้เปรียบเรื่องหมาก ขึ้นราว 2 วินาทีแล้วหายเอง ไม่บังการเดิน</p></div>
+    <div><h3>โค้ชช่วยเตือน (โหมดฝึกซ้อม)</h3><div class="chips" id="lk-coach"></div><p class="note" style="margin:6px 0 0">เตือนก่อน AI ตอบ ถ้าตาที่คุณเดินทำให้เสียเปรียบ ให้ถอนไปคิดใหม่ได้ และขึ้นวงส้มรอบหมากที่โดนขู่แต่ไม่มีตัวคุ้ม</p></div>
     <details class="note credits"><summary>เครดิตรูปหมาก</summary>
       <p>หมากสากล 2 มิติ: ชุด cburnett โดย Colin M.L. Burnett สัญญาอนุญาต GPLv2 ขึ้นไป ย่อขนาดไฟล์แล้ว (github.com/lichess-org/lila)</p>
       <p>หมากไทย 2 มิติ: ชุด makruk-pieces-image โดย Fulmene สัญญาอนุญาต CC BY-SA 4.0 ย่อขนาดไฟล์แล้ว (github.com/Fulmene/makruk-pieces-image)</p>
@@ -2538,6 +2574,7 @@ function makeBoard(host, cfg) {
   const act = () => B.prePos || B.pos;
   const send = u => (B.prePos && cfg.onPremove ? cfg.onPremove(u) : cfg.onMove(u));
   function tap(s) {
+    if (B.pen) return penTap(B, s);
     if (!B.pos || !B.interactive || promo.classList.contains('on')) return;
     const A = act(), p = A.b[s];
     if (B.sel >= 0) {
@@ -2555,7 +2592,9 @@ function makeBoard(host, cfg) {
   /* drag a piece with a finger or the mouse */
   let drag = null, noClick = 0;
   const pickable = s => { const A = act(); const p = A && A.b[s]; return B.interactive && p && (p & A.turn) && (!cfg.canPick || cfg.canPick(s)); };
-  el.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.sq'); if (!c) return; const s = view2sq(cells.indexOf(c)); if (pickable(s)) drag = { s, x: e.clientX, y: e.clientY, on: false }; });
+  el.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.sq'); if (!c) return; const s = view2sq(cells.indexOf(c)); if (e.button === 2) { B.rfrom = s; return; } if (pickable(s)) drag = { s, x: e.clientX, y: e.clientY, on: false }; });
+  el.addEventListener('contextmenu', e => { if (B.cfg.draw) e.preventDefault(); });
+  el.addEventListener('pointerup', e => { if (e.button !== 2 || B.rfrom === undefined || !B.cfg.draw) return; const x = document.elementFromPoint && document.elementFromPoint(e.clientX, e.clientY), c = x && x.closest && x.closest('.sq'); if (c && el.contains(c)) penToggle(B, B.rfrom, view2sq(cells.indexOf(c))); B.rfrom = undefined; });
   c3.addEventListener('pointerdown', e => { if (!B.V) return; const r = c3.getBoundingClientRect(), h = B.V.pick2(e.clientX - r.left, e.clientY - r.top); if (h.piece >= 0 && pickable(h.piece)) drag = { s: h.piece, x: e.clientX, y: e.clientY, on: false, d3: true }; });
   addEventListener('pointermove', e => {
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -2579,7 +2618,7 @@ function makeBoard(host, cfg) {
     promo.querySelectorAll('button').forEach(b => b.onclick = () => { promo.classList.remove('on'); send(sqName(from) + sqName(to) + ' nbrq'[+b.dataset.t - 1]); });
     promo.onclick = e => { if (e.target === promo) { promo.classList.remove('on'); B.render(); } };
   }
-  B.set = function (pos, o) { B.pos = pos; B.sel = -1; B.tag = null; B.anim = null; B.prePos = null; B.preSq = null; Object.assign(B, o || {}); B.legal = (B.prePos || pos).legal(); B.render(); if (B.anim) slide(B.anim); B.anim = null; };
+  B.set = function (pos, o) { { const nf = pos.fen(); if (B.userFen !== nf) { B.user = []; B.userFen = nf; B.penFrom = -1; } } B.pos = pos; B.sel = -1; B.tag = null; B.anim = null; B.prePos = null; B.preSq = null; Object.assign(B, o || {}); B.legal = (B.prePos || pos).legal(); B.render(); if (B.anim) slide(B.anim); B.anim = null; };
   function slide([from, to]) {
     if (reduceMotion() || host.classList.contains('is3d')) return;
     const vf = B.flip ? 63 - from : from, vt = B.flip ? 63 - to : to, cell = cells[vt], pc = cell.querySelector('svg.pc');
@@ -2607,6 +2646,8 @@ function makeBoard(host, cfg) {
       if (B.preSq && (B.preSq[0] === s || B.preSq[1] === s)) cls += ' pre';
       if (B.hl.includes(s)) cls += ' hl';
       if (B.ghost && B.ghost.includes(s)) cls += ' ghostk';
+      if (B.warn && B.warn.includes(s)) cls += ' warn';
+      if (B.pen && B.penFrom === s) cls += ' penfrom';
       if (s === chk) cls += ' chk' + (mated ? ' mated' + (go ? ' go' : '') : '');
       c.className = cls;
       let h = p ? pieceSvg(p, 'pc', pos.mk) : '';
@@ -2620,8 +2661,9 @@ function makeBoard(host, cfg) {
     }
     const xy = s => { const v = B.flip ? 63 - s : s; return [(v & 7) + 0.5, (v >> 3) + 0.5]; };
     const id = host.id;
-    arrows.innerHTML = `<defs><marker id="ah${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7b4f"/></marker><marker id="ag${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3fb565"/></marker></defs>` +
-      B.arrows.map(a => { const [x1, y1] = xy(a[0]), [x2, y2] = xy(a[1]); const g = a[2] === 'g'; const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = (L - 0.32) / L; return `<line x1="${x1}" y1="${y1}" x2="${x1 + dx * k}" y2="${y1 + dy * k}" stroke="${g ? '#3fb565' : '#ff7b4f'}" stroke-width="0.17" stroke-linecap="round" opacity="0.92" marker-end="url(#${g ? 'ag' : 'ah'}${id})"/>`; }).join('');
+    const AC = { g: '#3fb565', u: '#3d8fe0', r: '#e8402c' };
+    arrows.innerHTML = `<defs>${[['h', '#ff7b4f'], ['g', AC.g], ['u', AC.u], ['r', AC.r]].map(([k, c]) => `<marker id="a${k}${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>` +
+      B.arrows.concat(B.user || []).map(a => { const col = AC[a[2]] || '#ff7b4f', mk = AC[a[2]] ? a[2] : 'h'; if (a[0] === a[1]) { const [x, y] = xy(a[0]); return `<circle cx="${x}" cy="${y}" r="0.44" fill="none" stroke="${col}" stroke-width="0.08" opacity="0.92"/>`; } const [x1, y1] = xy(a[0]), [x2, y2] = xy(a[1]); const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = (L - 0.32) / L; return `<line x1="${x1}" y1="${y1}" x2="${x1 + dx * k}" y2="${y1 + dy * k}" stroke="${col}" stroke-width="0.17" stroke-linecap="round" opacity="0.92" marker-end="url(#a${mk}${id})"/>`; }).join('');
     let ban = host.querySelector('.mateban');
     if (go) { if (ban) ban.remove(); ban = document.createElement('div'); ban.className = 'mateban'; ban.textContent = pos.mk ? 'จน!' : 'รุกฆาต!'; host.appendChild(ban); host.classList.remove('shake'); void host.offsetWidth; host.classList.add('shake'); if (B.onMate) B.onMate(); }
     else if (!mated) { if (ban) ban.remove(); host.classList.remove('shake'); }
@@ -3174,7 +3216,7 @@ var CLOUD = (function () {
       const remote = snap.exists() ? snap.data() : null;
       const m = merge(payload(), remote);
       Object.assign(S, { history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
-      if (m.learn) Object.assign(S, { srs: m.learn.srs, lstars: m.learn.stars, tiers: m.learn.tiers, psets: m.learn.psets });
+      if (m.learn) Object.assign(S, { srs: m.learn.srs, lstars: m.learn.stars, tiers: m.learn.tiers, psets: m.learn.psets, xp: m.learn.xp, badges: m.learn.badges, rush: m.learn.rush, mini: m.learn.mini, drills: m.learn.drills });
       const p = cleanPf(m.profile) || (S.profile ? cleanPf(S.profile) : null);
       if (p) S.profile = Object.assign(p, { id: uidId(user.uid) });
       save(); ready = true; msg = '';
@@ -3394,7 +3436,8 @@ function renderPlay() {
     $('ai-name').textContent = g.net && g.net.op ? pfLabel(g.net.op) : 'เพื่อน'; $('ai-lvl').textContent = VNAME[g.v] + ' · ' + (g.me === 'w' ? 'ฝ่ายดำ' : 'ฝ่ายขาว') + tcName;
     $('me-name').textContent = S.profile ? pfLabel(S.profile) : 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ'; $('mode-tag').textContent = '· ออนไลน์';
   } else {
-    $('ai-name').textContent = 'AI ' + LV[g.level].name + (g.style !== 'bal' ? ' · ' + STYLES[g.style][0] : '');
+    $('ai-name').textContent = charOf(g).av + ' ' + charOf(g).n + (g.style !== 'bal' ? ' · ' + STYLES[g.style][0] : '');
+    if (!g.moves.length && !g.hi && S.view === 'play') { g.hi = true; setTimeout(() => aiSay('start', true), 500); }
     $('ai-lvl').textContent = VNAME[g.v] + ' · ระดับ ' + (g.level + 1) + '/' + Math.max(nLv(), g.level + 1) + tcName;
     $('me-name').textContent = S.profile ? pfLabel(S.profile) : 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ';
     $('mode-tag').textContent = '· โหมด' + MNAME[g.mode] + (g.mode === 'rated' && S.rating ? ' · เรตติ้ง ' + S.rating.r : '') + (g.drill ? ' · ฝึกปิดเกม' + g.drill.name : '');
@@ -3410,10 +3453,10 @@ function renderPlay() {
   else if (prac && ev && !ev.same && ev.cls !== 'best' && ev.best && lastMine >= g.moves.length - 2 && !st.over) arrows.push([...uciSq(ev.best), 'g']);
   let prePos = null;
   if (canPremove()) { const f = gpos.fen().split(' '); f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-'; try { prePos = new Pos(f.join(' '), g.v); } catch (e) { prePos = null; } }
-  pb.set(gpos, { last: lastU ? uciSq(lastU) : null, hl: [], arrows, interactive: true, anim: freshAnim && lastU ? uciSq(lastU) : null, prePos, preSq: premove ? uciSq(premove) : null }); freshAnim = false;
+  pb.set(gpos, { last: lastU ? uciSq(lastU) : null, hl: [], arrows, warn: coachWarn(), interactive: true, anim: freshAnim && lastU ? uciSq(lastU) : null, prePos, preSq: premove ? uciSq(premove) : null }); freshAnim = false;
   AU.setTheme(g.v);
   if (ev && (prac || st.over) && lastMine >= g.moves.length - 2) { const c = CLS[CI[ev.cls]], to = uciSq(g.moves[lastMine])[1], pc = gpos.b[to]; if (pc && !!(pc & WHITE) === (meColor() === WHITE)) { pb.tag = { sq: to, sym: c.sym, col: c.col }; pb.render(); } }
-  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกฆาต', opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : 'AI';
+  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกฆาต', opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
   sEl.className = 'status';
   if (st.over) {
     const draw = st.result === '1/2-1/2', winC = st.result === '1-0' ? WHITE : BLACK;
@@ -3457,6 +3500,7 @@ function renderPlay() {
   $('b-hint').disabled = !prac || !canPlay();
   $('b-resign').disabled = !!g.over || !g.moves.length;
   if (HASNET) NET.renderBar();
+  try { coachSub(); } catch (e) {}
   try { gameEvents(g, st); } catch (e) {}
   if ($('endcard') && $('endcard').classList.contains('on')) fillEnd(false);
   save();
@@ -3542,6 +3586,7 @@ async function aiTurn() {
   const g = G();
   if (isPvp() || isNet() || rv || g.over || gpos.turn === meColor() || gameStatus().over) return;
   const tok = ++gtoken; thinking = true; renderPlay();
+  if (!(await coachGate(g, tok))) return;
   const t0 = Date.now(), aiCh = gpos.turn === WHITE ? 'w' : 'b';
   const tlimit = clockOn() ? Math.max(200, liveClock(aiCh) / 28 + g.tc.i * 0.7) : undefined;
   const r = await ask(W1, { kind: 'move', v: g.v, start: g.start, moves: g.moves.slice(), level: g.level, style: g.style, tlimit });
@@ -3549,7 +3594,7 @@ async function aiTurn() {
   if (tok !== gtoken || G() !== g || g.over) return;
   thinking = false;
   const m = r.uci && gpos.fromUci(r.uci);
-  if (m) { const san = gpos.san(m); gpos.make(m); g.moves.push(r.uci); g.sans.push(san); freshAnim = true; AU.play(sanSound(san)); if (/[+#]/.test(san)) try { navigator.vibrate && navigator.vibrate([70, 50, 70]); } catch (e) {} clockAfterMove(aiCh); }
+  if (m) { const san = gpos.san(m); const capPc = gpos.b[(m >> 6) & 63]; gpos.make(m); g.moves.push(r.uci); try { if (/[+#]/.test(san)) aiSay('check'); else if (capPc && (capPc & 7) >= 2) aiSay('cap'); } catch (e) {} g.sans.push(san); freshAnim = true; AU.play(sanSound(san)); if (/[+#]/.test(san)) try { navigator.vibrate && navigator.vibrate([70, 50, 70]); } catch (e) {} clockAfterMove(aiCh); }
   const pm = premove; premove = null;
   renderPlay();
   if (pm && !G().over && gpos.fromUci(pm)) setTimeout(() => { if (G() === g && canPlay()) playerMove(pm, true); }, 120);
@@ -3568,6 +3613,8 @@ function finishGame() {
     R.r = Math.max(100, R.r + d); R.n++; R.peak = Math.max(R.peak, R.r); g.ratingDelta = d;
   }
   drillDone(g, won);
+  progress('game', { won, level: g.level });
+  if (g.over !== '1/2-1/2') aiSay(won ? 'lose' : 'win', true);
   const sum = accSummary();
   S.history.push({ v: g.v, mode: g.mode, level: g.level, style: g.style, tc: g.tc ? g.tc.k : null, rating: S.rating && g.ratingDelta !== undefined ? S.rating.r : null, r: g.over === '1/2-1/2' ? 'd' : won ? 'w' : 'l', reason: g.reason, acc: sum ? sum.acc : null, best: sum ? sum.best : null, n: sum ? sum.n : 0, cls: sum ? sum.cls : null, undos: g.undos || 0, hints: g.hints || 0, me: g.me, t: Date.now() });
   if (S.history.length > 300) S.history = S.history.slice(-300);
@@ -3606,8 +3653,8 @@ function renderSheet() {
   chips($('sh-mode'), [['practice', 'ฝึกซ้อม'], ['rated', 'แข่งขัน']], pick.mode, k => { pick.mode = k; renderSheet(); });
   $('sh-mnote').textContent = pick.mode === 'practice' ? 'ถอยได้ ขอดูตาที่ดีได้ และบอกทุกตาว่าเป็นตาที่ดีที่สุดหรือไม่ พร้อมความแม่นยำเป็น %' : 'ถอยและขอดูตาที่ดีไม่ได้ เหมือนแข่งจริง สรุปความแม่นยำเมื่อจบเกม และคิดเรตติ้งให้' + (pick.start ? ' (ตำแหน่งที่ตั้งเองไม่คิดเรตติ้ง)' : '');
   if (pick.lvl >= nLv()) pick.lvl = nLv() - 1;
-  chips($('sh-lvl'), LV.slice(0, nLv()).map((l, i) => [String(i), (i + 1) + ' ' + l.name]), String(pick.lvl), k => { pick.lvl = +k; renderSheet(); });
-  $('sh-note').textContent = lvNote(pick.lvl, pick.style);
+  chips($('sh-lvl'), LV.slice(0, nLv()).map((l, i) => [String(i), (i + 1) + ' ' + CHAR[i].av + ' ' + CHAR[i].n]), String(pick.lvl), k => { pick.lvl = +k; renderSheet(); });
+  $('sh-note').textContent = CHAR[pick.lvl].n + ': ' + CHAR[pick.lvl].tag + ' · ' + lvNote(pick.lvl, pick.style);
   chips($('sh-style'), Object.entries(STYLES).map(([k, v]) => [k, v[0]]), pick.style, k => { pick.style = k; renderSheet(); });
   $('sh-snote').textContent = STYLES[pick.style][1];
   chips($('sh-tc'), TCS, pick.tc, k => { pick.tc = k; renderSheet(); });
@@ -3711,11 +3758,11 @@ function renderReview(graphOnly) {
   if (graphOnly) return;
   const p = new Pos(g.start, g.v); g.moves.slice(0, R.i).forEach(u => p.make(p.fromUci(u)));
   const last = R.i ? uciSq(g.moves[R.i - 1]) : null, ev = R.i ? g.evals[R.i - 1] : null;
-  pb.set(p, { last, hl: [], arrows: ev && !ev.same && ev.best && ev.cls !== 'best' ? [[...uciSq(ev.best), 'g']] : [], interactive: false, anim: null });
+  pb.set(p, { last, hl: [], arrows: ev && !ev.same && ev.best && ev.cls !== 'best' ? (ev.cls === 'mistake' || ev.cls === 'blunder' ? [[...last, 'r'], [...uciSq(ev.best), 'g']] : [[...uciSq(ev.best), 'g']]) : [], warn: [], interactive: false, anim: null });
   if (ev) { const c = CLS[CI[ev.cls]]; pb.tag = { sq: last[1], sym: c.sym, col: c.col }; pb.render(); }
   const firstW = new Pos(g.start, g.v).turn === WHITE, num = k => Math.floor((k + (firstW ? 0 : 1)) / 2) + 1;
   let t = R.i ? `ตาที่ ${R.i}/${R.n}: ${num(R.i - 1)}${(R.i - 1 + (firstW ? 0 : 1)) % 2 ? '...' : '.'} ${g.sans[R.i - 1]}` : 'ตำแหน่งเริ่มต้น';
-  if (ev) t += ` · ${CLS[CI[ev.cls]].name} ${ev.acc}%` + (ev.whyBad ? ` · ${ev.whyBad}` : '') + (ev.cls !== 'best' && ev.bestSan ? ` · ตาที่ดีกว่าคือ ${ev.bestSan} (ลูกศรเขียว)` + (ev.why ? ` ${ev.why}` : '') : ev.same && ev.why ? ` · ${ev.why}` : '');
+  if (ev) t += ` · ${CLS[CI[ev.cls]].name} ${ev.acc}%` + (ev.whyBad ? ` · ${ev.whyBad}` : '') + (ev.cls !== 'best' && ev.bestSan ? ` · ตาที่ดีกว่าคือ ${ev.bestSan} (ลูกศรเขียว${ev.cls === 'mistake' || ev.cls === 'blunder' ? ' ลูกศรแดงคือตาที่เดิน' : ''})` + (ev.why ? ` ${ev.why}` : '') : ev.same && ev.why ? ` · ${ev.why}` : '');
   $('rv-text').textContent = t;
   { const n = retryCount(), b = $('rv-fix'); b.hidden = !n || !G().over && !gameStatus().over; b.textContent = 'ฝึกตาที่พลาดในเกมนี้ (' + n + ' ตา)'; b.onclick = () => { rv = null; renderPlay(); startRetry(); }; }
   $('rv-first').disabled = $('rv-prev').disabled = R.i === 0; $('rv-last').disabled = $('rv-next').disabled = R.i === R.n;
@@ -3757,7 +3804,7 @@ function gameEvents(g, st) {
   const c = st.count || null, lvl = advLevel(), pref = LOOK().toasts;
   if (fresh) { Object.assign(TZ, { k, n, cnt: c, adv: lvl, cand: lvl, candN: 2 }); renderCntPill(g, c, st); return; }
   if (n === TZ.n) { renderCntPill(g, c, st); return; }
-  const pvp = isPvp(), opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : 'AI';
+  const pvp = isPvp(), opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
   const nm = side => (side === WHITE ? 'ฝ่ายขาว' : 'ฝ่ายดำ') + (pvp ? '' : side === meColor() ? ' (คุณ)' : ' (' + opN + ')');
   const dot = side => side === WHITE ? 'w' : 'b';
   const out = [];
@@ -3860,7 +3907,7 @@ function renderHome() {
   const ic = t => `<span class="ic">${pieceSvg(WHITE | t, 'pc', mk)}</span>`;
   const lic = d => `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
   const cards = [
-    ['ai', ic(6), 'เล่นกับ AI', 'เลือกระดับ 1 ถึง 5 นิสัย AI และเวลา', ''],
+    ['ai', ic(6), 'เล่นกับ AI', 'คู่ฝึก 6 ตัว ตั้งแต่น้องเบี้ยถึงเซียนขุน', ''],
     HASNET ? ['net', ic(2), 'เพื่อนออนไลน์', 'ส่งลิงก์ให้เพื่อน มีนาฬิกาจับเวลา', ''] : null,
     ['pvp', ic(1), 'สองคนในเครื่อง', 'ผลัดกันเดินบนเครื่องเดียว', ''],
     ['daily', lic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'), 'โจทย์ประจำวัน', dDone ? 'ทำแล้ววันนี้ พรุ่งนี้มีข้อใหม่' : 'ข้อใหม่ทุกวัน เก็บวันต่อเนื่อง', dDone ? '' : 'ใหม่'],
@@ -3876,6 +3923,7 @@ function renderHome() {
     <button class="hcont" type="button" id="h-cont">${live ? miniBoard(g) : ''}<span><b>${live ? 'เล่นต่อ' : 'เล่นเลย'}</b><small>${live ? `${VNAME[g.v]} · ${opp} · ตาที่ ${Math.ceil(g.moves.length / 2)}` : `${VNAME[hv]} กับ AI ระดับ ${(g.opp === 'ai' ? g.level : 2) + 1} · โหมดฝึกซ้อม`}</small></span><span class="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>
     <div class="hgrid">${cards.map((c, i) => `<button class="hcard" type="button" data-go="${c[0]}" style="--i:${i}">${c[4] ? `<span class="tag">${c[4]}</span>` : ''}${c[1]}<b>${c[2]}</b><small>${esc(c[3])}</small></button>`).join('')}</div>`;
   chips($('home-v'), [['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], hv, k => { S.homeV = k; save(); renderHome(); });
+  homeProgress(host);
   $('h-cont').onclick = () => {
     if (live) return show('play');
     gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; premove = null; pendConfirm = null; rv = null; S.flip = false;
@@ -3908,7 +3956,8 @@ function renderLook() {
   $('lk-pcs').querySelectorAll('.swatch').forEach(b => b.onclick = () => { L.pcs = b.dataset.k; save(); renderLook(); BOARDS.forEach(x => x.render()); if (S.view === 'home') renderHome(); });
   chips($('lk-toast'), [['all', 'แจ้งทุกอย่าง'], ['count', 'เฉพาะนับศักดิ์'], ['off', 'ปิด']], L.toasts, k => { L.toasts = k; save(); renderLook(); if (k !== 'off') gtoast({ t: k === 'all' ? 'เปิดป้ายแจ้งแล้ว' : 'แจ้งเฉพาะการนับศักดิ์', s: 'จะขึ้นตรงนี้ระหว่างเกม' }, '', true); });
 }
-$('look').onclick = () => { renderLook(); $('look-sheet').classList.add('on'); };
+function renderCoachLk() { const L = LOOK(), el = $('lk-coach'); if (el) chips(el, [['1', 'เปิด'], ['0', 'ปิด']], L.coach === false ? '0' : '1', k => { L.coach = k === '1'; save(); renderCoachLk(); renderPlay(); }); }
+$('look').onclick = () => { renderLook(); renderCoachLk(); $('look-sheet').classList.add('on'); };
 $('lk-x').onclick = () => $('look-sheet').classList.remove('on');
 
 /* ---------- lessons ---------- */
@@ -3972,7 +4021,7 @@ function quizPick(i) {
   if (!qWrong.includes(i)) qWrong.push(i); lk = 1; lerr++;
   AU.play('wrong'); setFb('bad', st.no || 'ยังไม่ใช่ ลองข้ออื่น'); renderQuiz();
 }
-function setFb(cls, t) { const f = $('l-fb'); f.className = 'fb' + (cls ? ' ' + cls : ''); f.textContent = lv === 'mk' ? thSq(t) : t; }
+function setFb(cls, t) { const f = $('l-fb'); f.className = 'fb' + (cls ? ' ' + cls : ''); fbWithMascot(f, cls, lv === 'mk' ? thSq(t) : t); }
 function lessonPick(s) { const t = stepObj().task; if (!t) return false; if (t.any) return t.any.map(sqIdx).includes(s); return true; }
 function stepDone() { ldone = true; setFb('good', '✓ ' + (stepObj().ok || 'ถูกต้อง')); if (lstep === curLesson.steps.length - 1) { S.lessons[curLesson.id] = true; lessonStars(); save(); AU.play('solve'); confetti(90); } else AU.play('ok'); }
 function lessonHistory() { const out = [], st = lpos.stack; for (let i = 0; i < st.length; i += 7) out.push(lpos.uci(st[i])); return out; }
@@ -4085,7 +4134,7 @@ function resetPz() {
   sessDecorate();
   drawPz();
 }
-function pfb(cls, t) { const f = $('p-fb'); f.className = 'fb' + (cls ? ' ' + cls : ''); f.textContent = pv === 'mk' ? thSq(t) : t; }
+function pfb(cls, t) { const f = $('p-fb'); f.className = 'fb' + (cls ? ' ' + cls : ''); fbWithMascot(f, cls, pv === 'mk' ? thSq(t) : t); }
 function drawPz(last, extra) {
   zb.flip = pzSide === BLACK;
   zb.set(ppos, Object.assign({ anim: last || null, last: last || null, hl: [], arrows: [], ghost: [], interactive: !pzDone && !pzBusy }, extra || {}));
@@ -4197,16 +4246,18 @@ const SRS_INT = [4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY, 
 function normLearn() {
   for (const k of ['srs', 'lstars', 'tiers', 'psets']) if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {};
   if (S.learnMode !== 'all') S.learnMode = 'path';
+  normProg();
 }
 normLearn();
 function mergeLearn(L, R) {
-  L = L || {}; R = R || {}; const out = { srs: {}, stars: {}, tiers: {}, psets: {} };
-  for (const k of ['stars', 'tiers', 'psets']) { const a = L[k] || {}, b = R[k] || {}; for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) out[k][id] = Math.max(+a[id] || 0, +b[id] || 0); }
+  L = L || {}; R = R || {}; const out = { srs: {}, stars: {}, tiers: {}, psets: {}, rush: {}, mini: {}, drills: {}, badges: {} };
+  const xl = L.xp || {}, xr = R.xp || {}; out.xp = { total: Math.max(xl.total || 0, xr.total || 0), srsOk: Math.max(xl.srsOk || 0, xr.srsOk || 0) };
+  for (const k of ['stars', 'tiers', 'psets', 'rush', 'mini', 'drills', 'badges']) { const a = L[k] || {}, b = R[k] || {}; for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) out[k][id] = Math.max(+a[id] || 0, +b[id] || 0); }
   const a = L.srs || {}, b = R.srs || {};
   for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[id], y = b[id]; out.srs[id] = !x ? y : !y ? x : (x.t || 0) >= (y.t || 0) ? x : y; }
   return out;
 }
-const learnPayload = () => ({ srs: S.srs || {}, stars: S.lstars || {}, tiers: S.tiers || {}, psets: S.psets || {} });
+const learnPayload = () => ({ srs: S.srs || {}, stars: S.lstars || {}, tiers: S.tiers || {}, psets: S.psets || {}, xp: S.xp || null, badges: S.badges || {}, rush: S.rush || {}, mini: S.mini || {}, drills: S.drills || {} });
 
 /* ----- open challenges at the end of short lessons: no arrows, you find the move ----- */
 const OPEN_STEPS = [
@@ -4289,8 +4340,9 @@ const starRow = (k, big) => `<span class="stars${big ? ' big' : ''}" aria-label=
 let lerr = 0;
 function lessonStars() {
   if (!curLesson) return 0;
-  const k = lerr === 0 ? 3 : lerr <= 2 ? 2 : 1;
-  S.lstars[curLesson.id] = Math.max(S.lstars[curLesson.id] || 0, k);
+  const k = lerr === 0 ? 3 : lerr <= 2 ? 2 : 1, old = S.lstars[curLesson.id] || 0;
+  S.lstars[curLesson.id] = Math.max(old, k);
+  if (k > old) progress('lesson', { k, old, first: !old });
   return k;
 }
 function lessonMiss() { if (!curLesson) return; if (stepPz(curLesson, lstep, lv)) srsAdd('l:' + curLesson.id + ':' + lstep, lv); }
@@ -4395,6 +4447,7 @@ function pzSoloHook() {
   if (z.mist) { if (S.srs['m:' + z.id]) srsAnswer('m:' + z.id, clean); }
   else if (!clean) srsAdd('p:' + z.id, pv);
   else if (S.srs['p:' + z.id]) srsAnswer('p:' + z.id, true);
+  progress(z.mist ? 'fix' : 'pz', { clean });
 }
 function pzMiss() { if (curPz) curPz._miss = true; if (!sess && curPz && !curPz.mist) { srsAdd('p:' + curPz.id, pv); save(); } }
 function pzAfterMiss() {
@@ -4414,6 +4467,7 @@ function sessSolved(msg) {
   else if (!ok && z.src === 'p') srsAdd('p:' + z.id, z.v);
   if (z.src === 'p' || (!z.src && !z.mist && !z.retry && sess.kind !== 'retry')) { const r = S.puzzles[z.id] || {}; r.ok = true; if (pzHints === 0) r.star = true; S.puzzles[z.id] = r; }
   if (z.src === 'm' || z.mid) { const x = S.mistakes.find(m => m.id === (z.mid || z.id)); if (x) x.fixed = true; }
+  if (sess.kind === 'srs') progress('srs', { ok }); else if (sess.kind === 'retry' || z.src === 'm') progress('fix'); else progress('pz', { clean: ok });
   save();
   if (isRush()) return rushSolved();
   setTimeout(() => AU.play(ok ? 'solve' : 'ok'), 150); if (ok) confetti(70);
@@ -4421,7 +4475,7 @@ function sessSolved(msg) {
   sessDecorate(); drawPz(null);
 }
 function sessNext() {
-  if (!pzDone && sess.res[sess.i] === undefined) { sess.res[sess.i] = false; if (curPz.srsKey && S.srs[curPz.srsKey]) srsAnswer(curPz.srsKey, false); else if (curPz.src === 'p') srsAdd('p:' + curPz.id, curPz.v); save(); }
+  if (!pzDone && sess.res[sess.i] === undefined) { sess.res[sess.i] = false; if (sess.kind === 'srs') progress('srs', { ok: false }); if (curPz.srsKey && S.srs[curPz.srsKey]) srsAnswer(curPz.srsKey, false); else if (curPz.src === 'p') srsAdd('p:' + curPz.id, curPz.v); save(); }
   if (sess.i < sess.items.length - 1) return sessOpen(sess.i + 1);
   sessFinish();
 }
@@ -4437,13 +4491,13 @@ function sessFinish() {
   let kind = 'win', h = '', sub = '', mets = [], btns = '', stars = 0;
   clearInterval(rushT); rushT = null; pzBusy = true;
   if (s.kind === 'storm' || s.kind === 'streak') {
-    const key = s.kind + '-' + s.v, best = S.rush[key] || 0; S.rush[key] = Math.max(best, s.score); save();
+    const key = s.kind + '-' + s.v, best = S.rush[key] || 0; S.rush[key] = Math.max(best, s.score); save(); progress('rush', { kind: s.kind, score: s.score });
     stars = s.score >= (s.kind === 'storm' ? 20 : 15) ? 3 : s.score >= (s.kind === 'storm' ? 10 : 7) ? 2 : s.score ? 1 : 0; kind = stars ? 'win' : 'lose';
     h = s.kind === 'storm' ? 'หมดเวลา' : 'จบรอบแก้ต่อเนื่อง'; sub = s.score > best ? 'สถิติใหม่!' : 'สถิติสูงสุด ' + best + ' ข้อ';
     mets = [['แก้ได้', String(s.score)], ['สถิติสูงสุด', String(Math.max(best, s.score))]];
     btns = `<button class="btn p" type="button" id="se-again">เล่นอีกรอบ</button><button class="btn" type="button" id="se-path">เสร็จ</button>`;
   } else if (s.kind === 'place') {
-    const t = placeResult(s); stars = 0; kind = 'win';
+    const t = placeResult(s); stars = 0; kind = 'win'; progress('place');
     h = 'เริ่มที่ชั้น' + TIER_NAMES[Math.min(t, 4)]; sub = t ? 'ข้ามชั้นที่คุณรู้แล้ว ' + t + ' ชั้น ด่านในชั้นเหล่านั้นยังกลับไปเรียนได้เสมอ' : 'เริ่มจากพื้นฐานกันก่อน ค่อยๆ ไต่ขึ้นไปทีละชั้น';
     mets = [['ถูก', ok + '/' + n]];
     btns = `<button class="btn p" type="button" id="se-path">ไปที่เส้นทาง</button>`;
@@ -4452,14 +4506,14 @@ function sessFinish() {
     btns = `<button class="btn p" type="button" id="se-again">ทำชุดใหม่</button><button class="btn" type="button" id="se-path">เสร็จ</button>`;
   } else if (s.kind === 'test') {
     const pass = ok >= n - 1; stars = ok === n ? 3 : pass ? 2 : 0;
-    if (pass) { S.tiers[s.tier.key] = Math.max(S.tiers[s.tier.key] || 0, stars); save(); }
+    if (pass) { S.tiers[s.tier.key] = Math.max(S.tiers[s.tier.key] || 0, stars); save(); progress('tier'); }
     kind = pass ? 'win' : 'lose'; h = pass ? 'ผ่านชั้น' + s.tier.name : 'ยังไม่ผ่าน';
     sub = pass ? (s.tier.t < 4 ? 'ปลดล็อกชั้น' + TIER_NAMES[s.tier.t + 1] + 'แล้ว' : 'คุณผ่านเส้นทางครบทุกชั้นแล้ว') : `ต้องถูกอย่างน้อย ${n - 1} จาก ${n} ข้อ ลองเรียนด่านในชั้นนี้ แล้วกลับมาสอบใหม่`;
     mets = [['ถูก', ok + '/' + n]];
     btns = pass ? `<button class="btn p" type="button" id="se-path">ไปชั้นต่อไป</button>` : `<button class="btn p" type="button" id="se-again">สอบใหม่</button><button class="btn" type="button" id="se-path">กลับเส้นทาง</button>`;
   } else if (s.kind === 'set') {
     const clean = ok; stars = clean === n ? 3 : clean >= n - 1 ? 2 : 1;
-    S.psets[s.node.id] = Math.max(S.psets[s.node.id] || 0, stars); save();
+    S.psets[s.node.id] = Math.max(S.psets[s.node.id] || 0, stars); save(); progress('set');
     h = 'ทำชุดโจทย์ครบแล้ว'; sub = clean === n ? 'แก้ได้ทุกข้อโดยไม่พลาด' : 'ข้อที่พลาดจะกลับมาให้ทวนในหน้าทบทวน'; mets = [['ไม่พลาด', clean + '/' + n]];
     btns = `<button class="btn p" type="button" id="se-path">กลับเส้นทาง</button><button class="btn" type="button" id="se-again">ทำชุดนี้อีกครั้ง</button>`;
   } else if (s.kind === 'srs') {
@@ -4554,7 +4608,7 @@ function renderPath(v) {
   const host = $('learn-path'), [d, n] = pathStats(v), nx = pathNext(v), ct = curTier(v);
   $('learn-count').textContent = `${VNAME[v]} · ชั้น${ct.name} · ผ่าน ${d} จาก ${n} ด่าน`;
   $('learn-prog').style.width = (100 * d / n) + '%';
-  host.innerHTML = placeCard(v) + PATH[v].map(T => {
+  host.innerHTML = pathMascot(v) + placeCard(v) + PATH[v].map(T => {
     const open = tierOpen(v, T.t), pass = tierPassed(T), dn = T.nodes.filter(x => nodeDone(v, x, T)).length;
     const banner = `<div class="tier c${T.t + 1}${open ? '' : ' lock'}"><div class="tnum">${T.t + 1}</div><div class="ttx"><b>ชั้น${T.name}</b><small>${T.sub} · ${dn}/${T.nodes.length} ด่าน</small></div>${pass ? `<span class="medal" title="ผ่านชั้นนี้แล้ว">${IC_CROWN}</span>` : open ? `<button class="btn sm" type="button" data-test="${T.t}">${T.t === 0 && !dn ? 'รู้อยู่แล้ว? สอบข้าม' : 'สอบข้ามชั้น'}</button>` : `<span class="medal off">${IC_LOCK}</span>`}</div>`;
     const nodes = T.nodes.map((x, i) => {
@@ -4739,7 +4793,7 @@ function miniTick() {
 function miniFinish() {
   clearInterval(miniT); miniT = null; if (!mini || mini.over) return; mini.over = true;
   const key = mini.v + mini.pc, best = S.mini[key] || 0, k = mini.score >= mini.goal ? 3 : mini.score >= mini.goal * .6 ? 2 : mini.score >= mini.goal * .3 ? 1 : 0;
-  S.mini[key] = Math.max(best, mini.score); save();
+  S.mini[key] = Math.max(best, mini.score); save(); progress('mini', { score: mini.score });
   let el = $('sessend'); if (!el) { el = document.createElement('div'); el.id = 'sessend'; el.className = 'endcard'; $('pz-board').appendChild(el); }
   el.innerHTML = `<div class="ebox ${k ? 'win' : 'lose'}"><span class="eic">${k ? IC_WIN : IC_LOSE}</span><h2>หมดเวลา</h2>${k ? starRow(k, true) : ''}<p class="sub">${mini.score > best ? 'สถิติใหม่ของ' + mini.name : 'สถิติสูงสุดของ' + mini.name + ' ' + best + ' ตัว'} · เก็บ ${mini.goal} ตัวได้ 3 ดาว</p><div class="emet"><div style="--i:0"><b>${mini.score}</b><span>เก็บได้</span></div></div><div class="ebtns"><button class="btn p" type="button" id="mn-again">เล่นอีกรอบ</button><button class="btn" type="button" id="mn-back">เลือกตัวหมากอื่น</button></div></div>`;
   void el.offsetWidth; el.classList.add('on'); if (k) { AU.play('solve'); confetti(80); }
@@ -4782,7 +4836,7 @@ function drillDone(g, won) {
   const mine = Math.ceil(g.moves.length / 2), t = g.drill.target;
   const k = !won ? 0 : (mine <= t && !g.undos && !g.hints) ? 3 : mine <= t * 1.6 ? 2 : 1;
   g.drill.stars = k; g.drill.used = mine;
-  if (k) S.drills[g.v + ':' + g.drill.id] = Math.max(S.drills[g.v + ':' + g.drill.id] || 0, k);
+  if (k) { S.drills[g.v + ':' + g.drill.id] = Math.max(S.drills[g.v + ':' + g.drill.id] || 0, k); progress('drill'); }
   return k;
 }
 
@@ -4813,8 +4867,193 @@ Object.assign(window.__ruk, { bank: () => BANK, mini: () => mini });
 
 function bankHint(z) { const t = thOf(z)[0]; return ({ mate1: 'มองหาตาที่รุก', mate2: 'เริ่มด้วยตาที่บังคับ', mate3: 'เริ่มด้วยตาที่บังคับ', fork: 'หาตาที่โจมตีสองตัวพร้อมกัน', capture: 'มีหมากที่ไม่มีใครคุ้ม', check: 'เริ่มด้วยการรุก', promote: 'ดูเบี้ยที่ใกล้ปลายกระดาน' })[t] || 'ดูหมากของอีกฝ่ายที่ป้องกันไม่ดี'; }
 
+
+/* ---------- round 3: coach, characters, mascot, arrows, progress ---------- */
+
+/* ----- the mascot: a little elephant drawn for this app ----- */
+function mascot(mood, cls) {
+  const eyes = mood === 'happy' ? '<path d="M23 29q3-4 6 0M35 29q3-4 6 0" stroke="#2a2318" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    : mood === 'oops' ? '<circle cx="26" cy="29" r="3.2" fill="#2a2318"/><circle cx="38" cy="29" r="3.2" fill="#2a2318"/><circle cx="27" cy="28" r="1" fill="#fff"/><circle cx="39" cy="28" r="1" fill="#fff"/><path d="M21 22l8 3M43 22l-8 3" stroke="#2a2318" stroke-width="2" stroke-linecap="round"/>'
+    : mood === 'think' ? '<circle cx="26" cy="27" r="3" fill="#2a2318"/><circle cx="38" cy="27" r="3" fill="#2a2318"/><circle cx="27" cy="26" r="1" fill="#fff"/><circle cx="39" cy="26" r="1" fill="#fff"/><circle cx="52" cy="12" r="2" fill="#b5cde6"/><circle cx="57" cy="6" r="3" fill="#b5cde6"/>'
+    : '<circle cx="26" cy="29" r="3" fill="#2a2318"/><circle cx="38" cy="29" r="3" fill="#2a2318"/><circle cx="27" cy="28" r="1" fill="#fff"/><circle cx="39" cy="28" r="1" fill="#fff"/>';
+  const mouth = mood === 'happy' ? '<path d="M27 39q5 5 10 0" stroke="#7a3b4a" stroke-width="2" fill="#e88aa0" stroke-linecap="round"/>' : mood === 'oops' ? '<ellipse cx="32" cy="40" rx="3" ry="2.4" fill="#7a3b4a"/>' : '';
+  return `<svg class="masc ${cls || ''}" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="13" cy="31" rx="11" ry="14" fill="#93b1d4"/><ellipse cx="14" cy="31" rx="6.5" ry="9" fill="#f3b7c5"/><ellipse cx="51" cy="31" rx="11" ry="14" fill="#93b1d4"/><ellipse cx="50" cy="31" rx="6.5" ry="9" fill="#f3b7c5"/><circle cx="32" cy="30" r="17" fill="#b5cde6"/><path d="M32 40q-1 11 6 14q4 1.5 5-2" stroke="#b5cde6" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="21" cy="35" r="3" fill="#f3b7c5" opacity=".8"/><circle cx="43" cy="35" r="3" fill="#f3b7c5" opacity=".8"/>${eyes}${mouth}<path d="M27 14l5-5 5 5" stroke="#ffd36b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function fbWithMascot(el, cls, t) {
+  if (cls === 'good' || cls === 'bad') { el.innerHTML = mascot(cls === 'good' ? 'happy' : 'oops', 'sm') + '<span>' + esc(t) + '</span>'; el.classList.add('wm'); }
+  else { el.textContent = t; el.classList.remove('wm'); }
+}
+
+/* ----- AI characters, one per level ----- */
+const CHAR = [
+  { n: 'น้องเบี้ย', av: '🐣', tag: 'เพิ่งหัดเล่น ชอบเดินเล่นๆ', say: { start: ['มาเล่นกันนะ!', 'ฝากเนื้อฝากตัวด้วย'], cap: ['ได้กินด้วย!', 'เย้ กินได้'], check: ['รุกนะ!'], win: ['ไม่น่าเชื่อ หนูชนะ!'], lose: ['เก่งจัง ขอเล่นอีกนะ', 'แพ้แล้ว ไว้แก้มือนะ'] } },
+  { n: 'ลุงม้า', av: '🐴', tag: 'ชอบกระโดดหาจังหวะกิน', say: { start: ['ระวังม้าลุงไว้นะ'], cap: ['ฮิๆ ลุงเห็นนะ', 'อันนี้ลุงขอ'], check: ['รุก! หนีทันไหม'], win: ['ลุงยังไม่แก่นะ'], lose: ['ฝีมือดีขึ้นเยอะเลย'] } },
+  { n: 'ป้าโคน', av: '🦉', tag: 'ใจเย็น รอบคอบ ไม่ค่อยพลาดง่ายๆ', say: { start: ['ค่อยๆ คิดนะหลาน'], cap: ['หมากตัวนี้ไม่มีใครคุ้มนี่จ๊ะ', 'ป้าเก็บไว้ก่อนนะ'], check: ['รุกจ้ะ'], win: ['ใจเย็นๆ แล้วจะชนะเอง'], lose: ['เล่นดีมากจ้ะ ป้ายอม'] } },
+  { n: 'พี่เรือ', av: '🐯', tag: 'บุกแรง กดดันตลอดเกม', say: { start: ['บุกเลยนะ!'], cap: ['เสร็จพี่!', 'ไม่รอดหรอก'], check: ['รุก! รุก!'], win: ['บุกแบบนี้แหละ'], lose: ['โอ้โห ตั้งรับเก่งมาก'] } },
+  { n: 'อาจารย์เม็ด', av: '🐉', tag: 'ฝีมือระดับสโมสร มีแผนทุกตา', say: { start: ['ขอให้เป็นเกมที่ดี'], cap: ['ตานี้คุณพลาดนะ', 'ได้เปรียบแล้ว'], check: ['ระวังขุนด้วย'], win: ['ลองดูตาที่พลาดในรีวิวนะ'], lose: ['ยอดเยี่ยม! คุณพร้อมขึ้นชั้นแล้ว'] } },
+  { n: 'เซียนขุน', av: '👑', tag: 'เต็มกำลังด้วย Fairy-Stockfish', say: { start: ['เต็มที่นะ'], cap: ['...'], check: ['รุก'], win: ['ฝึกต่อไป'], lose: ['ไม่น่าเชื่อ! คุณคือเซียนตัวจริง'] } }
+];
+const charOf = g => CHAR[Math.max(0, Math.min(5, g.level))];
+let sayT = null;
+function aiSay(kind, force) {
+  const g = G(); if (!g || g.opp !== 'ai' || (!force && Math.random() < .45)) return;
+  const L = charOf(g).say[kind]; if (!L || !L.length) return;
+  let el = $('ai-say'); if (!el) { el = document.createElement('span'); el.id = 'ai-say'; el.className = 'aisay'; $('ai-name').parentNode.appendChild(el); }
+  el.textContent = L[Math.floor(Math.random() * L.length)]; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+/* ----- the coach: warns before a move that loses material, and rings pieces left hanging ----- */
+const coachOn = () => { const g = G(); return LOOK().coach !== false && g && g.opp === 'ai' && isPractice(); };
+function coachWarn() {
+  if (!coachOn() || thinking || G().over || gpos.turn !== meColor()) return [];
+  const us = meColor(), them = us === WHITE ? BLACK : WHITE, out = [];
+  for (let s = 0; s < 64; s++) { const p = gpos.b[s]; if (!p || !(p & us) || (p & 7) === E.KING || (p & 7) === E.PAWN) continue; try { if (gpos.attacked(s, them) && !gpos.attacked(s, us)) out.push(s); } catch (e) {} }
+  return out;
+}
+function coachSub() { const w = pb.warn || []; if (w.length && !G().over && gpos.turn === meColor() && !hintArrow) $('sub').textContent += ' · วงส้ม = หมากที่โดนขู่และไม่มีตัวคุ้ม'; }
+async function coachGate(g, tok) {
+  if (!coachOn() || g.coachSkip) { g.coachSkip = false; return true; }
+  const ply = g.moves.length - 1; if (ply < 0 || !myPlies().includes(ply)) return true;
+  for (let i = 0; i < 40 && !g.evals[ply]; i++) { await wait(100); if (tok !== gtoken || G() !== g) return false; }
+  const ev = g.evals[ply];
+  if (ev && (ev.cls === 'mistake' || ev.cls === 'blunder') && ev.best && !ev.same) { showCoach(g, ply, ev); return false; }
+  return true;
+}
+function showCoach(g, ply, ev) {
+  thinking = false; renderPlay();
+  let el = $('coachcard'); if (!el) { el = document.createElement('div'); el.id = 'coachcard'; el.className = 'coachcard'; $('play-board').appendChild(el); }
+  const why = ev.whyBad || (ev.cls === 'blunder' ? 'ตานี้ทำให้เสียเปรียบมาก' : 'ตานี้ทำให้เสียเปรียบ');
+  el.innerHTML = `${mascot('oops')}<div class="cx"><b>เดี๋ยวก่อน! ${esc(g.sans[ply])} อาจไม่ดี</b><small>${esc(why)}</small><div class="cb"><button class="btn p" type="button" id="co-undo">ถอนตานี้ คิดใหม่</button><button class="btn" type="button" id="co-go">เดินต่อ</button></div></div>`;
+  void el.offsetWidth; el.classList.add('on'); AU.play('wrong');
+  $('co-undo').onclick = () => { hideCoach(); if (G() !== g || g.moves.length !== ply + 1) return; g.moves.pop(); g.sans.pop(); delete g.evals[ply]; g.coachUndos = (g.coachUndos || 0) + 1; gtoken++; rebuild(); renderPlay(); };
+  $('co-go').onclick = () => { hideCoach(); g.coachSkip = true; aiTurn(); };
+}
+function hideCoach() { const el = $('coachcard'); if (el) el.classList.remove('on'); }
+
+/* ----- arrows and circles you draw on the board ----- */
+function penTap(B, s) {
+  if (B.penFrom === undefined || B.penFrom < 0) { B.penFrom = s; B.render(); return; }
+  const f = B.penFrom; B.penFrom = -1; penToggle(B, f, s);
+}
+function penToggle(B, f, t) {
+  B.user = B.user || []; const i = B.user.findIndex(a => a[0] === f && a[1] === t);
+  if (i >= 0) B.user.splice(i, 1); else B.user.push([f, t, 'u']);
+  B.render();
+}
+function penButton() {
+  const host = $('play-board'); if (!host || $('penbtn')) return;
+  const b = document.createElement('button'); b.id = 'penbtn'; b.type = 'button'; b.className = 'penbtn'; b.setAttribute('aria-label', 'วาดลูกศรบนกระดาน'); b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>';
+  b.onclick = () => {
+    pb.pen = !pb.pen; pb.penFrom = -1; if (!pb.pen) pb.user = [];
+    b.setAttribute('aria-pressed', String(pb.pen)); b.classList.toggle('on', pb.pen); pb.render();
+    gtoast(pb.pen ? { t: 'โหมดวาด: แตะช่องต้นทาง แล้วแตะช่องปลายทาง', s: 'แตะช่องเดิมสองครั้งเป็นวงกลม แตะปากกาอีกครั้งเพื่อลบและกลับไปเดินหมาก' } : { t: 'ลบลูกศรแล้ว กลับไปเดินหมากได้' }, '', true);
+  };
+  host.appendChild(b);
+}
+
+/* ----- progress: XP and ranks, daily missions, badges ----- */
+const RANKS = [[0, 'นักเรียน'], [150, 'ฝึกหัด'], [400, 'นักสู้'], [900, 'ฝีมือดี'], [1800, 'เก่ง'], [3200, 'ยอดฝีมือ'], [5500, 'เซียน'], [9000, 'เซียนใหญ่']];
+const rankOf = x => { let i = 0; while (i < RANKS.length - 1 && x >= RANKS[i + 1][0]) i++; return i; };
+const MISSIONS = {
+  lesson: ['เรียนให้ผ่าน 1 ด่าน', 'lesson', 1], srs5: ['ทวน 5 ข้อ', 'srs', 5], pz5: ['แก้โจทย์ 5 ข้อ', 'pz', 5], storm8: ['โจทย์จับเวลาให้ได้ 8 ข้อขึ้นไป', 'storm', 8], fix2: ['แก้ตาที่เคยพลาด 2 ตา', 'fix', 2],
+  game: ['เล่นกับ AI จนจบ 1 เกม', 'game', 1], win: ['ชนะ AI 1 เกม', 'win', 1], mini8: ['เกมสั้นเก็บเบี้ยได้ 8 ตัวขึ้นไป', 'mini', 8], drill: ['ฝึกปิดเกมสำเร็จ 1 ครั้ง', 'drill', 1]
+};
+const BADGES = [
+  ['first', '🎒', 'ก้าวแรก', 'จบด่านแรก', () => Object.keys(S.lessons).length >= 1],
+  ['tier', '🏅', 'ผ่านชั้นแรก', 'สอบผ่านชั้นใดก็ได้', () => Object.keys(S.tiers).length >= 1],
+  ['pathch', '🏆', 'จบเส้นทางสากล', 'ผ่านทั้ง 5 ชั้นของหมากรุกสากล', () => PATH.ch.every(T => S.tiers[T.key])],
+  ['pathmk', '🏆', 'จบเส้นทางไทย', 'ผ่านทั้ง 5 ชั้นของหมากรุกไทย', () => PATH.mk.every(T => S.tiers[T.key])],
+  ['pz10', '🧩', 'นักแก้โจทย์', 'แก้โจทย์ได้ 10 ข้อ', () => Object.values(S.puzzles).filter(x => x.ok).length >= 10],
+  ['pz50', '🎯', 'นักล่ายุทธวิธี', 'แก้โจทย์ได้ 50 ข้อ', () => Object.values(S.puzzles).filter(x => x.ok).length >= 50],
+  ['pz200', '⚔️', 'จอมยุทธวิธี', 'แก้โจทย์ได้ 200 ข้อ', () => Object.values(S.puzzles).filter(x => x.ok).length >= 200],
+  ['srs50', '🧠', 'ความจำเยี่ยม', 'ทวนถูก 50 ข้อ', () => (S.xp.srsOk || 0) >= 50],
+  ['storm15', '⚡', 'มือไว', 'โจทย์จับเวลาได้ 15 ข้อขึ้นไป', () => Math.max(S.rush['storm-ch'] || 0, S.rush['storm-mk'] || 0) >= 15],
+  ['streak10', '🔥', 'ไม่พลาด', 'แก้ต่อเนื่องได้ 10 ข้อ', () => Math.max(S.rush['streak-ch'] || 0, S.rush['streak-mk'] || 0) >= 10],
+  ['mini15', '🧹', 'เก็บเรียบ', 'เกมสั้นเก็บได้ 15 ตัว', () => Object.values(S.mini).some(x => x >= 15)],
+  ['drill', '🔒', 'ปิดเกมเป็น', 'ฝึกปิดเกมสำเร็จ', () => Object.keys(S.drills).length >= 1],
+  ['win3', '🥉', 'ชนะป้าโคน', 'ชนะ AI ระดับ 3 ขึ้นไป', () => S.history.some(h => h.r === 'w' && h.level >= 2)],
+  ['win5', '🥇', 'ล้มอาจารย์', 'ชนะ AI ระดับ 5 ขึ้นไป', () => S.history.some(h => h.r === 'w' && h.level >= 4)],
+  ['fix10', '🔁', 'เรียนจากความผิด', 'แก้ตาที่เคยพลาดได้ 10 ตา', () => S.mistakes.filter(x => x.fixed).length >= 10],
+  ['acc90', '💎', 'แม่นยำ', 'จบเกมด้วยความแม่นยำ 90% ขึ้นไป', () => S.history.some(h => h.acc >= 90 && h.n >= 10)],
+  ['week', '📅', 'วินัยเหล็ก', 'ทำภารกิจครบ 7 วันติด', () => (S.mstreak || 0) >= 7]
+];
+function normProg() {
+  if (!S.xp || typeof S.xp !== 'object') S.xp = { total: 0, srsOk: 0 };
+  if (!S.badges || typeof S.badges !== 'object' || Array.isArray(S.badges)) S.badges = {};
+  for (const k of ['rush', 'mini', 'drills']) if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {};
+}
+normProg();
+function dayRoll() {
+  const k = dayKey();
+  if (S.day && S.day.k === k) return S.day;
+  const prev = S.day, y = new Date(); y.setDate(y.getDate() - 1);
+  if (!(prev && prev.all && prev.k === dayKey(y))) S.mstreak = 0;
+  let h = 11; for (const c of k) h = (h * 33 + c.charCodeAt(0)) >>> 0;
+  const B = ['pz5', 'storm8', 'fix2'], C = ['game', 'win', 'mini8', 'drill'];
+  const ms = [srsInfo().due >= 3 ? 'srs5' : 'lesson', B[(h >> 3) % (S.mistakes.some(x => !x.fixed) ? 3 : 2)], C[(h >> 6) % 4]];
+  S.day = { k, c: {}, ms: [...new Set(ms)], done: [], all: false };
+  return S.day;
+}
+function xpAdd(n) {
+  if (!n) return; const before = rankOf(S.xp.total || 0); S.xp.total = (S.xp.total || 0) + n;
+  const after = rankOf(S.xp.total);
+  if (after > before) setTimeout(() => { ltoast(`<b>เลื่อนขั้นเป็น ${RANKS[after][1]}!</b>${mascot('happy', 'md')}<small>XP ${S.xp.total}</small>`, 'good'); confetti(140); AU.play('win'); }, 900);
+}
+function progress(ev, d) {
+  d = d || {}; normProg(); const D0 = dayRoll(), c = D0.c;
+  const inc = (k, n = 1) => c[k] = (c[k] || 0) + n, mx = (k, v) => c[k] = Math.max(c[k] || 0, v);
+  if (ev === 'lesson') { inc('lesson'); xpAdd((d.first ? 20 : 0) + 10 * Math.max(0, d.k - (d.old || 0))); }
+  else if (ev === 'pz') { inc('pz'); xpAdd(d.clean ? 15 : 8); }
+  else if (ev === 'srs') { inc('srs'); if (d.ok) { S.xp.srsOk = (S.xp.srsOk || 0) + 1; xpAdd(5); } }
+  else if (ev === 'fix') { inc('fix'); xpAdd(10); }
+  else if (ev === 'set') xpAdd(30);
+  else if (ev === 'tier') xpAdd(100);
+  else if (ev === 'place') xpAdd(50);
+  else if (ev === 'rush') { if (d.kind === 'storm') mx('storm', d.score); xpAdd(2 * d.score); }
+  else if (ev === 'mini') { mx('mini', d.score); xpAdd(d.score); }
+  else if (ev === 'drill') { inc('drill'); xpAdd(40); }
+  else if (ev === 'game') { inc('game'); if (d.won) inc('win'); xpAdd(15 + (d.won ? 15 + 5 * (d.level || 0) : 0)); }
+  // missions
+  for (const id of D0.ms) { const M = MISSIONS[id]; if (!M || D0.done.includes(id)) continue; if ((c[M[1]] || 0) >= M[2]) { D0.done.push(id); xpAdd(30); setTimeout(() => ltoast(`<b>ภารกิจสำเร็จ</b><small>${M[0]} · +30 XP</small>`, 'good'), 1400); } }
+  if (!D0.all && D0.ms.every(id => D0.done.includes(id))) { D0.all = true; S.mstreak = (S.mstreak || 0) + 1; xpAdd(50); setTimeout(() => { ltoast(`<b>ครบทุกภารกิจวันนี้!</b>${mascot('happy', 'md')}<small>+50 XP · ทำครบ ${S.mstreak} วันติด</small>`, 'good'); confetti(120); }, 2600); }
+  // badges
+  const got = []; for (const [id, ic, name, , test] of BADGES) { if (S.badges[id]) continue; let ok = false; try { ok = test(); } catch (e) {} if (ok) { S.badges[id] = Date.now(); got.push([ic, name]); } }
+  got.forEach(([ic, name], i) => setTimeout(() => { ltoast(`<span class="bdg">${ic}</span><b>ได้เหรียญ ${name}</b>`, 'good'); confetti(90); AU.play('solve'); }, 3800 + i * 2700));
+  save();
+}
+function missionsHtml() {
+  const D0 = dayRoll();
+  return `<div class="card mission"><div class="mh">${mascot(D0.all ? 'happy' : 'normal', 'sm')}<div><h3>ภารกิจวันนี้</h3><small>${D0.all ? 'ครบแล้ว เก่งมาก!' : 'ทำครบ 3 ข้อรับโบนัส 50 XP'}${S.mstreak ? ' · ทำครบมา ' + S.mstreak + ' วันติด' : ''}</small></div></div>${D0.ms.map(id => { const M = MISSIONS[id], n = Math.min(M[2], D0.c[M[1]] || 0), ok = D0.done.includes(id); return `<div class="mrowi${ok ? ' ok' : ''}"><i>${ok ? '✓' : ''}</i><span>${M[0]}</span><em>${n}/${M[2]}</em></div>`; }).join('')}</div>`;
+}
+function rankHtml() {
+  const x = S.xp.total || 0, r = rankOf(x), nx = RANKS[r + 1], base = RANKS[r][0], pc = nx ? Math.round(100 * (x - base) / (nx[0] - base)) : 100;
+  return `<div class="rankrow"><span class="rkb">${r + 1}</span><div class="rkx"><b>${RANKS[r][1]}</b><span class="xpbar"><i style="width:${pc}%"></i></span><small>${nx ? 'XP ' + x + ' · อีก ' + (nx[0] - x) + ' ถึงขั้น' + nx[1] : 'XP ' + x + ' · ขั้นสูงสุดแล้ว'}</small></div></div>`;
+}
+function homeProgress(host) {
+  const hero = host.querySelector('.hero'); if (!hero) return;
+  hero.insertAdjacentHTML('beforeend', rankHtml());
+  const greet = hero.querySelector('h2'); if (greet) greet.insertAdjacentHTML('beforebegin', `<div class="hmasc">${mascot('happy')}</div>`);
+  const cont = $('h-cont'); if (cont) cont.insertAdjacentHTML('afterend', missionsHtml());
+}
+function renderStProg() {
+  let el = $('st-prog'); if (!el) { el = document.createElement('div'); el.id = 'st-prog'; $('st-pf').after(el); }
+  const n = Object.keys(S.badges).length;
+  el.innerHTML = `<div class="card">${rankHtml()}</div>${missionsHtml()}<div class="card"><h3>เหรียญรางวัล ${n}/${BADGES.length}</h3><div class="bgrid">${BADGES.map(([id, ic, name, how]) => `<div class="bitem${S.badges[id] ? ' on' : ''}" title="${esc(how)}"><span>${ic}</span><b>${name}</b><small>${how}</small></div>`).join('')}</div></div>`;
+}
+function pathMascot(v) {
+  const I = srsInfo(), nx = pathNext(v), D0 = dayRoll();
+  const line = I.due ? `วันนี้มีข้อให้ทวน ${I.due} ข้อ ทวนก่อนแล้วค่อยเรียนต่อนะ` : nx ? `ด่านต่อไป: ${nx[0].nodes[nx[1]].title} สู้ๆ!` : 'ผ่านครบทุกด่านแล้ว เก่งที่สุด!';
+  return `<div class="pmasc">${mascot(I.due ? 'think' : 'happy')}<p>${esc(line)}${D0.all ? '' : ` <small>ภารกิจวันนี้ ${D0.done.length}/${D0.ms.length}</small>`}</p></div>`;
+}
+Object.assign(window.__ruk, { progress: () => ({ xp: S.xp, day: S.day, badges: S.badges }) });
+
+penButton(); pb.cfg.draw = true;
+
 /* ---------- stats ---------- */
 function renderStats() {
+  renderStProg();
   chips($('st-v'), [['all', 'ทุกเกม'], ['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], S.stV || 'all', k => { S.stV = k; save(); renderStats(); });
   chips($('st-m'), [['all', 'ทุกโหมด'], ['practice', 'ฝึกซ้อม'], ['rated', 'แข่งขัน']], S.stM || 'all', k => { S.stM = k; save(); renderStats(); });
   const P = S.profile;
