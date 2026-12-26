@@ -152,7 +152,7 @@ body.th .sq .co{color:var(--tLine)}body.th .sq.d .co{color:var(--tLab)}
 @media(min-width:600px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
 .sheet h2{margin:0;font-size:24px}
 .sheet.pvp .ai-only,.sheet:not(.pvp) .pvp-only{display:none}
-.sheet.net .ai-only:not(.col-row),.sheet.net .pvp-only,.sheet.net .tc-row,.sheet.net .start-row,.sheet:not(.net) .net-only{display:none!important}
+.sheet.net .ai-only:not(.col-row),.sheet.net .pvp-only,.sheet.net .start-row,.sheet:not(.net) .net-only{display:none!important}
 .netbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.netbar[hidden]{display:none}.netbar span{flex:1 1 100%;font-size:14px;color:var(--mute)}.netbar span.on{color:var(--good)}.netbar .btn{min-height:40px;padding:0 12px}
 .sheet h3{margin:0 0 8px;font-size:16px;color:var(--mute);font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -224,6 +224,85 @@ td.n,th.n{text-align:right}
 .res-w{color:var(--good)}.res-l{color:var(--bad)}.res-d{color:var(--mute)}
 .empty{color:var(--mute);padding:20px 0}
 @media(max-width:600px){table{font-size:13px}}
+
+/* home, end card, game toasts, motion */
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@keyframes secIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+section.on{animation:secIn .32s ease both}
+.btn,.chip,.hcard,.tab,.swatch{transition:transform .14s ease,background-color .2s,border-color .2s,box-shadow .2s}
+.btn:active,.chip:active,.hcard:active,.tab:active,.swatch:active{transform:scale(.95)}
+.tab[aria-selected=true] svg{animation:tabPop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tabPop{0%{transform:scale(.7)}100%{transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shine{0%{background-position:-160% 0}60%,100%{background-position:260% 0}}
+#home .hero{text-align:center;padding:6px 8px 2px}
+#home .float{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:4px auto 2px;height:clamp(64px,18vw,100px)}
+#home .float span{width:clamp(48px,14vw,80px);display:block;animation:bob 3.6s ease-in-out infinite;animation-delay:var(--d)}
+#home .float svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+#home .float span:nth-child(3){width:clamp(60px,17vw,96px)}
+#home h2{font-size:clamp(24px,6.5vw,32px);margin:6px 0 0}
+#home .hero p{margin:2px 0 0;color:var(--mute)}
+.hchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.pillx{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:500 14px/1.4 Mitr,sans-serif}
+#home .vswitch{justify-content:center;margin:10px 0 4px}
+.hcont{display:flex;gap:14px;align-items:center;width:100%;margin-top:12px;border:0;border-radius:22px;padding:12px;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(120deg,#ff7b4f,#e0552b 55%,#ff9a5c);background-size:200% 100%;box-shadow:0 12px 28px rgba(0,0,0,.28);animation:cardIn .5s cubic-bezier(.2,1.2,.4,1) both}
+.hcont .gl{position:absolute}
+.hcont b{display:block;font:600 21px/1.2 Mitr,sans-serif}
+.hcont small{display:block;opacity:.92;font-size:14px;line-height:1.4}
+.hcont .go{margin-left:auto;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.hcont .go svg{width:22px;height:22px}
+.hcont{position:relative;overflow:hidden}
+.hcont::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);background-size:60% 100%;background-repeat:no-repeat;animation:shine 3.8s ease-in-out 1s infinite;pointer-events:none}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);width:96px;height:96px;border-radius:10px;overflow:hidden;flex:none;border:2px solid rgba(255,255,255,.7);background:#e6cf9f}
+.mini i{display:block;background:#efe2c2}.mini i.d{background:#b58a5c}
+.mini.mk i,.mini.mk i.d{background:#e9d2a2;box-shadow:inset 0 0 0 .5px rgba(70,45,20,.45)}
+.mini svg{width:100%;height:100%;display:block}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+@media(min-width:720px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hcard{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:126px;animation:cardIn .5s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i) * 70ms + 80ms)}
+.hcard::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 100% 0,rgba(255,211,107,.2),transparent 58%);pointer-events:none}
+.hcard .ic{width:46px;height:46px;display:block}
+.hcard .ic svg{width:100%;height:100%;display:block}
+.hcard b{font:500 17px/1.25 Mitr,sans-serif}
+.hcard small{color:var(--mute);font-size:13px;line-height:1.4}
+.hcard .tag{position:absolute;top:10px;right:10px;background:var(--acc);color:#fff;border-radius:999px;padding:1px 9px;font:500 12px/1.6 Mitr,sans-serif}
+.hcard:hover{border-color:var(--acc)}
+.gtoast{position:absolute;left:50%;top:10px;z-index:8;pointer-events:none;width:max-content;max-width:88%;padding:7px 16px 8px;border-radius:16px;background:rgba(14,38,29,.9);color:#f6efdc;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.14);opacity:0;transform:translate(-50%,-16px) scale(.94);transition:opacity .28s,transform .42s cubic-bezier(.2,1.5,.4,1)}
+.gtoast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.gtoast b{display:flex;gap:7px;align-items:center;justify-content:center;font:500 15px/1.3 Mitr,sans-serif}
+.gtoast small{display:block;font-size:12.5px;line-height:1.35;opacity:.85;margin-top:1px}
+.gtoast .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.gtoast .dot.w{background:#f6efdc}.gtoast .dot.b{background:#151515}
+.gtoast.cnt{background:linear-gradient(180deg,rgba(150,82,12,.95),rgba(110,52,6,.95))}
+.gtoast.hot{background:linear-gradient(180deg,rgba(196,40,24,.95),rgba(140,20,10,.95))}
+.cntpill{display:inline-block;margin-left:4px;padding:0 9px;border-radius:999px;background:#9a5a12;color:#fff;font:500 13px/1.6 Mitr,sans-serif;vertical-align:1px}
+.cntpill.hot{background:#c62a18;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.endcard{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:4%;overflow:auto;background:rgba(8,22,16,.5);opacity:0;pointer-events:none;transition:opacity .35s}
+.endcard.on{opacity:1;pointer-events:auto}
+.ebox{position:relative;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:42px 16px 14px;width:min(100%,370px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.55);transform:scale(.8) translateY(18px);transition:transform .55s cubic-bezier(.2,1.5,.4,1);margin-top:30px}
+.endcard.on .ebox{transform:none}
+.ebox .eic{position:absolute;left:50%;top:-34px;width:70px;height:70px;margin-left:-35px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);color:#3a2400;box-shadow:0 10px 24px rgba(0,0,0,.4);border:4px solid var(--panel)}
+.ebox .eic svg{width:38px;height:38px}
+.ebox.win .eic{animation:trophy 1.2s cubic-bezier(.2,1.6,.4,1) .2s both}
+.ebox.win .eic::before{content:'';position:absolute;inset:-26px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 10deg,rgba(255,211,107,.55) 10deg 20deg,transparent 20deg 40deg,rgba(255,211,107,.55) 40deg 50deg,transparent 50deg 70deg,rgba(255,211,107,.55) 70deg 80deg,transparent 80deg 100deg,rgba(255,211,107,.55) 100deg 110deg,transparent 110deg 130deg,rgba(255,211,107,.55) 130deg 140deg,transparent 140deg 160deg,rgba(255,211,107,.55) 160deg 170deg,transparent 170deg 190deg,rgba(255,211,107,.55) 190deg 200deg,transparent 200deg 220deg,rgba(255,211,107,.55) 220deg 230deg,transparent 230deg 250deg,rgba(255,211,107,.55) 250deg 260deg,transparent 260deg 280deg,rgba(255,211,107,.55) 280deg 290deg,transparent 290deg 310deg,rgba(255,211,107,.55) 310deg 320deg,transparent 320deg 340deg,rgba(255,211,107,.55) 340deg 350deg,transparent 350deg);-webkit-mask:radial-gradient(circle,transparent 36px,#000 37px);mask:radial-gradient(circle,transparent 36px,#000 37px);animation:spin 9s linear infinite;z-index:-1}
+.ebox.lose .eic{background:#c9c2b2;color:#3b342a}
+.ebox.draw .eic{background:#9fd3ff;color:#0f2c48}
+@keyframes trophy{0%{transform:scale(.2) rotate(-30deg)}100%{transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ebox h2{margin:0;font-size:26px;line-height:1.2}
+.ebox .sub{margin:4px 0 0}
+.emet{display:flex;justify-content:center;gap:8px;margin:12px 0 12px;flex-wrap:wrap}
+.emet div{background:var(--panel2);border-radius:14px;padding:6px 10px;min-width:82px;animation:cardIn .45s ease both;animation-delay:calc(var(--i) * 90ms + 350ms)}
+.emet b{display:block;font:600 21px/1.2 Mitr,sans-serif}
+.emet span{font-size:12px;color:var(--mute)}
+.ebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ebtns .p,.ebtns>:last-child:nth-child(2n){grid-column:1/-1}
+.ebox .ex{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--panel2);cursor:pointer;font-size:18px;line-height:1}
+.swatch .pp{display:flex;justify-content:center;width:100%;border-radius:8px;padding:2px;background:#e8d2a2;background-image:var(--tL);background-size:cover}
+.swatch .pp svg{width:42%;height:auto;display:block}
+@media (prefers-reduced-motion:reduce){section.on,.hcard,.hcont,.hcont::after,#home .float span,.emet div,.ebox.win .eic,.ebox.win .eic::before,.cntpill.hot,.tab[aria-selected=true] svg{animation:none!important}.gtoast,.ebox,.endcard{transition:none}}
 </style>
 </head>
 <body>
@@ -243,12 +322,14 @@ td.n,th.n{text-align:right}
 </header>
 <canvas id="fx" aria-hidden="true"></canvas>
 <nav class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg>หน้าแรก</button>
   <button class="tab" role="tab" id="t-play" data-v="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 20h8M9 16h6l1-8H8zM12 4v4M10 6h4"/></svg>เล่น</button>
   <button class="tab" role="tab" id="t-learn" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>บทเรียน</button>
   <button class="tab" role="tab" id="t-practice" data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>โจทย์</button>
   <button class="tab" role="tab" id="t-stats" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>สถิติ</button>
 </nav>
 <main>
+  <section id="home"><div id="home-in"></div></section>
   <section id="play">
     <div class="chips vswitch" id="play-v" role="group" aria-label="เลือกเกม"></div>
     <p class="note" id="note3d" hidden style="margin:0 0 8px"></p>
@@ -258,7 +339,7 @@ td.n,th.n{text-align:right}
         <div class="caps" id="caps-top"></div>
         <div class="bwrap" id="play-board"></div>
         <div class="caps" id="caps-bot" style="margin-top:8px"></div>
-        <div class="who"><div><b id="me-name">คุณ</b> <small id="me-col"></small> <small id="mode-tag"></small></div><span class="clock" id="clk-bot" hidden></span></div>
+        <div class="who"><div><b id="me-name">คุณ</b> <small id="me-col"></small> <small id="mode-tag"></small> <span class="cntpill" id="cnt-pill" hidden></span></div><span class="clock" id="clk-bot" hidden></span></div>
       </div>
       <div class="side">
         <div class="card">
@@ -420,6 +501,8 @@ td.n,th.n{text-align:right}
     <div><h3>ลายกระดาน</h3><div class="swatches" id="lk-board"></div></div>
     <div><h3>สีของแอป</h3><div class="chips" id="lk-tone"></div></div>
     <div><h3>ยืนยันก่อนเดินในโหมดแข่งขัน</h3><div class="chips" id="lk-confirm"></div></div>
+    <div><h3>สีหมาก</h3><div class="swatches" id="lk-pcs"></div><p class="note" style="margin:6px 0 0">ใช้ทั้งแบบ 2 มิติและ 3 มิติ ถ้าหมากกลืนกับลายกระดาน ลองชุดทองหรือแดง</p></div>
+    <div><h3>ป้ายแจ้งระหว่างเกม</h3><div class="chips" id="lk-toast"></div><p class="note" style="margin:6px 0 0">ป้ายเล็กบนขอบกระดาน บอกเมื่อเริ่มนับศักดิ์ ใกล้นับครบ และเมื่อฝ่ายไหนได้เปรียบเรื่องหมาก ขึ้นราว 2 วินาทีแล้วหายเอง ไม่บังการเดิน</p></div>
     <details class="note credits"><summary>เครดิตรูปหมาก</summary>
       <p>หมากสากล 2 มิติ: ชุด cburnett โดย Colin M.L. Burnett สัญญาอนุญาต GPLv2 ขึ้นไป ย่อขนาดไฟล์แล้ว (github.com/lichess-org/lila)</p>
       <p>หมากไทย 2 มิติ: ชุด makruk-pieces-image โดย Fulmene สัญญาอนุญาต CC BY-SA 4.0 ย่อขนาดไฟล์แล้ว (github.com/Fulmene/makruk-pieces-image)</p>
@@ -592,6 +675,16 @@ function create3D(THREE, opt) {
   }
   const grainW = dataTex(128, 256, PAINT.wood('#dcc195', '#c9a774', { freq: 2.5, warp: 0.8, fib: 0.06, con: 0.4 }), 21, 1, [1, 1]);
   const grainB = dataTex(128, 256, PAINT.wood('#3d2619', '#24150d', { freq: 2.5, warp: 0.8, fib: 0.08, con: 0.4 }), 22, 1, [1, 1]);
+  let pcsKey = '';
+  function setPieces(w, b) {
+    const k = JSON.stringify([w, b]); if (k === pcsKey) return false; pcsKey = k;
+    const old = [MAT.w.map, MAT.b.map];
+    MAT.w.map = w ? dataTex(128, 256, PAINT.wood(w[0], w[1], { freq: 2.5, warp: 0.8, fib: 0.06, con: 0.4 }), 31, 1, [1, 1]) : grainW;
+    MAT.b.map = b ? dataTex(128, 256, PAINT.wood(b[0], b[1], { freq: 2.5, warp: 0.8, fib: 0.08, con: 0.4 }), 32, 1, [1, 1]) : grainB;
+    MAT.w.needsUpdate = MAT.b.needsUpdate = true;
+    for (const t of old) if (t !== grainW && t !== grainB && t !== MAT.w.map && t !== MAT.b.map) try { t.dispose(); } catch (e) {}
+    return true;
+  }
   const MAT = {
     w: new THREE.MeshPhysicalMaterial({ map: grainW, roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.3, envMapIntensity: 0.6 }),
     b: new THREE.MeshPhysicalMaterial({ map: grainB, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.18, envMapIntensity: 1.0 }),
@@ -950,7 +1043,7 @@ function create3D(THREE, opt) {
     if (ray.ray.intersectPlane(lift, hit)) { g.position.set(clamp(hit.x, -4.3, 4.3), 0.45, clamp(hit.z, -4.3, 4.3)); kick(); }
   }
   function project(s) { const p = vpos(s).project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
-  return { sync, resize, pick, pick2, drag, project, render: () => renderer.render(scene, camera), setTheme(t) { theme = t; boardKey = ''; if (S) sync(Object.assign({}, S, { theme: t, anim: null })); }, setCam(m) { camMode = m; setCam(); kick(); }, aspect: m => (m || camMode) === 'top' ? 1 : 1.16, renderer, scene, camera, dispose() { renderer.dispose(); } };
+  return { sync, resize, pick, pick2, drag, project, render: () => renderer.render(scene, camera), setTheme(t) { theme = t; boardKey = ''; if (S) sync(Object.assign({}, S, { theme: t, anim: null })); }, setCam(m) { camMode = m; setCam(); kick(); }, setPieces(w, b) { if (setPieces(w, b)) kick(); }, aspect: m => (m || camMode) === 'top' ? 1 : 1.16, renderer, scene, camera, dispose() { renderer.dispose(); } };
 }
 
 const api = { THEMES, THEME_KEYS, paint, boardPixels, tiles2d, create3D };
@@ -1696,7 +1789,7 @@ function mkCount(start, moves) {
     check();
     if (draw) break;
   }
-  return st ? { kind: st.kind, side: st.side, n: st.n, limit: st.limit, draw } : null;
+  return st ? { kind: st.kind, side: st.side, n: st.n, limit: st.limit, draw, last: !!st.last } : null;
 }
 
 /* ---------- plain-language reasons for a move (Thai) ---------- */
@@ -2257,13 +2350,30 @@ const SHAPES_MK = {
 const PNAME = { ch: ['', 'เบี้ย', 'ม้า', 'บิชอป', 'เรือ', 'ควีน', 'คิง', ''], mk: ['', 'เบี้ย', 'ม้า', 'โคน', 'เรือ', 'เม็ด', 'ขุน', 'เบี้ยหงาย'] };
 const pcCache = {};
 let pcUid = 0;
-function pieceSvg(p, cls, mk) {
+/* piece colour sets: [light, middle, dark] tones for each side; null keeps the artwork's own colours */
+const PCS = {
+  classic: { name: 'งา-ดำ', w: null, b: null },
+  gold: { name: 'ทอง-ดำ', w: ['#ffd45e', '#f0ad2c', '#7a4c00'], b: null },
+  red: { name: 'แดง-ดำ', w: ['#ff7f66', '#e2452f', '#6e1006'], b: null },
+  snow: { name: 'ขาว-น้ำตาล', w: ['#ffffff', '#e7eaef', '#6f7a86'], b: ['#b67d4e', '#7c4a24', '#3a1d09'] },
+  jade: { name: 'หยก-ทับทิม', w: ['#adf2cb', '#5cc995', '#145a38'], b: ['#e45a74', '#a8193a', '#4a0614'] },
+  sky: { name: 'ฟ้า-ส้ม', w: ['#bfe3ff', '#6cb4f0', '#143f78'], b: ['#ffb06e', '#e2701e', '#6a2a00'] }
+};
+const MAPW = { '#fff6d5': 0, '#fff': 0, '#fea': 1, '#806600': 2, '#540': 2 }, MAPB = { '#4d4d4d': 0, '#666': 0, '#999': 0, '#333': 1, '#1a1a1a': 2 };
+function recolor(art, white, mk, P) {
+  const c = P && (white ? P.w : P.b); if (!c) return art;
+  if (mk) { const M = white ? MAPW : MAPB; return art.replace(/#[0-9a-fA-F]{3,6}\b/g, h => { const i = M[h.toLowerCase()]; return i === undefined ? h : c[i]; }); }
+  if (white) return art.replace(/fill="#fff"/g, `fill="${c[0]}"`);
+  return art.replace(/fill="#000"/g, `fill="${c[1]}"`).replace('<svg ', `<svg fill="${c[1]}" `);
+}
+const pcsNow = () => { try { return PCS[LOOK().pcs] || PCS.classic; } catch (e) { return PCS.classic; } };
+function pieceSvg(p, cls, mk, palKey) {
   const k = p + (cls || '') + (mk ? 'm' : '');
   if (pcCache[k]) return pcCache[k];
   const white = !!(p & WHITE), t = p & 7;
   const art = typeof PIECE_ART !== 'undefined' && PIECE_ART[mk ? 'mk' : 'ch'][(white ? WHITE : BLACK) | t];
   // each drawn piece gets its own ids, so its colours never point at a copy that sits on a hidden board
-  if (art) return `<svg class="${cls || 'pc'}" viewBox="0 0 100 100">${art.replace(/__P__/g, 'u' + (++pcUid) + '_')}</svg>`;
+  if (art) return `<svg class="${cls || 'pc'}" viewBox="0 0 100 100">${recolor(art, white, mk, palKey ? PCS[palKey] : pcsNow()).replace(/__P__/g, 'u' + (++pcUid) + '_')}</svg>`;
   const fill = white ? 'url(#gW)' : 'url(#gB)', stroke = white ? '#4b3a26' : '#0c0a09', det = white ? '#6b5434' : '#d9c79e', base = white ? 'url(#gWb)' : 'url(#gBb)';
   const src = (mk ? SHAPES_MK : SHAPES)[t] || '';
   const body = src.replace(/class="kl"/g, `fill="none" stroke="${det}"`).replace(/class="k"/g, `fill="${det}" stroke="${det}"`).replace(/class="g"/g, 'fill="url(#gG)" stroke="#6e4c12" stroke-width="1.6"')
@@ -2294,7 +2404,7 @@ const accCol = a => a >= 90 ? '#8fe3a0' : a >= 75 ? '#ffd36b' : a >= 55 ? '#ffab
 
 /* ---------- look: board themes, 2D or 3D, app colours ---------- */
 const R3 = window.Ruk3D;
-const LOOK = () => { const p = AU.pref(); if (!p.board || !R3.THEMES[p.board]) p.board = 'wood'; if (p.view !== '2d' && p.view !== '3d') p.view = '3d'; if (p.cam !== 'top') p.cam = 'tilt'; if (!['auto', 'light', 'dark'].includes(p.tone)) p.tone = 'auto'; return p; };
+const LOOK = () => { const p = AU.pref(); if (!p.board || !R3.THEMES[p.board]) p.board = 'wood'; if (p.view !== '2d' && p.view !== '3d') p.view = '3d'; if (p.cam !== 'top') p.cam = 'tilt'; if (!['auto', 'light', 'dark'].includes(p.tone)) p.tone = 'auto'; if (!PCS[p.pcs]) p.pcs = 'classic'; if (!['all', 'count', 'off'].includes(p.toasts)) p.toasts = 'all'; return p; };
 const BOARDS = [];
 window.__ruk = { BOARDS, sqIdx: s => sqIdx(s), state: () => S };
 let no3d = '', threeP = null;
@@ -2450,7 +2560,7 @@ function makeBoard(host, cfg) {
     const on3 = want3d();
     if (on3 && B.v3 === 'off') ensure3d();
     host.classList.toggle('is3d', on3 && B.v3 === 'on');
-    if (on3 && B.V) { try { B.V.sync({ b: Array.from(pos.b), mk: !!pos.mk, flip: B.flip, theme: LOOK().board, last: B.last, sel: B.sel, dots, hl: B.hl, chk, mate: mated, mateGo: go, mateWord: pos.mk ? 'จน!' : 'รุกฆาต!', arrows: B.arrows, tag: B.tag, anim: B.anim || null, pre: B.preSq }); } catch (e) { console.warn(e); } }
+    if (on3 && B.V) { try { const PP = pcsNow(); B.V.setPieces && B.V.setPieces(PP.w ? [PP.w[0], PP.w[1]] : null, PP.b ? [PP.b[1], PP.b[2]] : null); } catch (e) {} try { B.V.sync({ b: Array.from(pos.b), mk: !!pos.mk, flip: B.flip, theme: LOOK().board, last: B.last, sel: B.sel, dots, hl: B.hl, chk, mate: mated, mateGo: go, mateWord: pos.mk ? 'จน!' : 'รุกฆาต!', arrows: B.arrows, tag: B.tag, anim: B.anim || null, pre: B.preSq }); } catch (e) { console.warn(e); } }
   };
   return B;
 }
@@ -2621,7 +2731,7 @@ function confetti(n) {
 }
 
 /* ---------- views ---------- */
-const VIEWS = ['play', 'learn', 'practice', 'stats'];
+const VIEWS = ['home', 'play', 'learn', 'practice', 'stats'];
 function show(v) {
   if (!VIEWS.includes(v)) v = 'play';
   S.view = v; save();
@@ -2630,6 +2740,8 @@ function show(v) {
   if (v === 'learn' && !curLesson) renderLessonList();
   if (v === 'practice' && !curPz) renderPzList();
   if (v === 'stats') renderStats();
+  if (v === 'home') renderHome();
+  if (v !== 'play') { hideEnd(); }
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.v));
 addEventListener('hashchange', () => show(location.hash.slice(1)));
@@ -2683,7 +2795,7 @@ let gpos, gtoken = 0, thinking = false, hintArrow = null, hintSan = '', hintWhy 
 function parseTc(k) { const m = /^(\d+)\+(\d+)$/.exec(k || ''); return m ? { b: +m[1] * 60000, i: +m[2] * 1000, k } : null; }
 function newGameState(v, mode, level, me, x) {
   x = x || {}; const tc = parseTc(x.tc);
-  return { v, mode, start: x.start || (v === 'mk' ? E.MK_START : E.START), custom: !!x.start, opp: x.opp === 'human' ? 'human' : x.opp === 'net' ? 'net' : 'ai', style: STYLES[x.style] ? x.style : 'bal', rot: x.rot !== false, tc, clock: tc ? { w: tc.b, b: tc.b, last: Date.now() } : null, moves: [], sans: [], evals: {}, level, me, over: null, reason: null, counted: false, hints: 0, undos: 0, t0: Date.now() };
+  return { v, mode, start: x.start || (v === 'mk' ? E.MK_START : E.START), custom: !!x.start, opp: x.opp === 'human' ? 'human' : x.opp === 'net' ? 'net' : 'ai', style: STYLES[x.style] ? x.style : 'bal', rot: x.rot !== false, tc, clock: tc ? { w: tc.b, b: tc.b, last: x.opp === 'net' ? null : Date.now() } : null, moves: [], sans: [], evals: {}, level, me, over: null, reason: null, counted: false, hints: 0, undos: 0, t0: Date.now() };
 }
 const G = () => S.game;
 /* Online play with a friend: peer-to-peer through PeerJS (only in the build for outside Claude).
@@ -2720,17 +2832,19 @@ var NET = (function () {
 
   /* ----- game state helpers ----- */
   function resetView() { gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; premove = null; pendConfirm = null; rv = null; S.flip = false; }
-  function makeGame(v, start, me, net) { const g = newGameState(v, 'net', 2, me, { opp: 'net', start: start && start !== (v === 'mk' ? E.MK_START : E.START) ? start : null }); net.op = curOp; g.net = net; return g; }
-  function syncMsg() { const g = G(), n = g.net; return { t: 'sync', gid: n.gid, v: g.v, start: g.start, moves: g.moves.slice(), guest: g.me === 'w' ? 'b' : 'w', resigned: g.reason === 'resign' ? g.resigned : null, pf: myPf() }; }
+  function makeGame(v, start, me, net, tc) { const g = newGameState(v, 'net', 2, me, { opp: 'net', start: start && start !== (v === 'mk' ? E.MK_START : E.START) ? start : null, tc: parseTc(tc) ? tc : 'none' }); net.op = curOp; g.net = net; return g; }
+  function syncMsg() { const g = G(), n = g.net; return { t: 'sync', gid: n.gid, v: g.v, start: g.start, moves: g.moves.slice(), guest: g.me === 'w' ? 'b' : 'w', resigned: g.reason === 'resign' ? g.resigned : null, pf: myPf(), tc: g.tc ? g.tc.k : null, clk: g.clock ? { w: Math.max(0, liveClock('w')), b: Math.max(0, liveClock('b')), run: g.clock.last ? 1 : 0 } : null, flagged: g.reason === 'time' ? g.flagged : null }; }
   function applySync(m) {
     if (!m || !/^(ch|mk)$/.test(m.v) || !Array.isArray(m.moves) || !/^[wb]$/.test(m.guest)) return;
     let g = G(), n = N();
     const same = n && !n.host && n.gid === m.gid;
-    if (!same) { resetView(); S.game = makeGame(m.v, m.start, m.guest, { room: joinRoom, host: false, gid: m.gid }); g = S.game; }
+    if (!same) { resetView(); S.game = makeGame(m.v, m.start, m.guest, { room: joinRoom, host: false, gid: m.gid }, m.tc); g = S.game; }
     const before = g.moves.join(' ');
     g.moves = m.moves.filter(u => typeof u === 'string').slice(0, 600); g.start = m.start || g.start; g.sans = []; g.over = null; g.endSounded = before === m.moves.join(' ') ? g.endSounded : false;
     rebuild();
     if (m.resigned && /^[wb]$/.test(m.resigned)) { g.reason = 'resign'; g.resigned = m.resigned; }
+    if (g.clock && m.clk && typeof m.clk.w === 'number' && typeof m.clk.b === 'number') { g.clock.w = m.clk.w; g.clock.b = m.clk.b; g.clock.last = m.clk.run ? Date.now() : null; }
+    if (g.clock && /^[wb]$/.test(m.flagged || '')) { g.clock[m.flagged] = 0; g.clock.last = null; g.reason = 'time'; g.flagged = m.flagged; }
     if (before !== g.moves.join(' ')) freshAnim = g.moves.length > 0;
     renderPlay();
   }
@@ -2741,6 +2855,7 @@ var NET = (function () {
     if (gpos.turn !== them || g.over) return n.host ? send(syncMsg()) : send(helloMsg(n.gid));
     const mv = gpos.fromUci(m.u); if (!mv) return n.host ? send(syncMsg()) : send(helloMsg(n.gid));
     const san = gpos.san(mv); gpos.make(mv); g.moves.push(m.u); g.sans.push(san); freshAnim = true; AU.play(sanSound(san));
+    if (g.clock) { const tc = them === WHITE ? 'w' : 'b'; if (typeof m.c === 'number' && m.c >= 0) g.clock[tc] = m.c; g.clock.last = Date.now(); }
     if (/[+#]/.test(san)) try { navigator.vibrate && navigator.vibrate([70, 50, 70]); } catch (e) {}
     renderPlay();
     const pm = premove; premove = null; if (pm && canPlay() && gpos.fromUci(pm)) setTimeout(() => playerMove(pm, true), 120);
@@ -2754,6 +2869,7 @@ var NET = (function () {
     else if (m.t === 'move') applyMove(m);
     else if (m.t === 'resign' && n && m.gid === n.gid && !G().over) { G().reason = 'resign'; G().resigned = G().me === 'w' ? 'b' : 'w'; renderPlay(); }
     else if (m.t === 'again' && n && n.host && G().over) newRound();
+    else if (m.t === 'flag' && n && m.gid === n.gid && !G().over && G().clock && /^[wb]$/.test(m.side)) { const g = G(); g.clock[m.side] = 0; g.clock.last = null; g.reason = 'time'; g.flagged = m.side; renderPlay(); }
     else if (m.t === 'full') { clearTimeout(retryT); joinRoom = null; set('full'); killPeer(); }
     else if (m.t === 'bye') { if (n && n.host) set('wait'); else { clearTimeout(retryT); joinRoom = null; set('bye'); killPeer(); } }
   }
@@ -2805,7 +2921,7 @@ var NET = (function () {
   }
   function newRound() {
     const g = G(), n = N(); if (!n || !n.host) return;
-    resetView(); S.game = makeGame(g.v, null, g.me === 'w' ? 'b' : 'w', { room: n.room, host: true, gid: rnd(6) });
+    resetView(); S.game = makeGame(g.v, null, g.me === 'w' ? 'b' : 'w', { room: n.room, host: true, gid: rnd(6) }, g.tc ? g.tc.k : 'none');
     rebuild(); renderPlay(); send(syncMsg());
   }
 
@@ -2852,13 +2968,14 @@ var NET = (function () {
     state: () => st,
     joining: () => !!qRoom(),
     renderBar,
-    sendMove: (u, n) => { const x = N(); if (x) send({ t: 'move', gid: x.gid, u, n }); },
+    sendMove: (u, n, c) => { const x = N(); if (x) send({ t: 'move', gid: x.gid, u, n, c }); },
+    sendFlag: side => { const x = N(); if (x) send({ t: 'flag', gid: x.gid, side }); },
     sendProfile: () => { const p = myPf(); const n = N(); if (p && n) send({ t: 'pf', pf: p }); },
     sendResign: () => { const x = N(); if (x) send({ t: 'resign', gid: x.gid }); },
     again: () => { const n = N(); if (!n) return; if (n.host) newRound(); else if (!send({ t: 'again' })) $('sub').textContent = 'ยังไม่ได้เชื่อมต่อกับเพื่อน'; else $('sub').textContent = 'ส่งคำขอเล่นอีกตาแล้ว รอเจ้าของห้อง'; },
-    host: (v, me) => {
+    host: (v, me, tc) => {
       clearTimeout(retryT); joinRoom = null;
-      resetView(); S.game = makeGame(v, null, me, { room: rnd(6), host: true, gid: rnd(6) });
+      resetView(); S.game = makeGame(v, null, me, { room: rnd(6), host: true, gid: rnd(6) }, tc);
       rebuild(); renderPlay(); show('play'); startHost(); openSheet();
     },
     leave,
@@ -3028,10 +3145,15 @@ function clockTick() {
   const turn = gpos.turn === WHITE ? 'w' : 'b', v = liveClock(turn);
   const mine = isPvp() || (turn === (meColor() === WHITE ? 'w' : 'b'));
   if (mine && v < 10000 && v > 0) { const sec = Math.ceil(v / 1000); if (sec !== lastTickSec) { lastTickSec = sec; AU.play('tick'); } }
-  if (v <= 0) { g.clock[turn] = 0; g.clock.last = null; g.reason = 'time'; g.flagged = turn; gtoken++; thinking = false; premove = null; pendConfirm = null; renderPlay(); }
+  if (v <= 0) {
+    if (isNet() && !mine && !(HASNET && NET.live())) return; // the friend's clock: wait for their word while the link is down
+    g.clock[turn] = 0; g.clock.last = null; g.reason = 'time'; g.flagged = turn; gtoken++; thinking = false; premove = null; pendConfirm = null;
+    if (isNet() && HASNET) NET.sendFlag(turn);
+    renderPlay();
+  }
 }
 setInterval(clockTick, 200);
-document.addEventListener('visibilitychange', () => { const g = G(); if (!g || !clockOn() || g.over || !gpos) return; const turn = gpos.turn === WHITE ? 'w' : 'b'; if (document.hidden) { if (g.clock.last) { g.clock[turn] -= Date.now() - g.clock.last; g.clock.last = null; } save(); } else g.clock.last = Date.now(); });
+document.addEventListener('visibilitychange', () => { const g = G(); if (!g || !clockOn() || g.over || !gpos || isNet()) return; const turn = gpos.turn === WHITE ? 'w' : 'b'; if (document.hidden) { if (g.clock.last) { g.clock[turn] -= Date.now() - g.clock.last; g.clock.last = null; } save(); } else g.clock.last = Date.now(); });
 function canMate(c) { let n = 0, minor = 0; for (let s = 0; s < 64; s++) { const p = gpos.b[s]; if (!p || (p & 24) !== c || (p & 7) === 6) continue; n++; if (!gpos.mk && ((p & 7) === 2 || (p & 7) === 3)) minor++; } return n > 0 && !(n === 1 && minor === 1); }
 function rebuild() {
   const g = G();
@@ -3086,7 +3208,7 @@ function renderPlay() {
     $('ai-name').textContent = 'ผู้เล่น' + sideName(topC); $('ai-lvl').textContent = VNAME[g.v] + tcName;
     $('me-name').textContent = 'ผู้เล่น' + sideName(botC); $('me-col').textContent = ''; $('mode-tag').textContent = 'สองคนในเครื่องนี้';
   } else if (isNet()) {
-    $('ai-name').textContent = g.net && g.net.op ? pfLabel(g.net.op) : 'เพื่อน'; $('ai-lvl').textContent = VNAME[g.v] + ' · ' + (g.me === 'w' ? 'ฝ่ายดำ' : 'ฝ่ายขาว');
+    $('ai-name').textContent = g.net && g.net.op ? pfLabel(g.net.op) : 'เพื่อน'; $('ai-lvl').textContent = VNAME[g.v] + ' · ' + (g.me === 'w' ? 'ฝ่ายดำ' : 'ฝ่ายขาว') + tcName;
     $('me-name').textContent = S.profile ? pfLabel(S.profile) : 'คุณ'; $('me-col').textContent = g.me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ'; $('mode-tag').textContent = '· ออนไลน์';
   } else {
     $('ai-name').textContent = 'AI ' + LV[g.level].name + (g.style !== 'bal' ? ' · ' + STYLES[g.style][0] : '');
@@ -3115,17 +3237,17 @@ function renderPlay() {
     const won = !pvp && ((st.result === '1-0' && g.me === 'w') || (st.result === '0-1' && g.me === 'b'));
     if (draw) sEl.textContent = st.reason === 'time' ? 'หมดเวลา แต่เสมอ' : 'เสมอ';
     else if (pvp) { sEl.textContent = sideName(winC) + 'ชนะ' + (st.reason === 'mate' ? ' (' + mw + ')' : st.reason === 'time' ? ' (อีกฝ่ายหมดเวลา)' : st.reason === 'resign' ? ' (อีกฝ่ายยอมแพ้)' : ''); sEl.className = 'status win'; }
-    else if (st.reason === 'resign') { sEl.textContent = won ? opN + 'ยอมแพ้ คุณชนะ' : 'คุณยอมแพ้ ' + opN + 'ชนะ'; if (won) sEl.className = 'status win'; }
-    else if (st.reason === 'time') { sEl.textContent = won ? opN + 'หมดเวลา คุณชนะ' : 'คุณหมดเวลา ' + opN + 'ชนะ'; if (won) sEl.className = 'status win'; }
-    else { sEl.textContent = won ? mw + '! คุณชนะ' : mw + ' ' + opN + 'ชนะ'; if (won) sEl.className = 'status win'; }
+    else if (st.reason === 'resign') { sEl.textContent = won ? opN + 'ยอมแพ้ คุณชนะ' : 'คุณยอมแพ้ ' + opN + ' ชนะ'; if (won) sEl.className = 'status win'; }
+    else if (st.reason === 'time') { sEl.textContent = won ? opN + 'หมดเวลา คุณชนะ' : 'คุณหมดเวลา ' + opN + ' ชนะ'; if (won) sEl.className = 'status win'; }
+    else { sEl.textContent = won ? mw + '! คุณชนะ' : mw + ' ' + opN + ' ชนะ'; if (won) sEl.className = 'status win'; }
     sub.textContent = draw ? (st.reason === 'time' ? 'ฝ่ายที่เหลือเวลามีหมากไม่พอ' + mw : REASON[st.reason]) : pvp ? 'แตะ รีวิวเกม เพื่อไล่ดูทีละตา' : isNet() ? 'แตะ เล่นอีกตา เพื่อเริ่มเกมใหม่กับเพื่อน สลับฝ่ายให้' : won ? 'เยี่ยมมาก ลองขยับระดับ AI ขึ้นดูไหม' : 'ลองดูตาที่มีเครื่องหมายพลาดในรายการตาเดิน';
     if (g.ratingDelta !== undefined && S.rating) sub.textContent += ` · เรตติ้ง ${S.rating.r} (${g.ratingDelta >= 0 ? '+' : ''}${g.ratingDelta})`;
     g.over = st.result; g.reason = st.reason; premove = null; pendConfirm = null;
     if (g.clock) g.clock.last = null;
-    if (!g.endSounded) { g.endSounded = true; const mt = st.reason === 'mate'; if (mt) setTimeout(() => AU.play('fall'), 820); setTimeout(() => { AU.play(draw ? 'draw' : (won || pvp) ? 'win' : 'lose'); if (won || pvp) confetti(180); }, mt ? 1500 : 260); }
+    if (!g.endSounded) { g.endSounded = true; const mt = st.reason === 'mate'; setTimeout(() => { if (G() === g && !rv && S.view === 'play') showEnd(); }, mt ? 1900 : 700); if (mt) setTimeout(() => AU.play('fall'), 820); setTimeout(() => { AU.play(draw ? 'draw' : (won || pvp) ? 'win' : 'lose'); if (won || pvp) confetti(180); }, mt ? 1500 : 260); }
     finishGame();
   } else {
-    g.over = null;
+    g.over = null; hideEnd();
     const who = c => pvp ? sideName(c) : c === meColor() ? 'คุณ' : opN;
     const cnt = st.count ? ` · ${st.count.kind === 'piece' ? 'นับศักดิ์หมาก' : 'นับศักดิ์กระดาน'} ${st.count.n}/${st.count.limit} (${who(st.count.side)}นับ)` : '';
     if (pvp) { sEl.textContent = 'ตา' + sideName(gpos.turn) + (st.check ? ' โดนรุก!' : ''); sub.textContent = (hintArrow ? 'ตาที่ดี: ' + hintSan + (hintWhy ? ' · ' + hintWhy : '') : 'แตะหรือลากหมากเพื่อเดิน') + cnt; }
@@ -3152,6 +3274,8 @@ function renderPlay() {
   $('b-hint').disabled = !prac || !canPlay();
   $('b-resign').disabled = !!g.over || !g.moves.length;
   if (HASNET) NET.renderBar();
+  try { gameEvents(g, st); } catch (e) {}
+  if ($('endcard') && $('endcard').classList.contains('on')) fillEnd(false);
   save();
 }
 function renderVerdict(st, ev, lastMine) {
@@ -3160,7 +3284,8 @@ function renderVerdict(st, ev, lastMine) {
   const sum = accSummary();
   if (st.over) {
     if (isNet() && HASNET) h += '<p><button class="btn p" id="net-again" type="button" style="width:100%">เล่นอีกตา สลับฝ่าย</button></p>';
-    if (g.moves.length > 1) h += '<p><button class="btn' + (isNet() ? '' : ' p') + '" id="rv-open" type="button" style="width:100%">รีวิวเกม ไล่ดูทีละตา พร้อมกราฟ</button></p>';
+    else h += '<p><button class="btn p" id="again-btn" type="button" style="width:100%">เล่นอีกเกม ตั้งค่าเดิม</button></p>';
+    if (g.moves.length > 1) h += '<p><button class="btn" id="rv-open" type="button" style="width:100%">รีวิวเกม ไล่ดูทีละตา พร้อมกราฟ</button></p>';
     if (sum) h += `<p><b>สรุปเกม</b></p><div class="meter"><span>ความแม่นยำ</span><div class="bar"><i style="width:${sum.acc}%;background:${accCol(sum.acc)}"></i></div><b>${sum.acc}%</b></div><p class="sub">ตาที่ดีที่สุด ${sum.best}% ของตาที่คุณเดิน (${sum.n} ตา) · ` + CLS.filter(c => sum.cls[c.k]).map(c => `${c.name} ${sum.cls[c.k]}`).join(' · ') + '</p>';
     else if (pendingAna) h += '<p class="sub">กำลังวิเคราะห์เกม</p>';
   } else if (prac && ev && lastMine >= g.moves.length - 2) {
@@ -3178,6 +3303,7 @@ function renderVerdict(st, ev, lastMine) {
   el.innerHTML = h; el.hidden = !h;
   const ro = $('rv-open'); if (ro) ro.onclick = openReview;
   const na = $('net-again'); if (na) na.onclick = () => NET.again();
+  const ag = $('again-btn'); if (ag) ag.onclick = rematch;
 }
 function renderCaps() {
   const g = G(), mk = g.v === 'mk';
@@ -3221,7 +3347,7 @@ function playerMove(u, confirmed) {
   const san = gpos.san(m), mover = gpos.turn === WHITE ? 'w' : 'b';
   gpos.make(m); g.moves.push(u); g.sans.push(san); hintArrow = null; freshAnim = true; AU.play(sanSound(san));
   clockAfterMove(mover);
-  if (isNet() && HASNET) NET.sendMove(u, g.moves.length - 1);
+  if (isNet() && HASNET) NET.sendMove(u, g.moves.length - 1, g.clock ? Math.max(0, g.clock[mover]) : undefined);
   if (!isPvp()) analyzeMove(g.moves.length - 1);
   renderPlay();
   aiTurn();
@@ -3291,7 +3417,7 @@ function renderSheet() {
   const pvp = pick.opp === 'human', net = pick.opp === 'net';
   $('sheet').classList.toggle('pvp', pvp); $('sheet').classList.toggle('net', net);
   chips($('sh-var'), [['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], pick.v, k => { if (k !== pick.v) pick.start = null; pick.v = k; renderSheet(); });
-  chips($('sh-opp'), [['ai', 'เล่นกับ AI'], ['human', 'สองคนในเครื่องนี้']].concat(HASNET ? [['net', 'เพื่อนออนไลน์']] : []), pick.opp, k => { pick.opp = k; renderSheet(); });
+  chips($('sh-opp'), [['ai', 'เล่นกับ AI'], ['human', 'สองคนในเครื่องนี้']].concat(HASNET ? [['net', 'เพื่อนออนไลน์']] : []), pick.opp, k => { if (k === 'net' && pick.opp !== 'net' && pick.tc === 'none') pick.tc = '10+0'; pick.opp = k; renderSheet(); });
   chips($('sh-mode'), [['practice', 'ฝึกซ้อม'], ['rated', 'แข่งขัน']], pick.mode, k => { pick.mode = k; renderSheet(); });
   $('sh-mnote').textContent = pick.mode === 'practice' ? 'ถอยได้ ขอดูตาที่ดีได้ และบอกทุกตาว่าเป็นตาที่ดีที่สุดหรือไม่ พร้อมความแม่นยำเป็น %' : 'ถอยและขอดูตาที่ดีไม่ได้ เหมือนแข่งจริง สรุปความแม่นยำเมื่อจบเกม และคิดเรตติ้งให้' + (pick.start ? ' (ตำแหน่งที่ตั้งเองไม่คิดเรตติ้ง)' : '');
   chips($('sh-lvl'), LV.map((l, i) => [String(i), (i + 1) + ' ' + l.name]), String(pick.lvl), k => { pick.lvl = +k; renderSheet(); });
@@ -3306,7 +3432,8 @@ function renderSheet() {
   const c = r => hs.filter(h => h.r === r).length;
   $('sh-stats').textContent = net ? 'เกมกับเพื่อนไม่นับในสถิติ' : pvp ? 'เกมสองคนไม่นับในสถิติ' : hs.length ? `สถิติ${VNAME[pick.v]} โหมด${MNAME[pick.mode]} ระดับนี้: ชนะ ${c('w')} แพ้ ${c('l')} เสมอ ${c('d')}` : 'ยังไม่เคยเล่นแบบนี้';
 }
-$('b-new').onclick = () => { const g = G(); pick = { v: g.v, mode: g.mode === 'rated' ? 'rated' : 'practice', lvl: g.level, col: g.me, opp: g.opp || 'ai', style: g.style || 'bal', tc: g.tc ? g.tc.k : 'none', rot: g.rot !== false, start: null }; renderSheet(); $('sheet').classList.add('on'); $('sh-go').focus(); };
+function openNew(o) { const g = G(); pick = Object.assign({ v: g.v, mode: g.mode === 'rated' ? 'rated' : 'practice', lvl: g.level, col: g.me, opp: g.opp || 'ai', style: g.style || 'bal', tc: g.tc ? g.tc.k : 'none', rot: g.rot !== false, start: null }, o || {}); if (pick.opp === 'net' && !HASNET) pick.opp = 'ai'; if (pick.opp === 'net' && pick.tc === 'none') pick.tc = '10+0'; renderSheet(); $('sheet').classList.add('on'); $('sh-go').focus(); }
+$('b-new').onclick = () => openNew();
 $('sh-x').onclick = () => $('sheet').classList.remove('on');
 $('sh-edit').onclick = () => openEditor();
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s) s.classList.remove('on'); }));
@@ -3317,10 +3444,10 @@ $('sh-go').onclick = () => {
   const me = pick.col === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pick.col, pvp = pick.opp === 'human';
   if (HASNET && isNet()) NET.leave(true);
   if (HASNET && pick.opp === 'net' && !S.profile) { openProfile(() => $('sh-go').onclick(), 'ตั้งชื่อกับรูปก่อนเปิดห้อง เพื่อนจะได้รู้ว่าเป็นห้องของใคร'); return; }
-  if (HASNET && pick.opp === 'net') { $('sheet').classList.remove('on'); NET.host(pick.v, me); return; }
+  if (HASNET && pick.opp === 'net') { $('sheet').classList.remove('on'); NET.host(pick.v, me, pick.tc); return; }
   gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; S.flip = false; premove = null; pendConfirm = null; rv = null;
   S.game = newGameState(pick.v, pvp ? 'pvp' : pick.mode, pick.lvl, pvp ? 'w' : me, { opp: pick.opp, style: pick.style, tc: pick.tc, rot: pick.rot, start: pick.start });
-  rebuild(); $('sheet').classList.remove('on'); renderPlay(); aiTurn();
+  rebuild(); $('sheet').classList.remove('on'); show('play'); renderPlay(); aiTurn();
 };
 
 /* ---------- position editor ---------- */
@@ -3369,7 +3496,7 @@ $('ed-ok').onclick = () => { if (edCheck()) return; pick.start = edFen(); $('ed-
 
 /* ---------- game review ---------- */
 function openReview() {
-  const g = G(); if (!g.moves.length) return;
+  const g = G(); if (!g.moves.length) return; hideEnd();
   rv = { i: g.moves.length, n: g.moves.length, sc: new Array(g.moves.length + 1).fill(null), tok: ++anaToken };
   renderPlay(); runReview(rv);
 }
@@ -3412,6 +3539,166 @@ $('rv-next').onclick = () => { if (rv && rv.i < rv.n) { rv.i++; renderReview(); 
 $('rv-last').onclick = () => { if (rv) { rv.i = rv.n; renderReview(); } };
 $('rv-close').onclick = () => { rv = null; renderPlay(); };
 
+
+/* ---------- game toasts: counting and who is ahead ---------- */
+const TZ = { k: null, n: -1, cnt: null, adv: 0, cand: 0, candN: 0 };
+let toastQ = [], toastT = null;
+function gtoast(m, cls, now) {
+  const host = $('play-board'); if (!host) return;
+  if (now) { toastQ = []; clearTimeout(toastT); toastT = null; }
+  toastQ.push([m, cls || '']); if (toastQ.length > 3) toastQ = toastQ.slice(-3);
+  if (!toastT) nextToast();
+}
+function nextToast() {
+  const host = $('play-board'); let el = $('gtoast');
+  if (!el) { el = document.createElement('div'); el.id = 'gtoast'; el.className = 'gtoast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); host.appendChild(el); }
+  const it = toastQ.shift();
+  if (!it) { el.classList.remove('on'); toastT = null; return; }
+  const [m, cls] = it;
+  el.className = 'gtoast ' + cls; el.innerHTML = `<b>${m.dot ? `<i class="dot ${m.dot}"></i>` : ''}${esc(m.t)}</b>${m.s ? `<small>${esc(m.s)}</small>` : ''}`;
+  void el.offsetWidth; el.classList.add('on');
+  toastT = setTimeout(() => { el.classList.remove('on'); toastT = setTimeout(nextToast, 320); }, m.ms || 2300);
+}
+function advLevel() {
+  let d = 0; for (let s = 0; s < 64; s++) { const p = gpos.b[s]; if (!p || (p & 7) === 6) continue; d += (p & WHITE ? 1 : -1) * gpos.val[p & 7]; }
+  const pv = gpos.val[1] || 100, a = Math.abs(d), l = a >= 4 * pv ? 2 : a >= 1.5 * pv ? 1 : 0;
+  return d < 0 ? -l : l;
+}
+function gameEvents(g, st) {
+  const n = g.moves.length, k = g.t0 + '|' + g.v + '|' + g.start;
+  const fresh = TZ.k !== k || n < TZ.n || n > TZ.n + 2;
+  const c = st.count || null, lvl = advLevel(), pref = LOOK().toasts;
+  if (fresh) { Object.assign(TZ, { k, n, cnt: c, adv: lvl, cand: lvl, candN: 2 }); renderCntPill(g, c, st); return; }
+  if (n === TZ.n) { renderCntPill(g, c, st); return; }
+  const pvp = isPvp(), opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : 'AI';
+  const nm = side => (side === WHITE ? 'ฝ่ายขาว' : 'ฝ่ายดำ') + (pvp ? '' : side === meColor() ? ' (คุณ)' : ' (' + opN + ')');
+  const dot = side => side === WHITE ? 'w' : 'b';
+  const out = [];
+  if (pref !== 'off' && c && !st.over) {
+    const p = TZ.cnt, isNew = !p || p.kind !== c.kind || p.side !== c.side, left = c.limit - c.n;
+    if (isNew) out.push([c.kind === 'piece'
+      ? { t: 'เริ่มนับศักดิ์หมากแล้ว!', s: nm(c.side) + ' นับ อีกฝ่ายต้องจนก่อนนับถึง ' + c.limit + ' ไม่งั้นเสมอ', dot: dot(c.side), ms: 3200 }
+      : { t: 'เริ่มนับศักดิ์กระดานแล้ว!', s: 'ไม่มีเบี้ยคว่ำเหลือ ' + nm(c.side) + ' นับ 1 ถึง 64 ต้องจนก่อนนับครบ', dot: dot(c.side), ms: 3200 }, 'cnt']);
+    else if (c.last && !(p && p.last)) out.push([{ t: 'นับครบ ' + c.limit + ' แล้ว', s: 'เหลือตาสุดท้ายให้จน ถ้าไม่จนเกมนี้เสมอ' }, 'hot']);
+    else if (p && c.n !== p.n && left >= 1 && left <= 3) out.push([{ t: 'อีก ' + left + ' นับจะครบ ' + c.limit, s: 'นับอยู่ที่ ' + c.n + ' ถ้าจนไม่ทันจะเสมอ' }, 'hot']);
+    else if (p && c.n !== p.n && c.kind === 'board' && (c.n === 32 || c.n === 48)) out.push([{ t: 'นับศักดิ์กระดานถึง ' + c.n + ' แล้ว', s: 'เหลืออีก ' + left + ' นับ' }, 'cnt']);
+  }
+  if (lvl === TZ.cand) TZ.candN++; else { TZ.cand = lvl; TZ.candN = 1; }
+  if (TZ.candN >= 2 && TZ.cand !== TZ.adv) {
+    const was = TZ.adv; TZ.adv = TZ.cand;
+    if (pref === 'all' && !st.over) {
+      const L = Math.abs(lvl), side = lvl > 0 ? WHITE : BLACK;
+      if (!L) out.push([{ t: 'เกมกลับมาสูสีแล้ว', s: 'หมากสองฝ่ายพอๆ กัน' }, '']);
+      else if (Math.sign(was) === Math.sign(lvl) && Math.abs(was) > L) out.push([{ t: nm(side) + ' ยังได้เปรียบอยู่', s: 'อีกฝ่ายไล่ตามมาได้บ้างแล้ว', dot: dot(side) }, '']);
+      else out.push([{ t: nm(side) + (L === 2 ? ' ได้เปรียบมาก' : ' ได้เปรียบ'), s: L === 2 ? 'มีหมากมากกว่าชัดเจน' : 'มีหมากมากกว่านิดหน่อย', dot: dot(side) }, '']);
+    }
+  }
+  TZ.n = n; TZ.cnt = c;
+  if (S.view === 'play') out.forEach(([m, cls]) => gtoast(m, cls));
+  renderCntPill(g, c, st);
+}
+function renderCntPill(g, c, st) {
+  const el = $('cnt-pill'); if (!el) return;
+  if (!c || st.over) { el.hidden = true; return; }
+  const left = c.limit - c.n; el.hidden = false; el.className = 'cntpill' + (left <= 3 ? ' hot' : '');
+  el.textContent = (c.kind === 'piece' ? 'นับศักดิ์หมาก ' : 'นับศักดิ์กระดาน ') + c.n + '/' + c.limit;
+}
+
+/* ---------- end of game card ---------- */
+const IC_WIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
+const IC_LOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>';
+const IC_DRAW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9h12M6 15h12"/></svg>';
+function hideEnd() { const el = $('endcard'); if (el) el.classList.remove('on'); }
+function showEnd() {
+  const st = gameStatus(); if (!st.over) return;
+  let el = $('endcard'); if (!el) { el = document.createElement('div'); el.id = 'endcard'; el.className = 'endcard'; $('play-board').appendChild(el); }
+  el.dataset.acc = ''; fillEnd(true); void el.offsetWidth; el.classList.add('on');
+}
+function fillEnd(first) {
+  const el = $('endcard'); if (!el) return;
+  const g = G(), st = gameStatus(); if (!st.over) return hideEnd();
+  const pvp = isPvp(), draw = st.result === '1/2-1/2', won = !pvp && ((st.result === '1-0' && g.me === 'w') || (st.result === '0-1' && g.me === 'b'));
+  const kind = draw ? 'draw' : (won || pvp) ? 'win' : 'lose';
+  const sum = accSummary(), mets = [];
+  mets.push(['ตาที่เดิน', String(Math.ceil(g.moves.length / 2))]);
+  if (sum && !pvp) mets.push(['ความแม่นยำ', '<span class="eacc">' + sum.acc + '</span>%']);
+  else if (!pvp && pendingAna) mets.push(['ความแม่นยำ', '…']);
+  if (g.ratingDelta !== undefined && S.rating) mets.push(['เรตติ้ง', S.rating.r + ' <small style="font-size:13px;color:' + (g.ratingDelta >= 0 ? 'var(--good)' : 'var(--bad)') + '">' + (g.ratingDelta >= 0 ? '+' : '') + g.ratingDelta + '</small>']);
+  if (st.reason === 'count' && st.count) mets.push(['นับถึง', st.count.n + '/' + st.count.limit]);
+  const net = isNet(), again = net ? 'เล่นอีกตา สลับฝ่าย' : 'เล่นอีกเกม ตั้งค่าเดิม';
+  const key = JSON.stringify([kind, mets, $('status').textContent]);
+  if (!first && el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.innerHTML = `<div class="ebox ${kind}"><span class="eic">${kind === 'win' ? IC_WIN : kind === 'lose' ? IC_LOSE : IC_DRAW}</span><button class="ex" type="button" id="end-x" aria-label="ปิด ดูกระดาน">✕</button>
+    <h2>${esc($('status').textContent)}</h2><p class="sub">${esc($('sub').textContent)}</p>
+    <div class="emet">${mets.map((m, i) => `<div style="--i:${i}"><b>${m[1]}</b><span>${m[0]}</span></div>`).join('')}</div>
+    <div class="ebtns"><button class="btn p" type="button" id="end-again">${again}</button>${g.moves.length > 1 ? '<button class="btn" type="button" id="end-rv">รีวิวเกม</button>' : ''}<button class="btn" type="button" id="end-new">ตั้งเกมใหม่</button><button class="btn" type="button" id="end-home">หน้าแรก</button></div></div>`;
+  $('end-x').onclick = hideEnd;
+  $('end-again').onclick = () => { hideEnd(); rematch(); };
+  const rvb = $('end-rv'); if (rvb) rvb.onclick = () => { hideEnd(); openReview(); };
+  $('end-new').onclick = () => { hideEnd(); openNew(); };
+  $('end-home').onclick = () => { hideEnd(); show('home'); };
+  const a = el.querySelector('.eacc');
+  if (a && sum && el.dataset.acc !== String(sum.acc) && !reduceMotion()) {
+    el.dataset.acc = String(sum.acc); const to = sum.acc, t0 = performance.now();
+    (function up(now) { const k = Math.min(1, (now - t0) / 900); a.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1 && a.isConnected) requestAnimationFrame(up); })(t0);
+  }
+}
+function rematch() {
+  const g = G(); hideEnd();
+  if (isNet()) { if (HASNET) NET.again(); return; }
+  gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; premove = null; pendConfirm = null; rv = null;
+  S.game = newGameState(g.v, g.mode, g.level, isPvp() ? 'w' : g.me, { opp: g.opp, style: g.style, tc: g.tc ? g.tc.k : 'none', rot: g.rot, start: g.custom ? g.start : null });
+  rebuild(); show('play'); renderPlay(); aiTurn();
+}
+
+/* ---------- home ---------- */
+function miniBoard(g) {
+  let h = ''; const flip = g.opp !== 'human' && g.me === 'b';
+  for (let v = 0; v < 64; v++) { const s = flip ? 63 - v : v, p = gpos.b[s], d = ((s >> 3) + (s & 7)) & 1; h += `<i class="${d ? 'd' : ''}">${p ? pieceSvg(p, 'pc', g.v === 'mk') : ''}</i>`; }
+  return `<span class="mini${g.v === 'mk' ? ' mk' : ''}" aria-hidden="true">${h}</span>`;
+}
+function renderHome() {
+  const host = $('home-in'); if (!host) return;
+  const g = G(), P = S.profile, hv = S.homeV === 'mk' || S.homeV === 'ch' ? S.homeV : g.v, mk = hv === 'mk';
+  const live = g.moves.length && !gameStatus().over;
+  const opp = g.opp === 'net' ? 'กับ ' + (g.net && g.net.op ? g.net.op.name : 'เพื่อนออนไลน์') : g.opp === 'human' ? 'สองคนในเครื่อง' : 'กับ AI ระดับ ' + (g.level + 1);
+  const games = S.history.length, wins = S.history.filter(h => h.r === 'w').length, streak = streakNow();
+  const L = lessonsOf(hv), lDone = L.filter(l => S.lessons[l.id]).length;
+  const dz = dailyOf(hv), dDone = S.daily.last === dayKey();
+  const ic = t => `<span class="ic">${pieceSvg(WHITE | t, 'pc', mk)}</span>`;
+  const lic = d => `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc2)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const cards = [
+    ['ai', ic(6), 'เล่นกับ AI', 'เลือกระดับ 1 ถึง 5 นิสัย AI และเวลา', ''],
+    HASNET ? ['net', ic(2), 'เพื่อนออนไลน์', 'ส่งลิงก์ให้เพื่อน มีนาฬิกาจับเวลา', ''] : null,
+    ['pvp', ic(1), 'สองคนในเครื่อง', 'ผลัดกันเดินบนเครื่องเดียว', ''],
+    ['daily', lic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'), 'โจทย์ประจำวัน', dDone ? 'ทำแล้ววันนี้ พรุ่งนี้มีข้อใหม่' : 'ข้อใหม่ทุกวัน เก็บวันต่อเนื่อง', dDone ? '' : 'ใหม่'],
+    ['learn', lic('<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>'), curLesson ? 'เรียนต่อ' : 'บทเรียน', curLesson ? curLesson.title : `เรียนแล้ว ${lDone} จาก ${L.length} บท`, ''],
+    ['stats', lic('<path d="M5 20V11M12 20V5M19 20v-6"/>'), 'สถิติ', games ? `เล่น ${games} เกม ชนะ ${Math.round(100 * wins / games)}%` : 'ยังไม่มีเกม ลองเล่นสักเกม', '']
+  ].filter(Boolean);
+  const hero = [[WHITE, 4], [BLACK, 2], [WHITE, 6], [BLACK, mk ? 3 : 5], [WHITE, 1]];
+  host.innerHTML = `<div class="hero"><div class="float">${hero.map(([c, t], i) => `<span style="--d:${(i * 0.45).toFixed(2)}s">${pieceSvg(c | t, 'pc', mk)}</span>`).join('')}</div>
+    <h2>${P ? 'สวัสดี ' + esc(P.av + ' ' + P.name) : 'สวัสดี'}</h2><p>วันนี้อยากเล่นอะไรดี</p>
+    <div class="hchips">${S.rating ? `<span class="pillx">เรตติ้ง ${S.rating.r}</span>` : ''}${streak ? `<span class="pillx">🔥 โจทย์ ${streak} วันติด</span>` : ''}${games ? `<span class="pillx">เล่นแล้ว ${games} เกม</span>` : ''}</div></div>
+    <div class="chips vswitch" id="home-v" role="group" aria-label="เลือกเกม"></div>
+    <button class="hcont" type="button" id="h-cont">${live ? miniBoard(g) : ''}<span><b>${live ? 'เล่นต่อ' : 'เล่นเลย'}</b><small>${live ? `${VNAME[g.v]} · ${opp} · ตาที่ ${Math.ceil(g.moves.length / 2)}` : `${VNAME[hv]} กับ AI ระดับ ${(g.opp === 'ai' ? g.level : 2) + 1} · โหมดฝึกซ้อม`}</small></span><span class="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>
+    <div class="hgrid">${cards.map((c, i) => `<button class="hcard" type="button" data-go="${c[0]}" style="--i:${i}">${c[4] ? `<span class="tag">${c[4]}</span>` : ''}${c[1]}<b>${c[2]}</b><small>${esc(c[3])}</small></button>`).join('')}</div>`;
+  chips($('home-v'), [['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], hv, k => { S.homeV = k; save(); renderHome(); });
+  $('h-cont').onclick = () => {
+    if (live) return show('play');
+    gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; premove = null; pendConfirm = null; rv = null; S.flip = false;
+    S.game = newGameState(hv, 'practice', g.opp === 'ai' ? g.level : 2, g.opp === 'ai' ? g.me : 'w', { opp: 'ai', style: g.style, tc: 'none' });
+    rebuild(); show('play'); renderPlay(); aiTurn();
+  };
+  host.querySelectorAll('.hcard').forEach(b => b.onclick = () => {
+    const k = b.dataset.go;
+    if (k === 'ai' || k === 'net' || k === 'pvp') { show('play'); openNew({ v: hv, opp: k === 'pvp' ? 'human' : k, start: null }); }
+    else if (k === 'daily') { show('practice'); pzDaily = dayKey(); openPz(dz.id, true); }
+    else if (k === 'learn') { S.learnV = hv; show('learn'); }
+    else show(k);
+  });
+}
+
 /* ---------- look sheet ---------- */
 function renderLook() {
   const L = LOOK();
@@ -3423,6 +3710,10 @@ function renderLook() {
   $('lk-board').querySelectorAll('.swatch').forEach(b => b.onclick = () => { L.board = b.dataset.k; save(); apply2dTheme(); renderLook(); BOARDS.forEach(x => x.render()); });
   chips($('lk-tone'), [['auto', 'ตามเครื่อง'], ['light', 'สว่าง'], ['dark', 'มืด']], L.tone, k => { L.tone = k; save(); applyTone(); renderLook(); });
   chips($('lk-confirm'), [['1', 'เปิด'], ['0', 'ปิด']], L.confirm === false ? '0' : '1', k => { L.confirm = k === '1'; save(); renderLook(); });
+  const pmk = G() && G().v === 'mk';
+  $('lk-pcs').innerHTML = Object.entries(PCS).map(([k, P]) => `<button class="swatch" type="button" data-k="${k}" aria-pressed="${k === L.pcs}"><span class="pp">${pieceSvg(WHITE | 6, 'pc', pmk, k)}${pieceSvg(BLACK | 6, 'pc', pmk, k)}</span>${P.name}</button>`).join('');
+  $('lk-pcs').querySelectorAll('.swatch').forEach(b => b.onclick = () => { L.pcs = b.dataset.k; save(); renderLook(); BOARDS.forEach(x => x.render()); if (S.view === 'home') renderHome(); });
+  chips($('lk-toast'), [['all', 'แจ้งทุกอย่าง'], ['count', 'เฉพาะนับศักดิ์'], ['off', 'ปิด']], L.toasts, k => { L.toasts = k; save(); renderLook(); if (k !== 'off') gtoast({ t: k === 'all' ? 'เปิดป้ายแจ้งแล้ว' : 'แจ้งเฉพาะการนับศักดิ์', s: 'จะขึ้นตรงนี้ระหว่างเกม' }, '', true); });
 }
 $('look').onclick = () => { renderLook(); $('look-sheet').classList.add('on'); };
 $('lk-x').onclick = () => $('look-sheet').classList.remove('on');
@@ -3737,7 +4028,7 @@ function start(data) {
   loadSaved(data);
   const g = S.game;
   if (!g || !Array.isArray(g.moves) || !(g.level >= 0 && g.level < 5)) S.game = newGameState('ch', 'practice', 2, 'w');
-  else { normGame(g); if (g.clock && !g.over) g.clock.last = Date.now(); }
+  else { normGame(g); if (g.clock && !g.over && !(g.opp === 'net' && !g.moves.length)) g.clock.last = Date.now(); }
   rebuild();
   AU.pref(); renderAudioBtns(); applyTone(); apply2dTheme();
   renderPlay(); aiTurn();
@@ -3747,7 +4038,7 @@ function start(data) {
   if (qLesson && findLesson(qLesson)[0]) { openLesson(qLesson, 0); S.view = 'learn'; }
   else if (S.lessonAt && findLesson(S.lessonAt.id)[0]) openLesson(S.lessonAt.id, S.lessonAt.step); else renderLessonList();
   if (S.pzAt && findPz(S.pzAt)[0]) openPz(S.pzAt); else renderPzList();
-  show(HASNET && NET.joining() ? 'play' : qLesson && curLesson ? 'learn' : location.hash.slice(1) || S.view);
+  show(HASNET && NET.joining() ? 'play' : qLesson && curLesson ? 'learn' : location.hash.slice(1) || 'home');
 }
 window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(S)));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
