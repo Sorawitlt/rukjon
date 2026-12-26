@@ -303,6 +303,52 @@ section.on{animation:secIn .32s ease both}
 .swatch .pp{display:flex;justify-content:center;width:100%;border-radius:8px;padding:2px;background:#e8d2a2;background-image:var(--tL);background-size:cover}
 .swatch .pp svg{width:42%;height:auto;display:block}
 @media (prefers-reduced-motion:reduce){section.on,.hcard,.hcont,.hcont::after,#home .float span,.emet div,.ebox.win .eic,.ebox.win .eic::before,.cntpill.hot,.tab[aria-selected=true] svg{animation:none!important}.gtoast,.ebox,.endcard{transition:none}}
+
+.seg{margin-top:10px}
+.ltoast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;max-width:min(92vw,380px);padding:10px 18px 12px;border-radius:18px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.45);text-align:center;opacity:0;transform:translate(-50%,20px) scale(.94);transition:opacity .25s,transform .45s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+.ltoast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.ltoast b{display:block;font:500 17px/1.3 Mitr,sans-serif}.ltoast small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.stars{display:inline-flex;gap:1px;font-size:14px;line-height:1;color:rgba(255,255,255,.18)}
+.stars i{font-style:normal}.stars i.on{color:#ffd36b;text-shadow:0 1px 0 #a86f12}
+.stars.big{font-size:30px;gap:4px;margin:4px 0}.stars.big i.on{animation:starIn .5s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(var(--i) * 160ms + 250ms)}
+@keyframes starIn{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+:root[data-tone=light] .stars{color:rgba(0,0,0,.15)}
+.opentag{display:inline-block;padding:1px 10px;border-radius:999px;background:var(--acc2);color:#2b1a00;font:500 13px/1.6 Mitr,sans-serif;margin-right:4px;vertical-align:1px}
+#learn-path{margin-top:6px}
+.tblock{--tc:#5fbf7a;margin:18px 0 8px}
+.tblock.c2,.tier.c2{--tc:#38b6b0}.tblock.c3,.tier.c3{--tc:#4f8fe6}.tblock.c4,.tier.c4{--tc:#a978e8}.tblock.c5,.tier.c5{--tc:#e9b23c}
+.tier{--tc:#5fbf7a;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 55%,#0d241b));color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.tier.lock{filter:grayscale(.75) brightness(.75)}
+.tier .tnum{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font:600 22px Mitr,sans-serif}
+.tier .ttx{flex:1}.tier b{display:block;font:500 19px/1.2 Mitr,sans-serif}.tier small{color:rgba(255,255,255,.85);font-size:13px}
+.tier .btn.sm{min-height:36px;padding:0 12px;font-size:13px;background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:999px}
+.tier .medal{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#ffd36b;color:#5a3a00;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.tier .medal.off{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}.tier .medal svg{width:22px;height:22px}
+.pcol{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0 6px}
+.pline{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:visible}
+.pline path{fill:none;stroke:var(--line);stroke-width:6;stroke-linecap:round;stroke-dasharray:2 12}
+.pline path.dn{stroke:var(--tc);opacity:.7;stroke-dasharray:none}
+.pnode{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translateX(calc(var(--x) * min(13vw,58px)));min-height:104px}
+.pbtn{width:66px;height:66px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;background:var(--tc);color:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--tc) 60%,#000),0 10px 18px rgba(0,0,0,.3);transition:transform .12s}
+.pbtn:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--tc) 60%,#000)}
+.pbtn svg{width:30px;height:30px}
+.pbtn.kp{border-radius:20px}.pbtn.kt{width:76px;height:76px;border-radius:24px;background:linear-gradient(160deg,#ffd36b,#e9952c);color:#5a3200;box-shadow:0 6px 0 #a3600f,0 10px 18px rgba(0,0,0,.3)}
+.pbtn.done{background:color-mix(in srgb,var(--tc) 72%,#fff)}
+.pbtn.lock{background:var(--panel2);color:var(--mute);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.pbtn.cur{animation:pulseNode 1.8s ease-in-out infinite}
+.pbtn.pop{animation:nodePop .7s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pulseNode{0%,100%{outline:0 solid transparent}50%{outline:8px solid color-mix(in srgb,var(--tc) 35%,transparent)}}
+@keyframes nodePop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.pbub{position:absolute;top:-22px;z-index:2;padding:3px 12px;border-radius:12px;background:var(--ink);color:var(--bg);font:500 14px/1.4 Mitr,sans-serif;white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+.pbub::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.plab{max-width:150px;text-align:center;font-size:13px;line-height:1.25;color:var(--mute)}
+.pnode .stars{margin-top:4px}
+.srsf{color:var(--acc2)!important}
+#p-dots{margin-top:8px}#p-dots i.no{background:var(--bad)}#p-dots i.cur{background:var(--acc2)}
+.navbar.n2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#sessend .ebox h2{margin-top:4px}
+@media (prefers-reduced-motion: reduce){.pbtn.cur,.pbub{animation:none}}
 </style>
 </head>
 <body>
@@ -353,6 +399,7 @@ section.on{animation:secIn .32s ease both}
           <div id="rv-graph"></div>
           <p class="sub" id="rv-text" style="margin:8px 0"></p>
           <div class="row"><button class="btn" id="rv-first" aria-label="ตาแรก">⏮</button><button class="btn" id="rv-prev" aria-label="ย้อนหนึ่งตา">◀</button><button class="btn" id="rv-next" aria-label="ถัดไปหนึ่งตา">▶</button><button class="btn" id="rv-last" aria-label="ตาสุดท้าย">⏭</button><button class="btn" id="rv-close" style="flex:1">ปิดรีวิว</button></div>
+          <button class="btn p" id="rv-fix" hidden style="width:100%;margin-top:8px"></button>
         </div>
         <div class="grid5">
           <button class="btn p" id="b-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เกมใหม่</button>
@@ -400,6 +447,7 @@ section.on{animation:secIn .32s ease both}
       <div class="chips vswitch" id="pz-v"></div>
       <div class="card daily" id="pz-daily"></div>
       <div class="card daily" id="pz-mist" hidden></div>
+      <div class="card daily" id="pz-srs" hidden></div>
       <p class="legend"><span>สีเขียว = แก้ได้แล้ว</span><span>★ = แก้ได้โดยไม่ใช้คำใบ้</span></p>
       <div id="pz-groups"></div>
     </div>
@@ -2303,6 +2351,7 @@ function loadSaved(extra) {
   if (!got && extra && typeof extra === 'object' && extra.game) Object.assign(S, extra);
   if (!Array.isArray(S.history)) S.history = [];
   if (!Array.isArray(S.mistakes)) S.mistakes = [];
+  normLearn();
   if (!S.daily || typeof S.daily !== 'object') S.daily = { last: '', streak: 0, best: 0 };
   // older saves kept only win/loss counts per level
   if (S.stats && Object.keys(S.stats).length && !S.migrated) {
@@ -3076,9 +3125,11 @@ var CLOUD = (function () {
     const rl = L.rating, rr = R.rating; out.rating = rl && rr ? ((rr.n || 0) > (rl.n || 0) ? rr : rl) : rl || rr || null;
     const dl = L.daily || {}, dr = R.daily || {}; out.daily = (dr.last || '') > (dl.last || '') ? Object.assign({}, dr, { best: Math.max(dl.best || 0, dr.best || 0) }) : Object.assign({}, dl, { best: Math.max(dl.best || 0, dr.best || 0) });
     out.profile = R.profile || L.profile || null;
+    out.learn = mergeLearn(L.learn, R.learn);
     return out;
   }
-  const payload = () => ({ v: 1, t: Date.now(), profile: S.profile || null, history: S.history || [], lessons: S.lessons || {}, puzzles: S.puzzles || {}, mistakes: S.mistakes || [], friends: S.friends || {}, rating: S.rating || null, daily: S.daily || null });
+  let noLearn = false;
+  const payload = () => Object.assign(noLearn ? {} : { learn: learnPayload() }, { v: 1, t: Date.now(), profile: S.profile || null, history: S.history || [], lessons: S.lessons || {}, puzzles: S.puzzles || {}, mistakes: S.mistakes || [], friends: S.friends || {}, rating: S.rating || null, daily: S.daily || null });
 
   /* ----- Firebase ----- */
   async function load() {
@@ -3104,6 +3155,7 @@ var CLOUD = (function () {
       const remote = snap.exists() ? snap.data() : null;
       const m = merge(payload(), remote);
       Object.assign(S, { history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
+      if (m.learn) Object.assign(S, { srs: m.learn.srs, lstars: m.learn.stars, tiers: m.learn.tiers, psets: m.learn.psets });
       const p = cleanPf(m.profile) || (S.profile ? cleanPf(S.profile) : null);
       if (p) S.profile = Object.assign(p, { id: uidId(user.uid) });
       save(); ready = true; msg = '';
@@ -3121,7 +3173,7 @@ var CLOUD = (function () {
     const data = payload(), key = JSON.stringify(Object.assign({}, data, { t: 0 }));
     if (key === lastPushed) return;
     try { await fb.F.setDoc(fb.F.doc(fb.db, 'players', user.uid), data); lastPushed = key; if (msg) { msg = ''; render(); } }
-    catch (e) { msg = errText(e); render(); }
+    catch (e) { if (e && e.code === 'permission-denied' && !noLearn) { noLearn = true; lastPushed = ''; return pushNow(); } msg = errText(e); render(); }
   }
   function dirty() { if (user && ready && !pushT) pushT = setTimeout(pushNow, 4000); }
   async function signIn() {
@@ -3447,7 +3499,8 @@ function keepMistake(g, ply, jv) {
   const p = new Pos(g.start, g.v); for (const u of g.moves.slice(0, ply)) { const m = p.fromUci(u); if (!m) return; p.make(m); }
   const fen = p.fen(), played = g.moves[ply];
   if (S.mistakes.some(x => x.fen === fen && x.played === played)) return;
-  S.mistakes.push({ id: 'x' + Date.now().toString(36) + ply, v: g.v, fen, played, playedSan: g.sans[ply], best: jv.best, bestSan: jv.bestSan, why: jv.why || '', loss: jv.loss, cls: jv.cls, t: Date.now(), fixed: false });
+  const mid = 'x' + Date.now().toString(36) + ply; S.mistakes.push({ id: mid, gid: g.t0, ply, v: g.v, fen, played, playedSan: g.sans[ply], best: jv.best, bestSan: jv.bestSan, why: jv.why || '', loss: jv.loss, cls: jv.cls, t: Date.now(), fixed: false });
+  srsAdd('m:' + mid, g.v);
   while (S.mistakes.length > 100) { const i = S.mistakes.findIndex(x => x.fixed); S.mistakes.splice(i >= 0 ? i : 0, 1); }
   save();
 }
@@ -3644,6 +3697,7 @@ function renderReview(graphOnly) {
   let t = R.i ? `ตาที่ ${R.i}/${R.n}: ${num(R.i - 1)}${(R.i - 1 + (firstW ? 0 : 1)) % 2 ? '...' : '.'} ${g.sans[R.i - 1]}` : 'ตำแหน่งเริ่มต้น';
   if (ev) t += ` · ${CLS[CI[ev.cls]].name} ${ev.acc}%` + (ev.whyBad ? ` · ${ev.whyBad}` : '') + (ev.cls !== 'best' && ev.bestSan ? ` · ตาที่ดีกว่าคือ ${ev.bestSan} (ลูกศรเขียว)` + (ev.why ? ` ${ev.why}` : '') : ev.same && ev.why ? ` · ${ev.why}` : '');
   $('rv-text').textContent = t;
+  { const n = retryCount(), b = $('rv-fix'); b.hidden = !n || !G().over && !gameStatus().over; b.textContent = 'ฝึกตาที่พลาดในเกมนี้ (' + n + ' ตา)'; b.onclick = () => { rv = null; renderPlay(); startRetry(); }; }
   $('rv-first').disabled = $('rv-prev').disabled = R.i === 0; $('rv-last').disabled = $('rv-next').disabled = R.i === R.n;
 }
 $('rv-first').onclick = () => { if (rv) { rv.i = 0; renderReview(); } };
@@ -3739,16 +3793,18 @@ function fillEnd(first) {
   if (g.ratingDelta !== undefined && S.rating) mets.push(['เรตติ้ง', S.rating.r + ' <small style="font-size:13px;color:' + (g.ratingDelta >= 0 ? 'var(--good)' : 'var(--bad)') + '">' + (g.ratingDelta >= 0 ? '+' : '') + g.ratingDelta + '</small>']);
   if (st.reason === 'count' && st.count) mets.push(['นับถึง', st.count.n + '/' + st.count.limit]);
   const net = isNet(), again = net ? 'เล่นอีกตา สลับฝ่าย' : 'เล่นอีกเกม ตั้งค่าเดิม';
-  const key = JSON.stringify([kind, mets, $('status').textContent]);
+  const nfix = pvp || net ? 0 : retryCount();
+  const key = JSON.stringify([kind, mets, $('status').textContent, nfix]);
   if (!first && el.dataset.key === key) return;
   el.dataset.key = key;
   el.innerHTML = `<div class="ebox ${kind}"><span class="eic">${kind === 'win' ? IC_WIN : kind === 'lose' ? IC_LOSE : IC_DRAW}</span><button class="ex" type="button" id="end-x" aria-label="ปิด ดูกระดาน">✕</button>
     <h2>${esc($('status').textContent)}</h2><p class="sub">${esc($('sub').textContent)}</p>
     <div class="emet">${mets.map((m, i) => `<div style="--i:${i}"><b>${m[1]}</b><span>${m[0]}</span></div>`).join('')}</div>
-    <div class="ebtns"><button class="btn p" type="button" id="end-again">${again}</button>${g.moves.length > 1 ? '<button class="btn" type="button" id="end-rv">รีวิวเกม</button>' : ''}<button class="btn" type="button" id="end-new">ตั้งเกมใหม่</button><button class="btn" type="button" id="end-home">หน้าแรก</button></div></div>`;
+    <div class="ebtns"><button class="btn p" type="button" id="end-again">${again}</button>${g.moves.length > 1 ? '<button class="btn" type="button" id="end-rv">รีวิวเกม</button>' : ''}${nfix ? `<button class="btn" type="button" id="end-fix">ฝึกตาที่พลาด (${nfix})</button>` : ''}<button class="btn" type="button" id="end-new">ตั้งเกมใหม่</button><button class="btn" type="button" id="end-home">หน้าแรก</button></div></div>`;
   $('end-x').onclick = hideEnd;
   $('end-again').onclick = () => { hideEnd(); rematch(); };
   const rvb = $('end-rv'); if (rvb) rvb.onclick = () => { hideEnd(); openReview(); };
+  const fxb = $('end-fix'); if (fxb) fxb.onclick = () => { hideEnd(); startRetry(); };
   $('end-new').onclick = () => { hideEnd(); openNew(); };
   $('end-home').onclick = () => { hideEnd(); show('home'); };
   const a = el.querySelector('.eacc');
@@ -3786,7 +3842,8 @@ function renderHome() {
     HASNET ? ['net', ic(2), 'เพื่อนออนไลน์', 'ส่งลิงก์ให้เพื่อน มีนาฬิกาจับเวลา', ''] : null,
     ['pvp', ic(1), 'สองคนในเครื่อง', 'ผลัดกันเดินบนเครื่องเดียว', ''],
     ['daily', lic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'), 'โจทย์ประจำวัน', dDone ? 'ทำแล้ววันนี้ พรุ่งนี้มีข้อใหม่' : 'ข้อใหม่ทุกวัน เก็บวันต่อเนื่อง', dDone ? '' : 'ใหม่'],
-    ['learn', lic('<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>'), curLesson ? 'เรียนต่อ' : 'บทเรียน', curLesson ? curLesson.title : `เรียนแล้ว ${lDone} จาก ${L.length} บท`, ''],
+    ['learn', lic('<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>'), ...homeLearn(hv), ''],
+    homeSrsCard(lic),
     ['stats', lic('<path d="M5 20V11M12 20V5M19 20v-6"/>'), 'สถิติ', games ? `เล่น ${games} เกม ชนะ ${Math.round(100 * wins / games)}%` : 'ยังไม่มีเกม ลองเล่นสักเกม', '']
   ].filter(Boolean);
   const hero = [[WHITE, 4], [BLACK, 2], [WHITE, 6], [BLACK, mk ? 3 : 5], [WHITE, 1]];
@@ -3807,7 +3864,8 @@ function renderHome() {
     const k = b.dataset.go;
     if (k === 'ai' || k === 'net' || k === 'pvp') { show('play'); openNew({ v: hv, opp: k === 'pvp' ? 'human' : k, start: null }); }
     else if (k === 'daily') { show('practice'); pzDaily = dayKey(); openPz(dz.id, true); }
-    else if (k === 'learn') { S.learnV = hv; show('learn'); }
+    else if (k === 'learn') { S.learnV = hv; if (!curLesson) S.learnMode = 'path'; S.pathScrolled = false; show('learn'); }
+    else if (k === 'srs') startSrs('practice');
     else show(k);
   });
 }
@@ -3838,13 +3896,14 @@ let curLesson = null, lv = 'ch', lstep = 0, lpos = null, lk = 0, ldone = false, 
 function renderLessonList() {
   $('learn-list').hidden = false; $('learn-view').hidden = true; curLesson = null;
   const v = S.learnV || 'ch', L = lessonsOf(v);
-  chips($('learn-v'), [['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], v, k => { S.learnV = k; save(); renderLessonList(); });
+  chips($('learn-v'), [['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], v, k => { S.learnV = k; S.pathScrolled = false; save(); renderLessonList(); });
+  if (learnModeUI(v)) return;
   const done = L.filter(l => S.lessons[l.id]).length;
   $('learn-count').textContent = `${VNAME[v]} เรียนแล้ว ${done} จาก ${L.length} บท`;
   $('learn-prog').style.width = (100 * done / L.length) + '%';
   $('learn-pieces').innerHTML = v === 'mk' ? `<div class="group"><h3>รู้จักหมากไทย</h3><div class="pieces">${[[6, 'ขุน', 'เดินรอบตัว 1 ช่อง'], [5, 'เม็ด', 'เฉียง 1 ช่อง'], [3, 'โคน', 'เฉียง 1 ช่อง หรือตรงไปหน้า 1 ช่อง'], [2, 'ม้า', 'รูปตัว L กระโดดข้ามได้'], [4, 'เรือ', 'ตรงกี่ช่องก็ได้'], [1, 'เบี้ย', 'ตรงไปหน้า 1 ช่อง กินเฉียง'], [7, 'เบี้ยหงาย', 'เบี้ยถึงแถว 6 เดินแบบเม็ด']].map(([t, n, d]) => `<div>${pieceSvg(t | WHITE, 'x', true)}<span><b>${n}</b><small>${d}</small></span></div>`).join('')}</div></div>` : '';
   const groups = [...new Set(L.map(l => l.group))];
-  $('learn-groups').innerHTML = groups.map(g => `<div class="group"><h3>${g}</h3><div class="cards">${L.map((l, i) => l.group === g ? `<button class="lcard${S.lessons[l.id] ? ' done' : ''}" type="button" data-id="${l.id}"><span class="n">${S.lessons[l.id] ? '✓' : i + 1}</span><span><b>${l.title}</b><small>${l.steps.length} ขั้น</small></span></button>` : '').join('')}</div></div>`).join('');
+  $('learn-groups').innerHTML = groups.map(g => `<div class="group"><h3>${g}</h3><div class="cards">${L.map((l, i) => l.group === g ? `<button class="lcard${S.lessons[l.id] ? ' done' : ''}" type="button" data-id="${l.id}"><span class="n">${S.lessons[l.id] ? '✓' : i + 1}</span><span><b>${l.title}</b><small>${l.steps.length} ขั้น ${S.lstars[l.id] ? '★'.repeat(S.lstars[l.id]) : ''}</small></span></button>` : '').join('')}</div></div>`).join('');
   $('learn-groups').querySelectorAll('.lcard').forEach(b => b.onclick = () => openLesson(b.dataset.id, 0));
 }
 function findLesson(id) { for (const v of ['ch', 'mk']) { const l = lessonsOf(v).find(x => x.id === id); if (l) return [l, v]; } return [null]; }
@@ -3853,7 +3912,9 @@ function openLesson(id, step) {
   curLesson = l; lv = v; S.learnV = v;
   S.lessonAt = { id, step }; save();
   $('learn-list').hidden = true; $('learn-view').hidden = false;
+  $('l-back').textContent = inPath() ? '‹ กลับเส้นทาง' : '‹ บทเรียนทั้งหมด';
   try { scrollTo(0, 0); } catch (e) {}
+  if (!step) lerr = 0;
   startStep(step || 0);
 }
 const stepObj = () => curLesson.steps[lstep];
@@ -3862,7 +3923,7 @@ function startStep(i) {
   const st = stepObj(); lpos = new Pos(st.fen, lv); lk = 0; ldone = !st.task; lbusy = false; lgen++;
   $('l-title').textContent = curLesson.title;
   $('l-steps').innerHTML = curLesson.steps.map((_, j) => `<i class="${j <= lstep ? 'on' : ''}"></i>`).join('');
-  $('l-text').textContent = lv === 'mk' ? thSq(st.text) : st.text;
+  setLText(st);
   renderQuiz();
   setFb('', !st.task ? 'อ่านแล้วแตะ ถัดไป' : st.task.play ? 'เริ่มเดินได้เลย' : st.task.quiz ? 'เลือกคำตอบที่ถูกที่สุด' : '');
   drawLesson();
@@ -3886,19 +3947,19 @@ function renderQuiz() {
 function quizPick(i) {
   const st = stepObj(), t = st.task; if (!t || !t.quiz || ldone) return;
   if (i === t.a) { stepDone(); renderQuiz(); drawLesson(); return; }
-  if (!qWrong.includes(i)) qWrong.push(i); lk = 1;
+  if (!qWrong.includes(i)) qWrong.push(i); lk = 1; lerr++;
   AU.play('wrong'); setFb('bad', st.no || 'ยังไม่ใช่ ลองข้ออื่น'); renderQuiz();
 }
 function setFb(cls, t) { const f = $('l-fb'); f.className = 'fb' + (cls ? ' ' + cls : ''); f.textContent = lv === 'mk' ? thSq(t) : t; }
 function lessonPick(s) { const t = stepObj().task; if (!t) return false; if (t.any) return t.any.map(sqIdx).includes(s); return true; }
-function stepDone() { ldone = true; setFb('good', '✓ ' + (stepObj().ok || 'ถูกต้อง')); if (lstep === curLesson.steps.length - 1) { S.lessons[curLesson.id] = true; save(); AU.play('solve'); confetti(90); } else AU.play('ok'); }
+function stepDone() { ldone = true; setFb('good', '✓ ' + (stepObj().ok || 'ถูกต้อง')); if (lstep === curLesson.steps.length - 1) { S.lessons[curLesson.id] = true; lessonStars(); save(); AU.play('solve'); confetti(90); } else AU.play('ok'); }
 function lessonHistory() { const out = [], st = lpos.stack; for (let i = 0; i < st.length; i += 7) out.push(lpos.uci(st[i])); return out; }
 async function lessonMove(u) {
   const st = stepObj(), t = st.task; if (!t || ldone || lbusy) return;
   const m = lpos.fromUci(u); if (!m) return;
   AU.play(sanSound(lpos.san(m)));
   const g = lgen;
-  const wrong = async msg => { lbusy = true; lpos.make(m); drawLesson(uciSq(u)); setFb('bad', msg); AU.play('wrong'); await wait(900); if (g !== lgen) return; lpos.unmake(); lbusy = false; drawLesson(); };
+  const wrong = async msg => { lerr++; lessonMiss(); lbusy = true; lpos.make(m); drawLesson(uciSq(u)); setFb('bad', msg); AU.play('wrong'); await wait(900); if (g !== lgen) return; lpos.unmake(); lbusy = false; drawLesson(); };
   const mateWord = lv === 'mk' ? 'จน' : 'รุกฆาต';
   if (t.any) { lpos.make(m); stepDone(); return drawLesson(uciSq(u)); }
   if (t.check) { lpos.make(m); if (lpos.inCheck()) { stepDone(); return drawLesson(uciSq(u)); } lpos.unmake(); return wrong('ตานี้ยังไม่รุก ลองใหม่'); }
@@ -3934,12 +3995,14 @@ $('l-prev').onclick = () => startStep(lstep - 1);
 $('l-reset').onclick = () => startStep(lstep);
 $('l-next').onclick = () => {
   if (lstep < curLesson.steps.length - 1) return startStep(lstep + 1);
-  if (!stepObj().task || ldone) { S.lessons[curLesson.id] = true; save(); }
+  if (!stepObj().task || ldone) { S.lessons[curLesson.id] = true; lessonStars(); save(); }
+  if (inPath()) { const id = curLesson.id; S.lessonAt = null; save(); return S.lessons[id] ? pathAfter(id) : renderLessonList(); }
   const L = lessonsOf(lv), i = L.indexOf(curLesson);
   if (i < L.length - 1 && S.lessons[curLesson.id]) openLesson(L[i + 1].id, 0); else { S.lessonAt = null; renderLessonList(); }
 };
 $('l-show').onclick = () => {
   const t = stepObj().task; if (!t || ldone) return;
+  lerr += 2; lessonMiss(); save();
   if (t.quiz) { ldone = true; renderQuiz(); drawLesson(); setFb('', 'คำตอบคือ ' + 'กขคง'[t.a] + ' · ' + (stepObj().ok || '')); return; }
   let u = t.line ? t.line[lk] : null;
   if (t.mate) { const m = lpos.mateIn(1); u = m ? lpos.uci(m) : null; }
@@ -3950,7 +4013,7 @@ $('l-show').onclick = () => {
 
 /* ---------- puzzles ---------- */
 const pzOf = v => v === 'mk' ? D.MK_PUZZLES : D.PUZZLES;
-const GOAL = { ch: { mate1: 'รุกฆาตในตาเดียว', mate2: 'รุกฆาตใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' }, mk: { mate1: 'ทำให้จนในตาเดียว', mate2: 'ทำให้จนใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' } };
+const GOAL = { ch: { task: 'ทำตามโจทย์', mate1: 'รุกฆาตในตาเดียว', mate2: 'รุกฆาตใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' }, mk: { task: 'ทำตามโจทย์', mate1: 'ทำให้จนในตาเดียว', mate2: 'ทำให้จนใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' } };
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function dailyOf(v, key = dayKey()) { const Z = pzOf(v); let h = 7; for (const c of key + v) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Z[h % Z.length]; }
 function mistakeObj(x) { return { id: x.id, lvl: 0, goal: 'fix', fen: x.fen, line: [x.best], played: x.played, hint: 'ในเกม คุณเดิน ' + x.playedSan + ' ซึ่งเสียเปรียบ ลองหาตาอื่น', why: 'ตาที่ดีที่สุดคือ ' + x.bestSan + (x.why ? ' · ' + x.why : ''), mist: true }; }
@@ -3958,7 +4021,7 @@ const LVL = { ch: { 1: 'ระดับ 1 · รุกฆาตในตาเ�
 const zb = makeBoard($('pz-board'), { onMove: u => pzMove(u), canPick: () => !pzBusy && !pzDone });
 let pzDaily = '', curPz = null, pv = 'ch', ppos = null, pk = 0, pzDone = false, pzBusy = false, pzHints = 0, pzGen = 0, pzMain = true, pzSide = WHITE;
 function renderPzList() {
-  $('pz-list').hidden = false; $('pz-view').hidden = true; curPz = null;
+  $('pz-list').hidden = false; $('pz-view').hidden = true; curPz = null; if (sess) { sess = null; hideSessEnd(); }
   const v = S.pzV || 'ch', Z = pzOf(v);
   chips($('pz-v'), [['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย']], v, k => { S.pzV = k; save(); renderPzList(); });
   const solved = Z.filter(z => S.puzzles[z.id] && S.puzzles[z.id].ok).length;
@@ -3977,9 +4040,11 @@ function renderDaily(v) {
   $('pz-mist').hidden = !all.length;
   $('pz-mist').innerHTML = all.length ? `<div class="flame">${M.length}<small>ตา</small></div><div class="txt"><h3>แก้ตาที่เคยพลาด</h3><p>${M.length ? 'ตาที่เสียเปรียบหนักจากเกมของคุณ ลองหาตาที่ดีกว่า' : 'แก้ครบทุกตาแล้ว เล่นเกมต่อ แล้วตาที่พลาดจะมาอยู่ที่นี่'}</p></div>${M.length ? '<button class="btn p" type="button" id="pz-mist-go">เริ่มฝึก</button>' : ''}` : '';
   if (M.length) $('pz-mist-go').onclick = () => openPz(M[0].id);
+  renderSrsCard('pz-srs');
 }
 function findPz(id) { const x = S.mistakes.find(m => m.id === id); if (x) return [mistakeObj(x), x.v]; for (const v of ['ch', 'mk']) { const z = pzOf(v).find(x => x.id === id); if (z) return [z, v]; } return [null]; }
 function openPz(id, daily) {
+  if (sess) { sess = null; hideSessEnd(); }
   if (!daily) pzDaily = '';
   const [z, v] = findPz(id); if (!z) return renderPzList();
   curPz = z; pv = v; S.pzV = v; S.pzAt = id; save();
@@ -3992,6 +4057,7 @@ function resetPz() {
   $('p-prompt').textContent = (pzSide === WHITE ? 'ขาวเดิน' : 'ดำเดิน') + ' · ' + GOAL[pv][curPz.goal];
   $('p-chip').style.background = pzSide === WHITE ? '#fbf6ea' : '#2a2620';
   pfb('', curPz.mist ? curPz.hint : curPz.goal === 'win' ? 'หาตาที่ดีที่สุด ระวังหมากโดนกินคืน' : 'ลองดูทุกตาที่รุกก่อน');
+  sessDecorate();
   drawPz();
 }
 function pfb(cls, t) { const f = $('p-fb'); f.className = 'fb' + (cls ? ' ' + cls : ''); f.textContent = pv === 'mk' ? thSq(t) : t; }
@@ -4007,6 +4073,8 @@ function expected() {
 }
 function solved(msg) {
   pzDone = true;
+  if (sess) return sessSolved(msg);
+  pzSoloHook();
   if (curPz.mist) { const x = S.mistakes.find(m => m.id === curPz.id); if (x) x.fixed = true; save(); setTimeout(() => AU.play('solve'), 150); confetti(100); pfb('good', '✓ ' + msg); return; }
   if (pzDaily && pzDaily === dayKey() && S.daily.last !== pzDaily) { const n = streakNow() + 1; S.daily = { last: pzDaily, streak: n, best: Math.max(S.daily.best || 0, n) }; msg += ' · ต่อเนื่อง ' + n + ' วัน'; }
   const r = S.puzzles[curPz.id] || {};
@@ -4020,21 +4088,21 @@ async function pzMove(u) {
   const m = ppos.fromUci(u); if (!m) return;
   const g = pzGen, z = curPz, mw = pv === 'mk' ? 'จน' : 'รุกฆาต';
   AU.play(sanSound(ppos.san(m)));
-  const wrong = async msg => { pzBusy = true; ppos.make(m); drawPz(uciSq(u)); pfb('bad', msg); AU.play('wrong'); await wait(1000); if (g !== pzGen) return; ppos.unmake(); pzBusy = false; drawPz(); };
+  const wrong = async msg => { pzMiss(); pzBusy = true; ppos.make(m); drawPz(uciSq(u)); pfb('bad', msg); AU.play('wrong'); await wait(1000); if (g !== pzGen) return; ppos.unmake(); pzBusy = false; drawPz(); pzAfterMiss(); };
   ppos.make(m);
   const st = ppos.status();
   if (st.reason === 'mate') { drawPz(uciSq(u)); return solved(mw + '! ถูกต้อง'); }
   ppos.unmake();
   if (z.goal === 'fix') {
-    if (u === z.line[0]) { ppos.make(m); drawPz(uciSq(u)); return solved('ตรงกับตาที่ดีที่สุด'); }
+    if (u === z.line[0]) { z._acc = 100; ppos.make(m); drawPz(uciSq(u)); return solved('ตรงกับตาที่ดีที่สุด'); }
     if (u === z.played) return wrong('นี่คือตาเดิมที่พลาดในเกม ลองหาตาอื่น');
     pzBusy = true; ppos.make(m); drawPz(uciSq(u)); pfb('', 'กำลังตรวจตานี้');
     const a = await ask(W2, { kind: 'analyze', v: pv, start: z.fen, moves: [], played: u, time: 700 });
     if (g !== pzGen) return;
     const jv = judge(a);
-    if (jv.cls === 'best' || jv.cls === 'great' || jv.cls === 'good') { pzBusy = false; drawPz(uciSq(u)); return solved('ตานี้ดีพอ ใช้ได้ (' + jv.acc + '%) ส่วนตาที่ดีที่สุดคือ ' + jv.bestSan); }
-    pfb('bad', 'ตานี้ยังเสียเปรียบอยู่ (' + jv.acc + '%) ลองใหม่'); AU.play('wrong'); await wait(1100); if (g !== pzGen) return;
-    ppos.unmake(); pzBusy = false; return drawPz();
+    if (jv.cls === 'best' || jv.cls === 'great' || jv.cls === 'good') { z._acc = jv.acc; pzBusy = false; drawPz(uciSq(u)); return solved('ตานี้ดีพอ ใช้ได้ (' + jv.acc + '%) ส่วนตาที่ดีที่สุดคือ ' + jv.bestSan); }
+    pzMiss(); pfb('bad', 'ตานี้ยังเสียเปรียบอยู่ (' + jv.acc + '%) ลองใหม่'); AU.play('wrong'); await wait(1100); if (g !== pzGen) return;
+    ppos.unmake(); pzBusy = false; drawPz(); return pzAfterMiss();
   }
   if (z.goal === 'mate1') return wrong(st.reason === 'stalemate' ? 'ตานี้ทำให้อับ จะกลายเป็นเสมอ ลองใหม่' : 'ยังไม่' + mw + ' ลองใหม่');
   if (z.goal === 'mate2') {
@@ -4072,6 +4140,7 @@ $('p-hint').onclick = () => {
 function lineSan() { const p = new Pos(curPz.fen, pv); return curPz.line.map(u => { const m = p.fromUci(u); const s = p.san(m); p.make(m); return s; }).join(' '); }
 $('p-sol').onclick = async () => {
   if (pzDone) return;
+  pzMiss();
   const g = ++pzGen; pzHints = 2;
   if (pk === 0 || !pzMain) { ppos = new Pos(curPz.fen, pv); pk = 0; }
   pzBusy = true;
@@ -4084,14 +4153,405 @@ $('p-sol').onclick = async () => {
   pfb('', 'เฉลย: ' + lineSan() + (curPz.why ? ' (' + curPz.why + ')' : '') + ' ลองข้อต่อไป หรือแตะ เริ่มใหม่ เพื่อทำเอง');
 };
 $('p-reset').onclick = () => resetPz();
-$('p-back').onclick = () => { pzGen++; S.pzAt = null; save(); renderPzList(); };
+$('p-back').onclick = () => { pzGen++; S.pzAt = null; save(); if (sess) return sessExit(); renderPzList(); };
 $('p-next').onclick = () => {
+  if (sess) return sessNext();
   if (curPz.mist) { const M = S.mistakes.filter(x => !x.fixed && x.v === pv && x.id !== curPz.id); return M.length ? openPz(M[0].id) : (S.pzAt = null, save(), renderPzList()); }
   pzDaily = '';
   const Z = pzOf(pv), i = Z.indexOf(curPz) < 0 ? -1 : Z.indexOf(curPz);
   const next = Z.slice(i + 1).find(z => !(S.puzzles[z.id] && S.puzzles[z.id].ok)) || Z[(i + 1) % Z.length];
   openPz(next.id);
 };
+
+
+/* ---------- learning path, spaced review, sessions (round 1) ---------- */
+const HOUR = 3600e3, DAY = 24 * HOUR;
+const SRS_INT = [4 * HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 90 * DAY, 180 * DAY];
+function normLearn() {
+  for (const k of ['srs', 'lstars', 'tiers', 'psets']) if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {};
+  if (S.learnMode !== 'all') S.learnMode = 'path';
+}
+normLearn();
+function mergeLearn(L, R) {
+  L = L || {}; R = R || {}; const out = { srs: {}, stars: {}, tiers: {}, psets: {} };
+  for (const k of ['stars', 'tiers', 'psets']) { const a = L[k] || {}, b = R[k] || {}; for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) out[k][id] = Math.max(+a[id] || 0, +b[id] || 0); }
+  const a = L.srs || {}, b = R.srs || {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[id], y = b[id]; out.srs[id] = !x ? y : !y ? x : (x.t || 0) >= (y.t || 0) ? x : y; }
+  return out;
+}
+const learnPayload = () => ({ srs: S.srs || {}, stars: S.lstars || {}, tiers: S.tiers || {}, psets: S.psets || {} });
+
+/* ----- open challenges at the end of short lessons: no arrows, you find the move ----- */
+const OPEN_STEPS = [
+  ['pawn', '7k/8/8/2n1r3/3P4/8/8/K7 w - - 0 1', 'เบี้ย d4 กินได้ 2 ตัว เลือกตัวที่มีค่ามากกว่า', { line: ['d4e5'] }, 'ถูกต้อง เรือมีค่าราว 5 แต้ม ม้า 3 แต้ม', 'นับค่าหมากก่อนกิน'],
+  ['rook', '7k/8/2p5/1b2R2n/8/8/8/K7 w - - 0 1', 'เรือกินได้ 2 ตัว แต่ตัวหนึ่งมีเบี้ยคุ้มอยู่ เลือกตัวที่กินได้ฟรี', { line: ['e5h5'] }, 'ใช่ ถ้ากินบิชอป เบี้ย c6 จะกินเรือคืน', 'ดูว่าหมากตัวไหนมีเบี้ยดำคุ้มอยู่'],
+  ['bishop', '7k/6r1/1q6/8/3B4/8/8/K7 w - - 0 1', 'บิชอปมองเห็นหมากดำ 2 ตัวบนแนวทแยง กินตัวที่คุ้มที่สุด', { line: ['d4b6'] }, 'เยี่ยม ได้ควีนที่มีค่า 9 แต้ม', 'ดูแนวทแยงทั้งสองทาง'],
+  ['queen', '6k1/5ppp/8/8/8/8/8/K2Q4 w - - 0 1', 'ใช้ควีนรุกฆาตในตาเดียว', { mate: true }, 'รุกฆาตที่แถวหลัง เบี้ยดำบังทางหนีของคิงเอง'],
+  ['knight', '7k/8/2r5/5b2/3N4/8/8/K7 w - - 0 1', 'ม้ากินได้ 2 ตัว เลือกตัวที่มีค่ามากกว่า', { line: ['d4c6'] }, 'ถูกต้อง เรือ 5 แต้ม บิชอป 3 แต้ม', 'นับค่าหมากก่อนกิน'],
+  ['enpassant', '4k3/8/8/2pP4/8/8/8/4K3 w - c6 0 2', 'ดำเพิ่งดันเบี้ยจาก c7 มา c5 ข้างเบี้ยขาว ลองกินผ่าน', { line: ['d5c6'] }, 'กินผ่านได้แค่ตาถัดไปทันทีเท่านั้น', 'เบี้ย d5 เดินเฉียงไปช่องที่เบี้ยดำเพิ่งผ่าน'],
+  ['promote', '1k6/1p1P4/1K6/8/8/8/8/8 w - - 0 1', 'ดันเบี้ยเลื่อนขั้นให้เป็นรุกฆาต', { mate: true }, 'เลื่อนขั้นพร้อมรุกฆาต คิงดำไม่มีทางหนี'],
+  ['mate', '7k/R7/8/8/8/8/8/1R4K1 w - - 0 1', 'รุกฆาตด้วยเรือ 2 ลำในตาเดียว', { mate: true }, 'เรือลำหนึ่งปิดแถว 7 อีกลำรุกแถว 8 เรียกว่าบันไดเรือ'],
+  ['fork', '2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1', 'หาตาม้าที่รุกคิงและโจมตีควีนพร้อมกัน', { line: ['d5e7'] }, 'คิงต้องหนี ตาหน้าม้ากินควีน', 'ม้าต้องไปช่องที่โจมตีทั้ง g8 และ c8'],
+  ['pin', '4k3/3q4/8/8/P7/8/8/4KB2 w - - 0 1', 'หาตาบิชอปที่ตรึงควีนไว้กับคิง', { line: ['f1b5'] }, 'ควีนหนีไม่ได้เพราะคิงอยู่ข้างหลัง ถ้ากินบิชอป เบี้ย a4 ก็กินคืน', 'หาแนวทแยงที่ผ่านควีนไปถึงคิง'],
+  ['skewer', '4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1', 'ใช้เรือรุกคิงให้หนี แล้วกินควีนที่อยู่ข้างหลัง', { line: ['a1e1'] }, 'คิงต้องหลบออกจากแนว e ตาหน้าเรือกินควีน', 'คิงกับควีนอยู่บนแนวเดียวกัน'],
+  ['discover', '4q1k1/6pp/8/3N4/8/1B6/6PP/6K1 w - - 0 1', 'ย้ายม้าออกให้บิชอปรุก และให้ม้าโจมตีควีนในตาเดียวกัน', { line: ['d5c7', 'd5f6'], anyOf: true }, 'คิงต้องแก้รุกจากบิชอปก่อน ม้าจึงกินควีนได้', 'ม้าต้องหลบออกจากแนวทแยงของบิชอป'],
+  ['mk-rook', '7k/8/2s5/1n2R2m/8/8/8/K7 w - - 0 1', 'เรือกินได้ 2 ตัว แต่ตัวหนึ่งมีโคนคุ้มอยู่ เลือกตัวที่กินได้ฟรี', { line: ['e5h5'] }, 'ใช่ ถ้ากินม้า โคน c6 จะกินเรือคืน', 'ดูว่าหมากตัวไหนมีโคนดำคุ้มอยู่'],
+  ['mk-knight', '7k/8/2r5/5s2/3N4/8/8/K7 w - - 0 1', 'ม้ากินได้ 2 ตัว เลือกตัวที่มีค่ามากกว่า', { line: ['d4c6'] }, 'ถูกต้อง เรือมีค่ามากกว่าโคน', 'นับค่าหมากก่อนกิน'],
+  ['mk-khon', '7k/8/8/8/4S3/3mn3/8/K7 w - - 0 1', 'โคนถอยตรงไม่ได้ แต่ถอยเฉียงได้ ลองกินหมากตัวที่โคนกินได้', { line: ['e4d3'] }, 'ถูกต้อง ม้า e3 อยู่ข้างหลังตรงๆ โคนจึงกินไม่ได้', 'โคนถอยตรงไม่ได้'],
+  ['mk-met', '7k/8/6n1/2n1p3/3M4/8/8/K7 w - - 0 1', 'เม็ดกินได้ 2 ตัว ตัวหนึ่งมีม้าดำคุ้ม เลือกตัวที่กินได้ฟรี', { line: ['d4c5'] }, 'ใช่ ถ้ากินเบี้ย e5 ม้า g6 จะกินเม็ดคืน', 'ดูว่าม้าดำคุ้มช่องไหน'],
+  ['mk-mate', '7k/8/6K1/8/8/8/8/R7 w - - 0 1', 'ใช้เรือทำให้ขุนดำจนในตาเดียว', { mate: true }, 'ขุนขาวคุมช่องหนีแถว 7 เรือปิดแถว 8'],
+  ['mk-tactics', 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', 'หาตาม้าที่รุกขุนและโจมตีเรือพร้อมกัน', { line: ['b5c7'] }, 'ขุนต้องหนี ตาหน้าม้ากินเรือ', 'ม้าต้องไปช่องที่โจมตีทั้ง e8 และ a8']
+];
+for (const [id, fen, text, task, ok, no] of OPEN_STEPS) {
+  const l = (D.LESSONS.find(x => x.id === id) || D.MK_LESSONS.find(x => x.id === id)); if (!l || l.steps.some(s => s.open && s.fen === fen)) continue;
+  l.steps.push(Object.assign({ fen, text, task, ok, open: true }, no ? { no } : {}));
+}
+
+/* ----- the path: five tiers per game, lessons, puzzle sets and a test to close each tier ----- */
+const TIER_NAMES = ['เริ่มต้น', 'มือใหม่', 'ฝีมือกลาง', 'ฝีมือสูง', 'เซียน'];
+const PATH_DEF = {
+  ch: [
+    ['เดินหมากให้เป็น', ['board', 'pawn', 'rook', 'bishop', 'queen', 'knight', 'king', 'value']],
+    ['กติกาครบและรุกฆาตแรก', ['castle', 'enpassant', 'promote', 'mate', 'patterns', ['p', 1, 'รุกฆาตในตาเดียว']]],
+    ['ยุทธวิธีชนะหมาก', ['fork', 'pin', 'skewer', 'discover', 'doublecheck', 'opening', 'trap-legal', ['p', 2, 'ยุทธวิธีชนะหมาก']]],
+    ['เปิดเกม กลางเกม ปิดเกม', ['italian', 'london', 'answer-e4', 'answer-d4', 'openfile', 'outpost', 'pawns-ch', 'kq', 'kr', 'kpk', 'square', ['p', 3, 'รุกฆาตใน 2 ตา']]],
+    ['คิดแบบเซียน', ['think', 'plan-ch', ['p', 0, 'โจทย์รวมทุกระดับ']]]
+  ],
+  mk: [
+    ['รู้จักหมากไทย', ['mk-board', 'mk-pawn', 'mk-rook', 'mk-knight', 'mk-khon', 'mk-met', 'mk-khun', 'mk-value']],
+    ['กติกาการจบเกมและการนับ', ['mk-mate', 'mk-rules', 'mk-count', 'mk-countdrill', ['p', 1, 'จนในตาเดียว']]],
+    ['ยุทธวิธีและเผด็จศึก', ['mk-tactics', 'mk-patterns', 'mk-kr', ['p', 2, 'หาตาได้หมาก']]],
+    ['รูปหมากและหน้าเบี้ย', ['mk-opening', 'mk-setups', 'mk-answer', 'mk-pawnstruct', ['p', 3, 'จนใน 2 ตา']]],
+    ['คิดแบบเซียน', ['mk-plan', ['p', 0, 'โจทย์รวมทุกระดับ']]]
+  ]
+};
+const PATH = {};
+for (const v of ['ch', 'mk']) {
+  const L = lessonsOf(v), used = new Set();
+  PATH[v] = PATH_DEF[v].map(([sub, items], t) => ({ t, v, name: TIER_NAMES[t], sub, key: v + ':' + t, nodes: items.map((x, i) => {
+    if (Array.isArray(x)) return { k: 'p', id: 'ps-' + v + '-' + t, lvl: x[1], title: x[2], n: 5 };
+    const l = L.find(y => y.id === x); if (!l) return null; used.add(x); return { k: 'l', id: x, title: l.title };
+  }).filter(Boolean) }));
+  const rest = L.filter(l => !used.has(l.id)); // any lesson not placed goes to the last tier
+  if (rest.length) PATH[v][4].nodes.splice(PATH[v][4].nodes.length - 1, 0, ...rest.map(l => ({ k: 'l', id: l.id, title: l.title })));
+  PATH[v].forEach(T => T.nodes.push({ k: 't', id: 'test-' + T.key, title: 'สอบผ่านชั้น' + T.name }));
+}
+const tierPassed = T => !!S.tiers[T.key];
+const nodeDoneReal = (v, n, T) => n.k === 'l' ? !!S.lessons[n.id] : n.k === 'p' ? !!S.psets[n.id] : !!S.tiers[T.key];
+const nodeDone = (v, n, T) => nodeDoneReal(v, n, T) || (n.k !== 't' && tierPassed(T));
+const tierOpen = (v, t) => t === 0 || tierPassed(PATH[v][t - 1]);
+function nodeOpen(v, T, i) { if (!tierOpen(v, T.t)) return false; if (i === 0 || tierPassed(T)) return true; return nodeDone(v, T.nodes[i - 1], T); }
+const nodeStars = (n, T) => n.k === 'l' ? (S.lstars[n.id] || (S.lessons[n.id] ? 1 : 0)) : n.k === 'p' ? (S.psets[n.id] || 0) : (S.tiers[T.key] || 0);
+function pathNext(v) {
+  for (const T of PATH[v]) for (let i = 0; i < T.nodes.length; i++) if (nodeOpen(v, T, i) && !nodeDone(v, T.nodes[i], T)) return [T, i];
+  return null;
+}
+function pathStats(v) { let n = 0, d = 0; for (const T of PATH[v]) for (const x of T.nodes) { n++; if (nodeDone(v, x, T)) d++; } return [d, n]; }
+const curTier = v => { const nx = pathNext(v); return nx ? nx[0] : PATH[v][4]; };
+
+/* ----- small page toast for the learn and practice screens ----- */
+let ltT = null;
+function ltoast(t, cls) {
+  let el = $('ltoast'); if (!el) { el = document.createElement('div'); el.id = 'ltoast'; el.className = 'ltoast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  el.className = 'ltoast ' + (cls || ''); el.innerHTML = t; void el.offsetWidth; el.classList.add('on');
+  clearTimeout(ltT); ltT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+const starRow = (k, big) => `<span class="stars${big ? ' big' : ''}" aria-label="${k} ดาว จาก 3">${[0, 1, 2].map(i => `<i class="${i < k ? 'on' : ''}" style="--i:${i}">★</i>`).join('')}</span>`;
+
+/* ----- lesson stars: three with no slip, two with one or two, one for finishing ----- */
+let lerr = 0;
+function lessonStars() {
+  if (!curLesson) return 0;
+  const k = lerr === 0 ? 3 : lerr <= 2 ? 2 : 1;
+  S.lstars[curLesson.id] = Math.max(S.lstars[curLesson.id] || 0, k);
+  return k;
+}
+function lessonMiss() { if (!curLesson) return; if (stepPz(curLesson, lstep, lv)) srsAdd('l:' + curLesson.id + ':' + lstep, lv); }
+function setLText(st) {
+  const t = lv === 'mk' ? thSq(st.text) : st.text, el = $('l-text');
+  if (st.open) el.innerHTML = `<span class="opentag">ลองเอง</span> ${esc(t)}`; else el.textContent = t;
+}
+const inPath = () => S.learnMode !== 'all';
+function pathAfter(id) {
+  renderLessonList();
+  const k = S.lstars[id] || 1;
+  ltoast(`<b>จบด่านแล้ว</b> ${starRow(k, true)}<small>${k === 3 ? 'ไม่พลาดเลยสักครั้ง' : k === 2 ? 'พลาดนิดหน่อย ลองใหม่เพื่อเก็บครบ 3 ดาวได้' : 'ทวนอีกรอบเพื่อเก็บดาวเพิ่มได้'}</small>`, 'good');
+  const b = document.querySelector(`.pbtn[data-id="${id}"]`); if (b) { b.classList.add('pop'); try { b.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) {} }
+}
+
+/* ----- turn a lesson step into a puzzle for review and tests ----- */
+function shortPrompt(t) { t = String(t || ''); const i = t.lastIndexOf('ลอง'); return i > 0 ? t.slice(i) : t; }
+function stepPz(l, i, v) {
+  const st = l && l.steps[i], t = st && st.task; if (!t) return null;
+  const base = { id: 'l:' + l.id + ':' + i, v, fen: st.fen, lvl: 0, prompt: shortPrompt(st.text), hint: 'ดูหมากที่มีกรอบ', src: 'l', title: l.title };
+  if (t.mate) { const p = new Pos(st.fen, v), m = p.mateIn(1); return m ? Object.assign(base, { goal: 'mate1', line: [p.uci(m)] }) : null; }
+  if (t.line && t.anyOf) return Object.assign(base, { goal: 'task', line: [t.line[0]], alts: t.line.slice(1) });
+  if (t.line) return Object.assign(base, { goal: 'task', line: t.line.slice() });
+  return null;
+}
+
+/* ----- spaced review: what you got wrong comes back after 4 hours, 1 day, 3 days, a week ... ----- */
+function srsAdd(key, v) {
+  const c = S.srs[key], now = Date.now();
+  S.srs[key] = { lv: 1, due: now + SRS_INT[0], v, t: now, n: c ? c.n || 0 : 0 };
+  const keys = Object.keys(S.srs);
+  if (keys.length > 400) { keys.sort((a, b) => (S.srs[b].lv - S.srs[a].lv) || (S.srs[a].t - S.srs[b].t)); delete S.srs[keys[0]]; }
+}
+function srsAnswer(key, ok) {
+  const c = S.srs[key]; if (!c) return null; const now = Date.now();
+  if (ok) c.lv = Math.min(8, (c.lv || 1) + 1); else c.lv = 1;
+  c.due = now + SRS_INT[c.lv - 1]; c.t = now; c.n = (c.n || 0) + 1;
+  return c;
+}
+function srsItem(key) {
+  const [kind, a, b] = key.split(':');
+  if (kind === 'p') { const [z, v] = findPz(a); return z && !z.mist ? Object.assign({}, z, { v, src: 'p', srsKey: key }) : null; }
+  if (kind === 'm') { const x = S.mistakes.find(m => m.id === a); return x ? Object.assign(mistakeObj(x), { v: x.v, src: 'm', srsKey: key }) : null; }
+  if (kind === 'l') { const [l, v] = findLesson(a); const z = l && stepPz(l, +b, v); return z ? Object.assign(z, { srsKey: key }) : null; }
+  return null;
+}
+function srsDue(now = Date.now()) {
+  const out = [];
+  for (const [k, c] of Object.entries(S.srs)) { if (!c || typeof c !== 'object') { delete S.srs[k]; continue; } if (c.due <= now) { if (srsItem(k)) out.push(k); else delete S.srs[k]; } }
+  return out.sort((a, b) => S.srs[a].due - S.srs[b].due);
+}
+function srsInfo() {
+  const due = srsDue(), all = Object.values(S.srs), now = Date.now();
+  const next = all.filter(c => c.due > now).sort((a, b) => a.due - b.due)[0];
+  return { due: due.length, total: all.length, master: all.filter(c => c.lv >= 6).length, next: next ? next.due - now : 0 };
+}
+const fmtWait = ms => ms < HOUR ? Math.max(1, Math.round(ms / 60000)) + ' นาที' : ms < DAY ? Math.round(ms / HOUR) + ' ชั่วโมง' : Math.round(ms / DAY) + ' วัน';
+const IC_SRS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+function srsCardHtml(id) {
+  const I = srsInfo();
+  if (!I.total) return '';
+  return `<div class="flame srsf">${I.due}<small>ข้อ</small></div><div class="txt"><h3>ทบทวนวันนี้</h3><p>${I.due ? 'ข้อที่เคยพลาดถึงรอบทวนแล้ว ทวนตรงรอบจะจำได้นาน' : 'ทวนครบแล้ว ข้อต่อไปจะพร้อมในอีก ' + fmtWait(I.next)} · ทั้งหมด ${I.total} ข้อ จำได้แม่นแล้ว ${I.master} ข้อ</p></div>${I.due ? `<button class="btn p" type="button" id="${id}-go">เริ่มทวน</button>` : ''}`;
+}
+function renderSrsCard(id) {
+  const el = $(id); if (!el) return; const h = srsCardHtml(id);
+  el.hidden = !h; el.innerHTML = h; const b = $(id + '-go'); if (b) b.onclick = () => startSrs(id === 'learn-srs' ? 'learn' : 'practice');
+}
+
+/* ----- sessions run in the puzzle screen: review, puzzle sets, tests, retrying a game's mistakes ----- */
+let sess = null;
+function sessStart(o) {
+  if (!o.items.length) { ltoast('<b>ยังไม่มีข้อให้ทำ</b>'); return; }
+  pzDaily = ''; sess = null;
+  if (S.view !== 'practice') show('practice');
+  sess = Object.assign({ i: 0, res: [], miss: [] }, o);
+  sessOpen(0);
+}
+function sessOpen(i) {
+  sess.i = i; const z = sess.items[i];
+  curPz = z; pv = z.v; hideSessEnd();
+  $('pz-list').hidden = true; $('pz-view').hidden = false; try { scrollTo(0, 0); } catch (e) {}
+  resetPz();
+}
+function sessDecorate() {
+  const back = $('p-back');
+  if (!sess) { back.textContent = '‹ โจทย์ทั้งหมด'; $('p-hint').hidden = $('p-sol').hidden = false; $('p-nav').classList.remove('n2'); return; }
+  const z = curPz, n = sess.items.length;
+  $('p-title').textContent = sess.title + ' · ข้อ ' + (sess.i + 1) + '/' + n;
+  if (z.prompt) $('p-prompt').textContent = (pzSide === WHITE ? 'ขาวเดิน' : 'ดำเดิน') + ' · ' + (pv === 'mk' ? thSq(z.prompt) : z.prompt);
+  if (z.goal === 'task') pfb('', 'ลองคิดก่อนเดิน ดูว่าอีกฝ่ายจะตอบอย่างไร');
+  if (sess.kind === 'retry') pfb('', 'ตาที่ ' + (Math.floor(z.ply / 2) + 1) + ' ในเกม คุณเดิน ' + z.playedSan + ' ลองหาตาที่ดีกว่า');
+  const test = sess.kind === 'test';
+  $('p-hint').hidden = $('p-sol').hidden = test; $('p-nav').classList.toggle('n2', test);
+  back.textContent = sess.back === 'learn' ? '‹ กลับเส้นทาง' : sess.back === 'play' ? '‹ กลับไปที่เกม' : '‹ โจทย์ทั้งหมด';
+  $('p-next').textContent = sess.i === n - 1 ? 'ดูผล ›' : 'ข้อถัดไป ›';
+  const dots = $('p-dots') || (() => { const d = document.createElement('div'); d.id = 'p-dots'; d.className = 'steps'; $('p-title').parentNode.appendChild(d); return d; })();
+  dots.hidden = false; dots.innerHTML = sess.items.map((_, j) => `<i class="${j < sess.i ? (sess.res[j] ? 'on' : 'no') : j === sess.i ? 'cur' : ''}"></i>`).join('');
+}
+function pzSoloHook() {
+  const z = curPz, clean = !z._miss && pzHints === 0;
+  if (z.mist) { if (S.srs['m:' + z.id]) srsAnswer('m:' + z.id, clean); }
+  else if (!clean) srsAdd('p:' + z.id, pv);
+  else if (S.srs['p:' + z.id]) srsAnswer('p:' + z.id, true);
+}
+function pzMiss() { if (curPz) curPz._miss = true; if (!sess && curPz && !curPz.mist) { srsAdd('p:' + curPz.id, pv); save(); } }
+function pzAfterMiss() {
+  if (!sess || sess.kind !== 'test' || pzDone) return;
+  pzDone = true; sess.res[sess.i] = false;
+  const u = expected(); const san = u ? sanOf(ppos.fen(), u) : '';
+  drawPz(null, { arrows: u ? [uciSq(u)] : [] });
+  pfb('bad', 'ข้อนี้ยังไม่ผ่าน ตาที่ถูกคือ ' + san + ' (ลูกศร) แตะ ' + $('p-next').textContent.replace(' ›', ''));
+}
+function sessSolved(msg) {
+  const z = curPz, ok = !z._miss && pzHints === 0;
+  if (sess.res[sess.i] === undefined) sess.res[sess.i] = ok;
+  if (z._acc !== undefined) sess.acc = Object.assign(sess.acc || {}, { [z.ply]: z._acc });
+  if (z.srsKey) { if (S.srs[z.srsKey]) srsAnswer(z.srsKey, ok); else if (!ok) srsAdd(z.srsKey, z.v); }
+  else if (!ok && z.src === 'p') srsAdd('p:' + z.id, z.v);
+  if (z.src === 'p' || (!z.src && !z.mist && !z.retry && sess.kind !== 'retry')) { const r = S.puzzles[z.id] || {}; r.ok = true; if (pzHints === 0) r.star = true; S.puzzles[z.id] = r; }
+  if (z.src === 'm' || z.mid) { const x = S.mistakes.find(m => m.id === (z.mid || z.id)); if (x) x.fixed = true; }
+  save();
+  setTimeout(() => AU.play(ok ? 'solve' : 'ok'), 150); if (ok) confetti(70);
+  pfb('good', '✓ ' + msg + (sess.kind === 'test' ? '' : ok ? '' : ' (ข้อนี้จะกลับมาให้ทวนอีก)'));
+  sessDecorate(); drawPz(null);
+}
+function sessNext() {
+  if (!pzDone && sess.res[sess.i] === undefined) { sess.res[sess.i] = false; if (curPz.srsKey && S.srs[curPz.srsKey]) srsAnswer(curPz.srsKey, false); else if (curPz.src === 'p') srsAdd('p:' + curPz.id, curPz.v); save(); }
+  if (sess.i < sess.items.length - 1) return sessOpen(sess.i + 1);
+  sessFinish();
+}
+function sessExit() {
+  const back = sess ? sess.back : 'practice'; sess = null; hideSessEnd(); curPz = null; sessDecorate(); const d = $('p-dots'); if (d) d.hidden = true;
+  if (back === 'learn') { show('learn'); renderLessonList(); } else if (back === 'play') show('play'); else renderPzList();
+}
+function hideSessEnd() { const el = $('sessend'); if (el) el.classList.remove('on'); }
+function sessFinish() {
+  const s = sess, n = s.items.length, ok = s.res.filter(Boolean).length;
+  let el = $('sessend'); if (!el) { el = document.createElement('div'); el.id = 'sessend'; el.className = 'endcard'; $('pz-board').appendChild(el); }
+  let kind = 'win', h = '', sub = '', mets = [], btns = '', stars = 0;
+  if (s.kind === 'test') {
+    const pass = ok >= n - 1; stars = ok === n ? 3 : pass ? 2 : 0;
+    if (pass) { S.tiers[s.tier.key] = Math.max(S.tiers[s.tier.key] || 0, stars); save(); }
+    kind = pass ? 'win' : 'lose'; h = pass ? 'ผ่านชั้น' + s.tier.name : 'ยังไม่ผ่าน';
+    sub = pass ? (s.tier.t < 4 ? 'ปลดล็อกชั้น' + TIER_NAMES[s.tier.t + 1] + 'แล้ว' : 'คุณผ่านเส้นทางครบทุกชั้นแล้ว') : `ต้องถูกอย่างน้อย ${n - 1} จาก ${n} ข้อ ลองเรียนด่านในชั้นนี้ แล้วกลับมาสอบใหม่`;
+    mets = [['ถูก', ok + '/' + n]];
+    btns = pass ? `<button class="btn p" type="button" id="se-path">ไปชั้นต่อไป</button>` : `<button class="btn p" type="button" id="se-again">สอบใหม่</button><button class="btn" type="button" id="se-path">กลับเส้นทาง</button>`;
+  } else if (s.kind === 'set') {
+    const clean = ok; stars = clean === n ? 3 : clean >= n - 1 ? 2 : 1;
+    S.psets[s.node.id] = Math.max(S.psets[s.node.id] || 0, stars); save();
+    h = 'ทำชุดโจทย์ครบแล้ว'; sub = clean === n ? 'แก้ได้ทุกข้อโดยไม่พลาด' : 'ข้อที่พลาดจะกลับมาให้ทวนในหน้าทบทวน'; mets = [['ไม่พลาด', clean + '/' + n]];
+    btns = `<button class="btn p" type="button" id="se-path">กลับเส้นทาง</button><button class="btn" type="button" id="se-again">ทำชุดนี้อีกครั้ง</button>`;
+  } else if (s.kind === 'srs') {
+    h = 'ทวนครบแล้ว'; sub = ok === n ? 'จำได้ทุกข้อ ข้อเหล่านี้จะเว้นนานขึ้นก่อนกลับมาอีก' : 'ข้อที่ยังพลาดจะกลับมาอีกใน 4 ชั่วโมง'; mets = [['จำได้', ok + '/' + n]];
+    const I = srsInfo(); btns = I.due ? `<button class="btn p" type="button" id="se-more">ทวนต่ออีก ${I.due} ข้อ</button><button class="btn" type="button" id="se-path">เสร็จ</button>` : `<button class="btn p" type="button" id="se-path">เสร็จ</button>`;
+    stars = ok === n ? 3 : ok >= n / 2 ? 2 : 1;
+  } else if (s.kind === 'retry') {
+    const a0 = s.acc0, mine = s.mine, acc = s.acc || {};
+    const a1 = mine.length ? Math.round(mine.reduce((t, [i, a]) => t + Math.max(a, acc[i] !== undefined ? acc[i] : a), 0) / mine.length) : a0;
+    h = ok === n ? 'แก้ได้ทุกตา' : 'ฝึกครบทุกตาแล้ว'; sub = 'ถ้าเกมนี้คุณเดินตาที่หาได้ ความแม่นยำจะสูงขึ้นแบบนี้';
+    mets = [['ความแม่นยำเดิม', a0 + '%'], ['ถ้าเดินตาที่หาได้', '<span class="eacc">' + a1 + '</span>%'], ['หาตาที่ดีกว่าได้', ok + '/' + n]];
+    btns = `<button class="btn p" type="button" id="se-path">กลับไปที่เกม</button><button class="btn" type="button" id="se-again">ฝึกชุดนี้อีกครั้ง</button>`;
+    stars = ok === n ? 3 : ok ? 2 : 1;
+  }
+  el.innerHTML = `<div class="ebox ${kind}"><span class="eic">${kind === 'win' ? IC_WIN : IC_LOSE}</span><h2>${h}</h2>${stars ? starRow(stars, true) : ''}<p class="sub">${sub}</p><div class="emet">${mets.map((m, i) => `<div style="--i:${i}"><b>${m[1]}</b><span>${m[0]}</span></div>`).join('')}</div><div class="ebtns">${btns}</div></div>`;
+  void el.offsetWidth; el.classList.add('on');
+  if (kind === 'win') { setTimeout(() => AU.play('solve'), 200); confetti(s.kind === 'test' ? 160 : 90); }
+  const again = $('se-again'), more = $('se-more');
+  $('se-path').onclick = () => sessExit();
+  if (again) again.onclick = () => { const o = s.remake ? s.remake() : null; if (o) sessStart(o); };
+  if (more) more.onclick = () => startSrs(s.back);
+}
+
+/* ----- builders ----- */
+function startSrs(back) {
+  const keys = srsDue().slice(0, 12);
+  const items = keys.map(srsItem).filter(Boolean);
+  sessStart({ kind: 'srs', title: 'ทบทวน', items, back: back || 'practice', remake: () => null });
+}
+function setItems(v, node) {
+  const Z = pzOf(v), pool = node.lvl ? Z.filter(z => z.lvl === node.lvl) : Z.slice();
+  const fresh = pool.filter(z => !(S.puzzles[z.id] && S.puzzles[z.id].ok)), seen = pool.filter(z => S.puzzles[z.id] && S.puzzles[z.id].ok);
+  const pickN = (a, k) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
+  return [...pickN(fresh, node.n), ...pickN(seen, node.n)].slice(0, node.n).map(z => Object.assign({}, z, { v, src: 'p' }));
+}
+function startSet(v, T, node) {
+  const mk = () => ({ kind: 'set', title: node.title, items: setItems(v, node), back: 'learn', node, tier: T, remake: mk });
+  sessStart(mk());
+}
+function testItems(v, T) {
+  const lessonPool = [], pz = [];
+  for (const n of T.nodes) if (n.k === 'l') { const [l] = findLesson(n.id); if (l) l.steps.forEach((_, i) => { const z = stepPz(l, i, v); if (z) lessonPool.push(z); }); }
+  const lv = T.t === 1 ? [1] : T.t === 2 ? [2] : T.t === 3 ? [3] : T.t === 4 ? [2, 3] : [];
+  pzOf(v).forEach(z => { if (lv.includes(z.lvl)) pz.push(Object.assign({}, z, { v, src: 'p' })); });
+  const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const wantPz = pz.length ? Math.min(3, pz.length) : 0, A = sh(lessonPool), B = sh(pz);
+  const out = [...B.slice(0, wantPz), ...A.slice(0, 6 - wantPz)];
+  if (out.length < 6) out.push(...B.slice(wantPz, wantPz + 6 - out.length));
+  return sh(out).slice(0, 6).map(z => Object.assign({}, z, { srsKey: null }));
+}
+function startTest(v, T) {
+  const mk = () => ({ kind: 'test', title: 'สอบชั้น' + T.name, items: testItems(v, T), back: 'learn', tier: T, remake: mk });
+  const o = mk(); if (o.items.length < 3) { ltoast('<b>ชั้นนี้ยังมีโจทย์ไม่พอสำหรับสอบ</b>'); return; }
+  sessStart(o);
+}
+function retryItems(g) {
+  const out = [], first = new Pos(g.start, g.v).turn === meColor();
+  for (const i of myPlies()) {
+    const ev = g.evals[i]; if (!ev || !(ev.cls === 'mistake' || ev.cls === 'blunder') || !ev.best || ev.same) continue;
+    const p = new Pos(g.start, g.v); let okp = true; for (const u of g.moves.slice(0, i)) { const m = p.fromUci(u); if (!m) { okp = false; break; } p.make(m); } if (!okp) continue;
+    const fen = p.fen(), mx = S.mistakes.find(x => x.fen === fen && x.played === g.moves[i]);
+    out.push({ id: 'r' + g.t0 + '-' + i, v: g.v, lvl: 0, goal: 'fix', fen, line: [ev.best], played: g.moves[i], playedSan: g.sans[i], ply: i, retry: true, mid: mx ? mx.id : null, srsKey: mx ? 'm:' + mx.id : null,
+      hint: 'ในเกม คุณเดิน ' + g.sans[i] + ' ซึ่งเสียเปรียบ ลองหาตาอื่น', why: 'ตาที่ดีที่สุดคือ ' + ev.bestSan + (ev.why ? ' · ' + ev.why : '') });
+  }
+  void first; return out.slice(0, 10);
+}
+const retryCount = () => { try { const g = G(); return isPvp() || isNet() ? 0 : retryItems(g).length; } catch (e) { return 0; } };
+function startRetry() {
+  const g = G(), sum = accSummary();
+  const mine = myPlies().filter(i => g.evals[i]).map(i => [i, g.evals[i].acc]);
+  const mk = () => ({ kind: 'retry', title: 'ฝึกตาที่พลาด', items: retryItems(g).map(z => Object.assign({}, z)), back: 'play', acc0: sum ? sum.acc : 0, mine, remake: mk });
+  sessStart(mk());
+}
+
+/* ----- the path screen ----- */
+const IC_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>';
+const IC_TGT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>';
+const IC_CROWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+const IC_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+const ZZ = [0, 1, 1.6, 1, 0, -1, -1.6, -1];
+function learnModeUI(v) {
+  let m = $('learn-mode');
+  if (!m) { m = document.createElement('div'); m.id = 'learn-mode'; m.className = 'chips seg'; $('learn-v').after(m); const p = document.createElement('div'); p.id = 'learn-path'; $('learn-groups').after(p); const s = document.createElement('div'); s.id = 'learn-srs'; s.className = 'card daily'; s.hidden = true; m.after(s); }
+  chips(m, [['path', 'เส้นทาง'], ['all', 'ทุกบท']], inPath() ? 'path' : 'all', k => { S.learnMode = k; save(); renderLessonList(); });
+  renderSrsCard('learn-srs');
+  const path = inPath();
+  $('learn-pieces').hidden = $('learn-groups').hidden = path; $('learn-path').hidden = !path;
+  if (path) renderPath(v);
+  return path;
+}
+function renderPath(v) {
+  const host = $('learn-path'), [d, n] = pathStats(v), nx = pathNext(v), ct = curTier(v);
+  $('learn-count').textContent = `${VNAME[v]} · ชั้น${ct.name} · ผ่าน ${d} จาก ${n} ด่าน`;
+  $('learn-prog').style.width = (100 * d / n) + '%';
+  host.innerHTML = PATH[v].map(T => {
+    const open = tierOpen(v, T.t), pass = tierPassed(T), dn = T.nodes.filter(x => nodeDone(v, x, T)).length;
+    const banner = `<div class="tier c${T.t + 1}${open ? '' : ' lock'}"><div class="tnum">${T.t + 1}</div><div class="ttx"><b>ชั้น${T.name}</b><small>${T.sub} · ${dn}/${T.nodes.length} ด่าน</small></div>${pass ? `<span class="medal" title="ผ่านชั้นนี้แล้ว">${IC_CROWN}</span>` : open ? `<button class="btn sm" type="button" data-test="${T.t}">${T.t === 0 && !dn ? 'รู้อยู่แล้ว? สอบข้าม' : 'สอบข้ามชั้น'}</button>` : `<span class="medal off">${IC_LOCK}</span>`}</div>`;
+    const nodes = T.nodes.map((x, i) => {
+      const ok = nodeOpen(v, T, i), done = nodeDone(v, x, T), cur = nx && nx[0] === T && nx[1] === i, st = nodeStars(x, T);
+      const ic = !ok ? IC_LOCK : x.k === 'l' ? IC_BOOK : x.k === 'p' ? IC_TGT : IC_CROWN;
+      return `<div class="pnode${x.k === 't' ? ' pt' : ''}" style="--x:${ZZ[i % ZZ.length]}">${cur ? `<span class="pbub">${done ? 'ทวน' : (S.lessonAt && S.lessonAt.id === x.id ? 'เรียนต่อ' : 'เริ่ม')}</span>` : ''}<button class="pbtn${done ? ' done' : ''}${ok ? '' : ' lock'}${cur ? ' cur' : ''} k${x.k}" type="button" data-t="${T.t}" data-i="${i}" data-id="${x.id}" aria-label="${esc(x.title)}${ok ? '' : ' ยังล็อกอยู่'}">${ic}</button>${done && x.k !== 't' ? starRow(st) : ''}<span class="plab">${esc(x.title)}</span></div>`;
+    }).join('');
+    return `<div class="tblock c${T.t + 1}">${banner}<div class="pcol">${nodes}<svg class="pline" aria-hidden="true"></svg></div></div>`;
+  }).join('');
+  host.querySelectorAll('.pbtn').forEach(b => b.onclick = () => {
+    const T = PATH[v][+b.dataset.t], i = +b.dataset.i, x = T.nodes[i];
+    if (!nodeOpen(v, T, i)) { ltoast(tierOpen(v, T.t) ? '<b>ผ่านด่านก่อนหน้าก่อน</b><small>หรือแตะ สอบข้ามชั้น ถ้ารู้เรื่องนี้แล้ว</small>' : '<b>ชั้นนี้ยังล็อกอยู่</b><small>สอบผ่านชั้นก่อนหน้าเพื่อปลดล็อก</small>'); AU.play('wrong'); return; }
+    if (x.k === 'l') { lerr = 0; openLesson(x.id, S.lessonAt && S.lessonAt.id === x.id ? S.lessonAt.step : 0); }
+    else if (x.k === 'p') startSet(v, T, x);
+    else startTest(v, T);
+  });
+  host.querySelectorAll('[data-test]').forEach(b => b.onclick = () => startTest(v, PATH[v][+b.dataset.test]));
+  requestAnimationFrame(() => drawPathLines(host));
+  const c = host.querySelector('.pbtn.cur');
+  if (c && !S.pathScrolled) { S.pathScrolled = true; setTimeout(() => { try { c.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60); }
+}
+function drawPathLines(host) {
+  host.querySelectorAll('.pcol').forEach(col => {
+    const svg = col.querySelector('.pline'), r0 = col.getBoundingClientRect(); if (!r0.width) return;
+    const pts = [...col.querySelectorAll('.pbtn')].map(b => { const r = b.getBoundingClientRect(); return [r.left - r0.left + r.width / 2, r.top - r0.top + r.height / 2, b.classList.contains('done')]; });
+    svg.setAttribute('viewBox', `0 0 ${r0.width} ${r0.height}`); svg.setAttribute('width', r0.width); svg.setAttribute('height', r0.height);
+    let h = '';
+    for (let i = 1; i < pts.length; i++) { const [x0, y0, d0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2; h += `<path d="M${x0} ${y0} C${x0} ${my} ${x1} ${my} ${x1} ${y1}" class="${d0 ? 'dn' : ''}"/>`; }
+    svg.innerHTML = h;
+  });
+}
+addEventListener('resize', () => { const h = $('learn-path'); if (h && !h.hidden) drawPathLines(h); });
+
+/* ----- home screen pieces ----- */
+function homeLearn(hv) {
+  if (curLesson) return ['เรียนต่อ', curLesson.title];
+  const nx = pathNext(hv), [d, n] = pathStats(hv);
+  return nx ? ['เส้นทางเรียน', `ชั้น${nx[0].name} · ด่านต่อไป: ${nx[0].nodes[nx[1]].title}`] : ['เส้นทางเรียน', `ผ่านครบ ${d} จาก ${n} ด่านแล้ว`];
+}
+function homeSrsCard(lic) {
+  const I = srsInfo(); if (!I.total) return null;
+  return ['srs', `<span class="ic" style="color:var(--acc2)">${IC_SRS}</span>`, 'ทบทวนวันนี้', I.due ? `${I.due} ข้อถึงรอบทวน` : 'ทวนครบแล้ว ข้อต่อไปอีก ' + fmtWait(I.next), I.due ? String(I.due) : ''];
+}
+Object.assign(window.__ruk, { sess: () => sess, curPz: () => curPz, path: () => PATH });
 
 /* ---------- stats ---------- */
 function renderStats() {
