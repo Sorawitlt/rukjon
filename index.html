@@ -130,6 +130,7 @@ body.th .sq .co{color:var(--tLine)}body.th .sq.d .co{color:var(--tLab)}
 .status.win{color:var(--acc2)}
 .sub{color:var(--mute);margin:4px 0 0;font-size:15px}
 .badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-family:Mitr;font-size:14px;color:#10291f}
+.hint-line{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.86rem;color:var(--mute)}.hint-line b{color:var(--ink,inherit);font-weight:600}.hint-line .btn{padding:5px 12px;font-size:.85rem}
 .verdict{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:6px}
 .verdict p{margin:0}
 .meter{display:flex;align-items:center;gap:10px}
@@ -440,7 +441,7 @@ section.on{animation:secIn .32s ease both}
       </div>
       <div class="side">
         <div class="card">
-          <p class="status" id="status">กำลังโหลด</p><p class="sub" id="sub"></p>
+          <p class="status" id="status">กำลังโหลด</p><p class="sub" id="sub"></p><div class="hint-line" id="hint-line" hidden></div>
           <div class="netbar" id="netbar" hidden><span id="net-st"></span><button class="btn" id="net-link" type="button">ลิงก์ห้อง</button><button class="btn" id="net-leave" type="button">ออกจากห้อง</button></div>
           <div class="verdict" id="verdict" hidden></div>
           <div class="row" id="confirm" hidden style="margin-top:10px"><button class="btn p" id="cf-yes" style="flex:1">ยืนยัน</button><button class="btn" id="cf-no">ยกเลิก</button></div>
@@ -1942,7 +1943,7 @@ function xTactic(pos, m) {
   return '';
 }
 let shared3 = null;
-function explainGood(pos, m, S) {
+function explainGood0(pos, m, S) {
   S = S || (shared3 = shared3 || new Searcher());
   const X = xNames(pos), us = pos.turn, them = us ^ 24, legal = pos.legal();
   if (!m || !legal.includes(m)) return '';
@@ -1955,7 +1956,7 @@ function explainGood(pos, m, S) {
   if (!pos.legal().length) { const mate = pos.inCheck(); done(); return mate ? X.mate + ' ชนะเกมทันที' : ''; }
   const r = S.think(pos, { depth: 5, nodes: 60000 });
   const sc = -r.score;
-  if (sc > MATE - 1000) { const n = Math.ceil((MATE - sc) / 2); done(); return 'บังคับให้' + X.mate + 'ได้ใน ' + n + ' ตา อีกฝ่ายหนีไม่พ้น'; }
+  if (sc > MATE - 1000) { const n = 1 + Math.round((MATE - sc) / 2); done(); return 'บังคับให้' + X.mate + 'ได้ใน ' + n + ' ตา อีกฝ่ายหนีไม่พ้น'; }
   const after = xLine(pos, us, S, 6), gain = after - before;
   const chk = pos.inCheck(), recap = capT && pos.attacked(to, them);
   const still = xTargets(pos, them);
@@ -2040,7 +2041,125 @@ function explainBad(pos, played, best, S) {
   return out;
 }
 
-const api = { Pos, explainGood, explainBad, Searcher, START, MK_START, mkCount, analyze, KHON, MET, PROMO, sqName, sqNameTh, FILES_TH, sqIdx, LEVELS, choose, MATE, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, WHITE, BLACK, mFrom, mTo, mPromo, mFlag };
+/* ---- sacrifices: say why a recommended move gives a piece away, from the line the engine found ---- */
+/* the piece the move leaves to be taken (worst case by a simple exchange count), or null */
+function xSac(pos, m) {
+  const us = pos.turn, to = (m >> 6) & 63, flag = m >> 15;
+  const capT = pos.b[to] ? pos.b[to] & 7 : (flag & 1) ? PAWN : 0;
+  const got = capT ? pos.val[capT] : 0;
+  const pre = new Set(xTargets(pos, us ^ 24).map(t => t.sq));
+  pos.make(m);
+  let worst = null;
+  if (pos.legal().length) for (const c of pos.legal()) {
+    const s = (c >> 6) & 63, p = pos.b[s];
+    if (!p || (p & 24) !== us || (p & 7) === KING || (s !== to && pre.has(s))) continue;
+    const t = p & 7, at = pos.b[c & 63] & 7;
+    pos.make(c); const back = pos.attacked(s, us); pos.unmake();
+    const net = pos.val[t] - (back && at !== KING ? pos.val[at] : 0) - got;
+    if (net >= 150 && (!worst || net > worst.net)) worst = { t, sq: s, net, cap: c, by: at };
+  }
+  pos.unmake();
+  return worst;
+}
+/* the move as written for a person, from the position before it */
+function xSan(pos, m) { return pos.san(m).replace('#', ' ' + xNames(pos).mate).replace('+', ' รุก'); }
+/* follow a line of uci moves from pos, return the moves that were legal */
+function xPlay(pos, ucis) { const out = []; for (const u of ucis || []) { const m = pos.fromUci(u); if (!m) break; out.push(m); pos.make(m); } return out; }
+/* our own engine's line, when the strong engine is not there */
+function xAppInfo(pos, m, S) {
+  const us = pos.turn;
+  pos.make(m);
+  const pv = [];
+  let mate = 0, cp = 0, n = 0;
+  if (pos.legal().length) {
+    const r = S.think(pos, { time: 600, depth: 9 });
+    const sc = -r.score; cp = sc;
+    if (sc > MATE - 1000) mate = 1 + Math.round((MATE - sc) / 2);
+    for (; n < (mate ? 2 * mate - 1 : 6) && n < 11 && pos.legal().length; n++) { const q = S.think(pos, mate ? { time: 400, depth: 14 } : { time: 150, depth: 7 }); if (!q.move) break; pv.push(pos.uci(q.move)); pos.make(q.move); }
+    for (let i = 0; i < n; i++) pos.unmake();
+  }
+  pos.unmake();
+  const info = { mate, cp, pv: [pos.uci(m)].concat(pv) };
+  const sac = xSac(pos, m);
+  if (sac) {
+    pos.make(m); pos.make(sac.cap);
+    if (pos.legal().length) {
+      const r = S.think(pos, { time: 400, depth: 9 });
+      const rep = { mate: r.score > MATE - 1000 ? Math.round((MATE - r.score + 1) / 2) : 0, cp: r.score, pv: r.move ? [pos.uci(r.move)] : [] };
+      if (r.move) { pos.make(r.move); for (let k = 0; k < 3 && pos.legal().length; k++) { const q = S.think(pos, { time: 150, depth: 6 }); if (!q.move) break; rep.pv.push(pos.uci(q.move)); pos.make(q.move); } for (let k = rep.pv.length - 1; k >= 0; k--) pos.unmake(); }
+      info.reply = rep;
+    }
+    pos.unmake(); pos.unmake();
+  }
+  return info;
+}
+/* text for a sacrifice, or null when the move gives nothing away.
+   info: { mate (our moves to mate, counting this one), cp, pv: [uci from this move], reply: { mate, cp, pv } after they take } */
+function explainSac(pos, m, info) {
+  const sac = xSac(pos, m); if (!sac || !info) return null;
+  const X = xNames(pos), us = pos.turn, them = us ^ 24, to = (m >> 6) & 63, pn = X.N[sac.t];
+  const before = xBal(pos, us), parts = [];
+  // where the line goes
+  const q = new Pos(pos.fen(), pos.v), mv = xPlay(q, info.pv), line = [];
+  { const r = new Pos(pos.fen(), pos.v); for (const x of mv.slice(0, info.mate > 0 ? 2 * info.mate - 1 : 7)) { line.push(r.uci(x)); r.make(x); }
+    if (info.mate > 0 && (r.legal().length || !r.inCheck()) && line.length > 3) line.length = 3; }
+  let back = 0;
+  if (!info.mate && mv.length >= 3) {
+    const r = new Pos(pos.fen(), pos.v); let k = 0;
+    for (const x of mv) { r.make(x); k++; if (k >= 3 && k % 2 === 1 && xBal(r, us) >= before - 40) { back = k; break; } }
+  }
+  if (info.mate > 0) parts.push('สละ' + pn + 'เพื่อบังคับ' + X.mate + 'ใน ' + info.mate + ' ตา');
+  else if (back) parts.push('สละ' + pn + 'แล้วได้หมากคืนใน ' + ((back + 1) / 2) + ' ตา');
+  else if (info.cp >= 100) parts.push('สละ' + pn + ' เครื่องคิดต่อแล้วยังเห็นว่าเราได้เปรียบ (+' + (info.cp / 100).toFixed(1) + ')');
+  else parts.push('สละ' + pn + ' เครื่องคิดต่อแล้วเห็นว่าดีที่สุดในตอนนี้');
+  // discovered check: the move opens a line for another piece
+  pos.make(m);
+  if (pos.inCheck()) {
+    const k = pos.b.findIndex(p => p === (them | KING));
+    let checker = -1;
+    for (let s = 0; s < 64 && checker < 0; s++) {
+      const p = pos.b[s]; if (!p || (p & 24) !== us || s === to) continue;
+      const keep = pos.b[s]; pos.b[s] = 0; const still = pos.inCheck(); pos.b[s] = keep;
+      if (!still) checker = s;
+    }
+    if (checker >= 0 && k >= 0) parts.push(X.N[pos.b[to] & 7] + 'หลบทางให้' + X.nm(pos.b[checker] & 7, checker).trim() + ' รุก');
+  }
+  pos.unmake();
+  // what happens if they take
+  const rp = info.reply;
+  if (rp && rp.pv && rp.pv.length) {
+    const r = new Pos(pos.fen(), pos.v); r.make(m); r.make(sac.cap);
+    const y = r.fromUci(rp.pv[0]);
+    if (y) {
+      const who = X.N[sac.by], s1 = xSan(r, y);
+      let tail = '';
+      if (rp.mate === 1) tail = '';
+      else if (rp.mate > 1) tail = ' แล้ว' + X.mate + 'ใน ' + rp.mate + ' ตา';
+      else {
+        const z = new Pos(r.fen(), r.v), ms = xPlay(z, rp.pv);
+        if (ms.length && xBal(z, us) >= before - 40) tail = ' แล้วได้หมากคืน';
+      }
+      parts.push('ถ้า' + who + 'กิน' + pn + ' ตอบด้วย ' + s1 + tail);
+    }
+  }
+  return { why: parts.slice(0, 3).join(' · '), line };
+}
+/* explanation plus the line to show on the board (line only for sacrifices) */
+function explainMove(pos, m, S, info) {
+  try {
+    if (m && pos.legal().includes(m) && xSac(pos, m)) {
+      S = S || (shared3 = shared3 || new Searcher());
+      const ok = info && info.pv && info.pv.length ? info : xAppInfo(pos, m, S);
+      const x = explainSac(pos, m, ok);
+      if (x) return x;
+    }
+  } catch (e) { }
+  return { why: explainGood0(pos, m, S), line: null };
+}
+
+function explainGood(pos, m, S, info) { return explainMove(pos, m, S, info).why; }
+
+const api = { Pos, explainGood, explainMove, xSac, explainBad, Searcher, START, MK_START, mkCount, analyze, KHON, MET, PROMO, sqName, sqNameTh, FILES_TH, sqIdx, LEVELS, choose, MATE, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, WHITE, BLACK, mFrom, mTo, mPromo, mFlag };
 root.RukEngine = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : this);
@@ -2773,7 +2892,7 @@ function makeBoard(host, cfg) {
 const uciSq = u => [sqIdx(u.slice(0, 2)), sqIdx(u.slice(2, 4))];
 
 /* ---------- workers: one plays, one judges ---------- */
-const WSRC = $('eng').textContent + '\n;self.onmessage=function(e){var d=e.data,R=self.RukEngine,p=new R.Pos(d.start,d.v);for(var i=0;i<d.moves.length;i++)p.make(p.fromUci(d.moves[i]));var out;if(d.kind==="analyze"){out=R.analyze(p,d.played,{time:d.time});}else{var r;if(d.kind==="hint"){self.hs=self.hs||new R.Searcher();r=self.hs.think(p,{time:d.time||1200});}else if(d.kind==="score"){self.ss=self.ss||new R.Searcher();r=self.ss.think(p,{time:d.time||250});}else r=R.choose(p,d.level,undefined,d.style,d.tlimit);out={uci:r.move?p.uci(r.move):"",score:r.score,depth:r.depth};if(d.kind==="hint"&&r.move){try{out.why=R.explainGood(p,r.move);}catch(x){}}}out.id=d.id;self.postMessage(out);};';
+const WSRC = $('eng').textContent + '\n;self.onmessage=function(e){var d=e.data,R=self.RukEngine,p=new R.Pos(d.start,d.v);for(var i=0;i<d.moves.length;i++)p.make(p.fromUci(d.moves[i]));var out;if(d.kind==="analyze"){out=R.analyze(p,d.played,{time:d.time});}else{var r;if(d.kind==="hint"){self.hs=self.hs||new R.Searcher();r=self.hs.think(p,{time:d.time||1200});}else if(d.kind==="score"){self.ss=self.ss||new R.Searcher();r=self.ss.think(p,{time:d.time||250});}else r=R.choose(p,d.level,undefined,d.style,d.tlimit);out={uci:r.move?p.uci(r.move):"",score:r.score,depth:r.depth};if(d.kind==="hint"&&r.move){try{var em=R.explainMove(p,r.move);out.why=em.why;out.line=em.line;}catch(x){}}}out.id=d.id;self.postMessage(out);};';
 function mkWorker() {
   try {
     const w = new Worker(URL.createObjectURL(new Blob([WSRC], { type: 'text/javascript' })));
@@ -2788,6 +2907,21 @@ let reqId = 0;
 const FSF_ELO = [500, 800, 1150, 1500, 1900], FSF_MS = [300, 400, 600, 800, 1200, 2500];
 const fsfOk = () => typeof FSF !== 'undefined' && FSF.usable();
 const fsScore = r => r.mate ? (r.mate > 0 ? E.MATE - 2 * r.mate : -E.MATE - 2 * r.mate) : r.cp;
+/* why a move is good; for a sacrifice, also what the strong engine sees if they take */
+async function fsfWhy(p, base, uci, top) {
+  const m = p.fromUci(uci); if (!m) return { why: '', line: null };
+  let info = null;
+  try {
+    const sac = E.xSac(p, m);
+    if (sac) {
+      info = { mate: top.mate > 0 ? top.mate : 0, cp: top.mate ? (top.mate > 0 ? 9999 : -9999) : top.cp, pv: top.pv && top.pv[0] === uci ? top.pv.slice(0, 9) : [uci] };
+      if (info.pv.length < 3) { const r2 = await FSF.search('b', Object.assign({}, base, { moves: base.moves.concat([uci]), movetime: 500 })); info.pv = [uci].concat((r2.pv || []).slice(0, 8)); }
+      const rep = await FSF.search('b', Object.assign({}, base, { moves: base.moves.concat([uci, p.uci(sac.cap)]), movetime: 500 }));
+      info.reply = { mate: rep.mate > 0 ? rep.mate : 0, cp: rep.mate ? (rep.mate > 0 ? 9999 : -9999) : rep.cp, pv: rep.pv && rep.pv.length ? rep.pv.slice(0, 5) : rep.uci ? [rep.uci] : [] };
+    }
+  } catch (e) { info = null; }
+  return E.explainMove(p, m, undefined, info);
+}
 async function askFsf(msg) {
   const p = new Pos(msg.start, msg.v); for (const u of msg.moves) { const m = p.fromUci(u); if (!m) throw new Error('bad move'); p.make(m); }
   const base = { v: msg.v, start: msg.start, moves: msg.moves };
@@ -2799,8 +2933,8 @@ async function askFsf(msg) {
   if (msg.kind === 'hint' || msg.kind === 'score') {
     const r = await FSF.search(msg.kind === 'hint' ? 'a' : 'b', Object.assign({}, base, { movetime: msg.time || 800 }));
     if (!r.uci && msg.kind === 'hint') throw new Error('no move');
-    let why = ''; if (msg.kind === 'hint') { try { why = E.explainGood(p, p.fromUci(r.uci)); } catch (x) {} }
-    return { id: msg.id, uci: r.uci, score: fsScore(r), why, engine: 'fsf' };
+    let why = '', line = null; if (msg.kind === 'hint') { try { const w = await fsfWhy(p, base, r.uci, r); why = w.why; line = w.line; } catch (x) {} }
+    return { id: msg.id, uci: r.uci, score: fsScore(r), why, line, engine: 'fsf' };
   }
   if (msg.kind === 'analyze') {
     const t = Math.max(250, Math.round((msg.time || 800) * 0.75));
@@ -2811,7 +2945,7 @@ async function askFsf(msg) {
     let sPlayed = sBest;
     if (msg.played !== a.uci) sPlayed = Math.min(sBest, fsScore(await FSF.search('b', Object.assign({}, base, { movetime: Math.round(t * 0.7), only: msg.played }))));
     let why = '', whyBad = '';
-    try { why = E.explainGood(p, bm); if (pm !== bm && sBest - sPlayed >= 60) whyBad = E.explainBad(p, pm, bm); } catch (e) {}
+    try { why = (await fsfWhy(p, base, a.uci, a)).why; if (pm !== bm && sBest - sPlayed >= 60) whyBad = E.explainBad(p, pm, bm); } catch (e) {}
     return { id: msg.id, best: a.uci, bestSan: p.san(bm), sBest, sPlayed, depth: a.depth, same: msg.played === a.uci, why, whyBad, engine: 'fsf' };
   }
   throw new Error('kind');
@@ -2830,8 +2964,8 @@ function ask0(W, msg) {
       const p = new Pos(msg.start, msg.v); msg.moves.forEach(u => p.make(p.fromUci(u)));
       if (msg.kind === 'analyze') { const a = E.analyze(p, msg.played, { time: Math.min(msg.time || 600, 600) }); a.id = id; return res(a); }
       const r = msg.kind === 'hint' || msg.kind === 'score' ? new E.Searcher().think(p, { time: msg.time || 800 }) : E.choose(p, msg.level, undefined, msg.style, msg.tlimit);
-      let why = ''; if (msg.kind === 'hint' && r.move) { try { why = E.explainGood(p, r.move); } catch (x) { } }
-      res({ id, uci: r.move ? p.uci(r.move) : '', score: r.score, why });
+      let why = '', line = null; if (msg.kind === 'hint' && r.move) { try { const w = E.explainMove(p, r.move); why = w.why; line = w.line; } catch (x) { } }
+      res({ id, uci: r.move ? p.uci(r.move) : '', score: r.score, why, line });
     }, 30);
   });
 }
@@ -3041,6 +3175,7 @@ const TCS = [['none', 'ไม่จับเวลา'], ['3+2', '3 นาที
 const AI_ELO = [500, 800, 1150, 1500, 1900, 2600];
 const REASON = { time: 'หมดเวลา', mate: 'รุกฆาต', stalemate: 'อับ เดินไม่ได้แต่ไม่โดนรุก', material: 'หมากเหลือไม่พอรุกฆาต', fifty: 'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย', repetition: 'ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง', count: 'นับศักดิ์ครบแล้วยังไม่จน', resign: 'ยอมแพ้' };
 const pb = makeBoard($('play-board'), { onMove: u => playerMove(u), onPremove: u => { premove = u; renderPlay(); }, canPick: () => canPlay() || canPremove() });
+let hintLine = null, linePlay = 0;
 let gpos, gtoken = 0, thinking = false, hintArrow = null, hintSan = '', hintWhy = '', anaToken = 0, freshAnim = false, premove = null, pendConfirm = null, rv = null;
 function parseTc(k) { const m = /^(\d+)\+(\d+)$/.exec(k || ''); return m ? { b: +m[1] * 60000, i: +m[2] * 1000, k } : null; }
 function newGameState(v, mode, level, me, x) {
@@ -3493,9 +3628,9 @@ var FSF = (function () {
         X.sf.postMessage('position fen ' + String(o.start).replace(/~/g, '') + (o.moves && o.moves.length ? ' moves ' + o.moves.join(' ') : ''));
         const mt = Math.max(60, Math.round(o.movetime || 800));
         const out = await wait1(X, 'go movetime ' + mt + (o.only ? ' searchmoves ' + o.only : ''), /^bestmove/, mt + 12000);
-        const bm = /^bestmove\s+(\S+)/.exec(out[out.length - 1]); let cp = 0, mate = 0, depth = 0;
-        for (let i = out.length - 2; i >= 0; i--) { const s = out[i]; if (!/ score /.test(s) || / upperbound| lowerbound/.test(s)) continue; const m = / score (cp|mate) (-?\d+)/.exec(s); if (m) { if (m[1] === 'cp') cp = +m[2]; else mate = +m[2]; const d = / depth (\d+)/.exec(s); depth = d ? +d[1] : 0; break; } }
-        return { uci: bm && bm[1] !== '(none)' ? bm[1] : '', cp, mate, depth };
+        const bm = /^bestmove\s+(\S+)/.exec(out[out.length - 1]); let cp = 0, mate = 0, depth = 0, pv = [];
+        for (let i = out.length - 2; i >= 0; i--) { const s = out[i]; if (!/ score /.test(s) || / upperbound| lowerbound/.test(s)) continue; const m = / score (cp|mate) (-?\d+)/.exec(s); if (m) { if (m[1] === 'cp') cp = +m[2]; else mate = +m[2]; const d = / depth (\d+)/.exec(s); depth = d ? +d[1] : 0; const v = / pv (.+)$/.exec(s); pv = v ? v[1].trim().split(/\s+/) : []; break; } }
+        return { uci: bm && bm[1] !== '(none)' ? bm[1] : '', cp, mate, depth, pv };
       });
       X.chain = job.catch(() => {});
       return job;
@@ -3647,6 +3782,7 @@ function renderPlay() {
     else if (gpos.turn === meColor()) { sEl.textContent = pendConfirm ? 'ยืนยันตานี้ไหม' : st.check ? (mk ? 'คุณโดนรุก! ต้องแก้' : 'คุณโดนรุก! ต้องแก้รุก') : 'ตาคุณเดิน'; sub.textContent = (hintArrow ? 'ตาที่ดี: ' + hintSan + (hintWhy ? ' · ' + hintWhy : '') : 'แตะหรือลากหมากของคุณเพื่อเดิน') + cnt; }
     else { sEl.textContent = 'ตา' + opN; sub.textContent = isNet() ? 'รอเพื่อนเดิน' + cnt : cnt.slice(3); }
   }
+  renderHintLine(st);
   $('confirm').hidden = !pendConfirm || !!st.over;
   if (pendConfirm) { const m = gpos.fromUci(pendConfirm); $('cf-yes').textContent = 'ยืนยัน ' + (m ? gpos.san(m) : pendConfirm); }
   renderClocks();
@@ -3669,6 +3805,33 @@ function renderPlay() {
   try { gameEvents(g, st); } catch (e) {}
   if ($('endcard') && $('endcard').classList.contains('on')) fillEnd(false);
   save();
+}
+/* the line the engine found after a sacrifice hint, with a button that plays it on the board */
+function renderHintLine(st) {
+  const el = $('hint-line'); if (!el) return;
+  const on = !!(hintArrow && hintLine && !st.over && !linePlay && gpos.turn === meColor());
+  el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
+  const q = new Pos(gpos.fen(), gpos.v), sans = [];
+  for (const u of hintLine) { const m = q.fromUci(u); if (!m) break; sans.push(q.mk ? q.san(m).replace('#', ' จน') : q.san(m)); q.make(m); }
+  el.innerHTML = '<span>ตาต่อไปที่เครื่องคิดไว้: <b>' + esc(sans.join(' ')) + '</b></span><button class="btn" id="hl-play" type="button">ดูบนกระดาน</button>';
+  $('hl-play').onclick = playHintLine;
+}
+async function playHintLine() {
+  if (!hintLine || linePlay) return;
+  const tok = gtoken, base = gpos.fen(), line = hintLine.slice(), q = new Pos(base, gpos.v), my = ++linePlay;
+  const alive = () => linePlay === my && tok === gtoken && gpos.fen() === base;
+  renderPlay();
+  for (let i = 0; i < line.length; i++) {
+    const m = q.fromUci(line[i]); if (!m) break;
+    const san = q.san(m); q.make(m);
+    if (!alive()) return;
+    pb.set(q, { last: uciSq(line[i]), hl: [], arrows: [], warn: [], interactive: false, anim: uciSq(line[i]) });
+    $('sub').textContent = 'เล่นให้ดู ตาที่ ' + (i + 1) + ' จาก ' + line.length + ': ' + san + (i === line.length - 1 ? ' · กำลังกลับตำแหน่งเดิม' : '');
+    await wait(1100);
+  }
+  await wait(900);
+  if (linePlay === my) linePlay = 0;
+  if (tok === gtoken) renderPlay();
 }
 function renderVerdict(st, ev, lastMine) {
   const g = G(), el = $('verdict'), prac = isPractice();
@@ -3738,7 +3901,7 @@ function playerMove(u, confirmed) {
   if (!confirmed && g.mode === 'rated' && !isPvp() && LOOK().confirm !== false) { pendConfirm = u; renderPlay(); return; }
   pendConfirm = null;
   const san = gpos.san(m), mover = gpos.turn === WHITE ? 'w' : 'b';
-  gpos.make(m); g.moves.push(u); g.sans.push(san); hintArrow = null; freshAnim = true; AU.play(sanSound(san));
+  gpos.make(m); g.moves.push(u); g.sans.push(san); hintArrow = null; linePlay = 0; freshAnim = true; AU.play(sanSound(san));
   clockAfterMove(mover);
   if (isNet() && HASNET) NET.sendMove(u, g.moves.length - 1, g.clock ? Math.max(0, g.clock[mover]) : undefined);
   if (!isPvp()) analyzeMove(g.moves.length - 1);
@@ -3802,7 +3965,7 @@ $('b-hint').onclick = async () => {
   $('b-hint').disabled = true;
   const r = await ask(W1, { kind: 'hint', v: g.v, start: g.start, moves: g.moves.slice(), time: 1200 });
   if (tok !== gtoken || !r.uci) { renderPlay(); return; }
-  const m = gpos.fromUci(r.uci); hintSan = m ? gpos.san(m) : r.uci; hintWhy = r.why || '';
+  const m = gpos.fromUci(r.uci); hintSan = m ? gpos.san(m) : r.uci; hintWhy = r.why || ''; hintLine = r.line && r.line.length > 1 && r.line[0] === r.uci ? r.line : null;
   hintArrow = uciSq(r.uci); g.hints = (g.hints || 0) + 1; renderPlay();
 };
 $('b-resign').onclick = () => { if (!G().over && G().moves.length) $('rs-sheet').classList.add('on'); };
