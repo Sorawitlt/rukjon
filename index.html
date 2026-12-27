@@ -2509,7 +2509,7 @@ const accCol = a => a >= 90 ? '#8fe3a0' : a >= 75 ? '#ffd36b' : a >= 55 ? '#ffab
 const R3 = window.Ruk3D;
 const LOOK = () => { const p = AU.pref(); if (!p.board || !R3.THEMES[p.board]) p.board = 'wood'; if (p.view !== '2d' && p.view !== '3d') p.view = '3d'; if (p.cam !== 'top') p.cam = 'tilt'; if (!['auto', 'light', 'dark'].includes(p.tone)) p.tone = 'auto'; if (!PCS[p.pcs]) p.pcs = 'classic'; if (!['all', 'count', 'off'].includes(p.toasts)) p.toasts = 'all'; return p; };
 const BOARDS = [];
-window.__ruk = { BOARDS, sqIdx: s => sqIdx(s), state: () => S };
+window.__ruk = { BOARDS, sqIdx: s => sqIdx(s), state: () => S, save: () => save() };
 let no3d = '', threeP = null;
 function applyTone() { document.documentElement.dataset.tone = LOOK().tone; }
 function apply2dTheme() {
@@ -2910,7 +2910,7 @@ function renderPfAv() { $('pf-av').innerHTML = AVS.map(a => `<button type="butto
 function saveProfile() {
   const n = cleanName($('pf-name').value);
   if (n.length < 2) { $('pf-msg').textContent = 'ตั้งชื่ออย่างน้อย 2 ตัวอักษร'; return; }
-  S.profile = { id: (S.profile && S.profile.id) || rid(10), name: n, av: AVS.includes(pfPick) ? pfPick : AVS[0] }; save();
+  S.profile = { id: (S.profile && S.profile.id) || rid(10), name: n, av: AVS.includes(pfPick) ? pfPick : AVS[0] }; S.profileT = Date.now(); save();
   $('pf-sheet').classList.remove('on');
   const f = pfAfter; pfAfter = null; pfCancel = null;
   try { renderPlay(); } catch (e) {}
@@ -3160,7 +3160,7 @@ window.addEventListener('online', () => NET.wake());
 var CLOUD = (function () {
   const CFG = {"apiKey": "AIzaSyD3KRMtbTL914DR5UdC57N7CI-Oi2q1pF4", "authDomain": "rukjon.firebaseapp.com", "projectId": "rukjon", "storageBucket": "rukjon.firebasestorage.app", "messagingSenderId": "165758056863", "appId": "1:165758056863:web:b7f3a7dda2bafd418525aa"};
   const VER = '13.5.1', BASE = 'https://www.gstatic.com/firebasejs/' + VER + '/';
-  let fb = null, loading = null, user = null, busy = false, msg = '', pushT = null, lastPushed = '', ready = false;
+  let fb = null, loading = null, user = null, busy = false, msg = '', pushT = null, lastKey = '', ready = false, unsub = null, pushing = null, again = false, lastSync = 0, offline = false;
   const on = () => !!(CFG && CFG.apiKey && CFG.projectId);
   const uidId = u => String(u || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16).padEnd(6, '0');
   const ERR = {
@@ -3170,27 +3170,52 @@ var CLOUD = (function () {
     'auth/configuration-not-found': 'ยังไม่ได้เปิดการล็อกอินด้วย Google ใน Firebase',
     'permission-denied': 'Firebase ยังไม่ให้บันทึก เช็กว่าวางกฎในแท็บ Rules ของ Firestore แล้วกด Publish แล้ว'
   };
-  const errText = e => ERR[e && e.code] || 'ล็อกอินไม่สำเร็จ (' + String(e && (e.code || e.message) || e).slice(0, 60) + ')';
+  const errText = e => ERR[e && e.code] || 'ซิงก์ไม่สำเร็จ (' + String(e && (e.code || e.message) || e).slice(0, 60) + ')';
+  const netErr = e => /unavailable|network|offline|failed-precondition|deadline/i.test(String(e && (e.code || e.message) || ''));
 
-  /* ----- merge two copies of the player data ----- */
+  /* ----- merge two copies of the player data: nothing that either copy holds is lost ----- */
   function merge(L, R) {
-    R = R || {}; const out = {};
+    L = L || {}; R = R || {}; const out = {};
     const hk = h => [h.t || 0, h.v, h.r, h.mode, h.level, h.n].join('|');
     const H = new Map(); [...(R.history || []), ...(L.history || [])].forEach(h => { if (h && typeof h === 'object') H.set(hk(h), h); });
     out.history = [...H.values()].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-300);
     out.lessons = Object.assign({}, R.lessons || {}, L.lessons || {});
-    out.puzzles = {}; for (const k of new Set([...Object.keys(R.puzzles || {}), ...Object.keys(L.puzzles || {})])) { const a = (L.puzzles || {})[k] || {}, b = (R.puzzles || {})[k] || {}; out.puzzles[k] = Object.assign({}, b, a, { ok: !!(a.ok || b.ok) }); }
+    out.puzzles = {}; for (const k of new Set([...Object.keys(R.puzzles || {}), ...Object.keys(L.puzzles || {})])) { const a = (L.puzzles || {})[k] || {}, b = (R.puzzles || {})[k] || {}; out.puzzles[k] = Object.assign({}, b, a, { ok: !!(a.ok || b.ok), star: !!(a.star || b.star) }); }
     const M = new Map(); [...(R.mistakes || []), ...(L.mistakes || [])].forEach(x => { if (!x || !x.id) return; const o = M.get(x.id); M.set(x.id, o ? Object.assign({}, o, x, { fixed: !!(o.fixed || x.fixed) }) : x); });
     out.mistakes = [...M.values()].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-100);
     out.friends = {}; for (const k of new Set([...Object.keys(R.friends || {}), ...Object.keys(L.friends || {})])) { const a = (L.friends || {})[k] || {}, b = (R.friends || {})[k] || {}, nw = (a.t || 0) >= (b.t || 0) ? a : b; out.friends[k] = { name: nw.name, av: nw.av, t: Math.max(a.t || 0, b.t || 0), w: Math.max(a.w || 0, b.w || 0), l: Math.max(a.l || 0, b.l || 0), d: Math.max(a.d || 0, b.d || 0) }; }
     const rl = L.rating, rr = R.rating; out.rating = rl && rr ? ((rr.n || 0) > (rl.n || 0) ? rr : rl) : rl || rr || null;
     const dl = L.daily || {}, dr = R.daily || {}; out.daily = (dr.last || '') > (dl.last || '') ? Object.assign({}, dr, { best: Math.max(dl.best || 0, dr.best || 0) }) : Object.assign({}, dl, { best: Math.max(dl.best || 0, dr.best || 0) });
-    out.profile = R.profile || L.profile || null;
+    // the profile edited last wins; a copy with no edit time keeps the cloud's profile
+    out.pt = Math.max(L.pt || 0, R.pt || 0);
+    out.profile = (L.pt || 0) > (R.pt || 0) ? (L.profile || R.profile || null) : (R.profile || L.profile || null);
     out.learn = mergeLearn(L.learn, R.learn);
     return out;
   }
   let noLearn = false;
-  const payload = () => Object.assign(noLearn ? {} : { learn: learnPayload() }, { v: 1, t: Date.now(), profile: S.profile || null, history: S.history || [], lessons: S.lessons || {}, puzzles: S.puzzles || {}, mistakes: S.mistakes || [], friends: S.friends || {}, rating: S.rating || null, daily: S.daily || null });
+  const payload = () => Object.assign(noLearn ? {} : { learn: learnPayload() }, { v: 1, profile: S.profile || null, pt: S.profileT || 0, history: S.history || [], lessons: S.lessons || {}, puzzles: S.puzzles || {}, mistakes: S.mistakes || [], friends: S.friends || {}, rating: S.rating || null, daily: S.daily || null });
+  // the same data always gives the same text, whatever order the cloud returns the fields in
+  const stable = v => v === undefined ? undefined : v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? '[' + v.map(x => stable(x) === undefined ? 'null' : stable(x)).join(',') + ']' : '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+  const keyOf = d => { const x = Object.assign({}, d); delete x.t; delete x.v; if (noLearn) delete x.learn; return stable(x); };
+  function apply(m) {
+    const before = keyOf(payload());
+    Object.assign(S, { history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
+    if (m.learn && !noLearn) Object.assign(S, { srs: m.learn.srs, lstars: m.learn.stars, tiers: m.learn.tiers, psets: m.learn.psets, xp: m.learn.xp, badges: m.learn.badges, rush: m.learn.rush, mini: m.learn.mini, drills: m.learn.drills });
+    const p = cleanPf(m.profile) || (S.profile ? cleanPf(S.profile) : null);
+    if (p) S.profile = Object.assign(p, { id: uidId(user ? user.uid : '') });
+    S.profileT = m.pt || S.profileT || 0;
+    try { normLearn(); } catch (e) {}
+    return keyOf(payload()) !== before;
+  }
+  // redraw lists and stats after data from another device, without touching an open lesson, puzzle or game
+  function refreshViews() {
+    try {
+      if (S.view === 'stats') renderStats();
+      else if (S.view === 'home') renderHome();
+      else if (S.view === 'learn' && !curLesson) renderLessonList();
+      else if (S.view === 'practice' && !curPz) renderPzList();
+    } catch (e) {}
+  }
 
   /* ----- Firebase ----- */
   async function load() {
@@ -3201,81 +3226,125 @@ var CLOUD = (function () {
       const app = A.initializeApp(CFG), auth = U.getAuth(app), db = F.getFirestore(app);
       try { U.useDeviceLanguage && U.useDeviceLanguage(auth); } catch (e) {}
       fb = { U, F, auth, db };
-      U.onAuthStateChanged(auth, u => { user = u || null; if (user) { S.cloud = { email: user.email || '', name: user.displayName || '' }; pull(); } else { ready = false; if (S.cloud) { delete S.cloud; save(); } } render(); });
-      try { await U.getRedirectResult(auth); } catch (e) { msg = errText(e); render(); }
+      U.onAuthStateChanged(auth, u => {
+        const was = user && user.uid; user = u || null;
+        if (user) { S.cloud = { email: user.email || '', name: user.displayName || '' }; if (was !== user.uid) start(); }
+        else { stop(); ready = false; if (S.cloud) { delete S.cloud; save(); } }
+        render();
+      });
+      // only a page that is not cross-origin isolated can finish a redirect sign-in
+      if (!self.crossOriginIsolated) { try { await U.getRedirectResult(auth); } catch (e) { msg = errText(e); render(); } }
       return fb;
     })();
     try { return await loading; } catch (e) { loading = null; throw e; }
   }
-  async function pull() {
-    if (!user || !fb) return;
-    const { F, db } = fb, ref = F.doc(db, 'players', user.uid);
-    busy = true; msg = 'กำลังซิงก์สถิติ'; render();
+  const ref = () => fb.F.doc(fb.db, 'players', user.uid);
+  function start() { ready = true; msg = 'กำลังซิงก์สถิติ'; busy = true; render(); listen(); sync(true); }
+  function stop() { if (unsub) { try { unsub(); } catch (e) {} unsub = null; } clearTimeout(pushT); pushT = null; lastKey = ''; }
+  // live updates: when the other device saves, this one merges it in right away
+  function listen() {
+    if (unsub || !fb.F.onSnapshot) return;
     try {
-      const snap = await F.getDoc(ref);
-      const remote = snap.exists() ? snap.data() : null;
-      const m = merge(payload(), remote);
-      Object.assign(S, { history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
-      if (m.learn) Object.assign(S, { srs: m.learn.srs, lstars: m.learn.stars, tiers: m.learn.tiers, psets: m.learn.psets, xp: m.learn.xp, badges: m.learn.badges, rush: m.learn.rush, mini: m.learn.mini, drills: m.learn.drills });
-      const p = cleanPf(m.profile) || (S.profile ? cleanPf(S.profile) : null);
-      if (p) S.profile = Object.assign(p, { id: uidId(user.uid) });
-      save(); ready = true; msg = '';
-      await pushNow();
-      try { renderPlay(); } catch (e) {}
-      if (S.view === 'stats') renderStats();
-      if (!S.profile) openProfile(null, 'ล็อกอินแล้ว ตั้งชื่อกับรูปที่จะใช้กับบัญชีนี้ ทุกเครื่องที่ล็อกอินจะใช้ชื่อเดียวกัน');
-      if (typeof HASNET !== 'undefined' && HASNET) NET.sendProfile();
-    } catch (e) { msg = errText(e); }
-    busy = false; render();
+      unsub = fb.F.onSnapshot(ref(), { includeMetadataChanges: false }, snap => {
+        if (!snap.exists() || (snap.metadata && snap.metadata.hasPendingWrites)) return;
+        const remote = snap.data(), rk = keyOf(remote);
+        if (rk === lastKey) return; // our own save coming back
+        const m = merge(payload(), remote), changed = apply(m);
+        save(); lastSync = Date.now(); offline = false;
+        if (changed) refreshViews();
+        // this device holds something the cloud does not: send the merged copy back once
+        if (keyOf(Object.assign({ v: 1 }, payloadFromMerge(m))) !== rk) dirty(800); else lastKey = rk;
+        render();
+      }, e => { if (!netErr(e)) { msg = errText(e); render(); } unsub = null; setTimeout(() => { if (user && !unsub) listen(); }, 15000); });
+    } catch (e) {}
   }
-  async function pushNow() {
-    clearTimeout(pushT); pushT = null;
+  const payloadFromMerge = m => ({ learn: noLearn ? undefined : m.learn, profile: m.profile, pt: m.pt, history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
+  // read the cloud copy, merge, write the result, all in one transaction so two devices never overwrite each other
+  async function sync(first) {
     if (!user || !fb || !ready) return;
-    const data = payload(), key = JSON.stringify(Object.assign({}, data, { t: 0 }));
-    if (key === lastPushed) return;
-    try { await fb.F.setDoc(fb.F.doc(fb.db, 'players', user.uid), data); lastPushed = key; if (msg) { msg = ''; render(); } }
-    catch (e) { if (e && e.code === 'permission-denied' && !noLearn) { noLearn = true; lastPushed = ''; return pushNow(); } msg = errText(e); render(); }
+    if (pushing) { again = true; return pushing; }
+    const { F, db } = fb;
+    pushing = (async () => {
+      try {
+        let wrote = null;
+        await F.runTransaction(db, async tx => {
+          const snap = await tx.get(ref()), remote = snap.exists() ? snap.data() : null;
+          const m = merge(payload(), remote);
+          const data = Object.assign({ v: 1 }, payloadFromMerge(m)); if (noLearn) delete data.learn;
+          const k = keyOf(data);
+          if (remote && keyOf(remote) === k) { wrote = { m, k, same: true }; return; }
+          tx.set(ref(), Object.assign({}, data, { t: Date.now() })); wrote = { m, k };
+        });
+        if (wrote) { const changed = apply(wrote.m); lastKey = wrote.k; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (changed) refreshViews(); }
+        lastSync = Date.now(); offline = false; msg = '';
+        if (first) {
+          try { renderPlay(); } catch (e) {}
+          if (!S.profile) openProfile(null, 'ล็อกอินแล้ว ตั้งชื่อกับรูปที่จะใช้กับบัญชีนี้ ทุกเครื่องที่ล็อกอินจะใช้ชื่อเดียวกัน');
+          if (typeof HASNET !== 'undefined' && HASNET) NET.sendProfile();
+        }
+      } catch (e) {
+        if (e && e.code === 'permission-denied' && !noLearn) { noLearn = true; pushing = null; return sync(first); }
+        if (netErr(e)) { offline = true; msg = ''; } else msg = errText(e);
+      }
+      busy = false; pushing = null; render();
+      if (again) { again = false; dirty(300); }
+    })();
+    return pushing;
   }
-  function dirty() { if (user && ready && !pushT) pushT = setTimeout(pushNow, 4000); }
+  function dirty(ms) {
+    if (!user || !ready) return;
+    if (ms) { clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; sync(); }, ms); return; }
+    if (pushT) return;
+    pushT = setTimeout(() => { pushT = null; if (keyOf(payload()) !== lastKey) sync(); }, 2500); // nothing is sent when nothing changed
+  }
+  const pushNow = () => { clearTimeout(pushT); pushT = null; return sync(); };
   async function signIn() {
-    if (!on()) return; msg = 'กำลังเปิดหน้าล็อกอิน'; busy = true; render();
+    if (!on()) return;
+    // the game page is cross-origin isolated for Fairy-Stockfish, which blocks Google's sign-in window,
+    // so sign-in runs on its own page of this site and the game picks up the account when it opens again
+    if (self.crossOriginIsolated) { S.cloudPending = Date.now(); save(); location.href = 'signin.html?back=' + encodeURIComponent(location.hash || '#stats'); return; }
+    msg = 'กำลังเปิดหน้าล็อกอิน'; busy = true; render();
     try {
       const { U, auth } = await load();
       const prov = new U.GoogleAuthProvider(); try { prov.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-      if (self.crossOriginIsolated) { S.cloudPending = Date.now(); save(); await U.signInWithRedirect(auth, prov); return; }
       try { await U.signInWithPopup(auth, prov); msg = ''; }
       catch (e) {
-        if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || '')) { await U.signInWithRedirect(auth, prov); return; }
+        if (e && /popup-blocked|operation-not-supported|cancelled-popup/.test(e.code || '')) { S.cloudPending = Date.now(); save(); await U.signInWithRedirect(auth, prov); return; }
         msg = e && e.code === 'auth/popup-closed-by-user' ? '' : errText(e);
       }
     } catch (e) { msg = 'โหลดระบบล็อกอินไม่ได้ ลองเช็กเน็ตแล้วกดใหม่'; }
     busy = false; render();
   }
-  async function signOut() { if (!fb) return; await pushNow(); try { await fb.U.signOut(fb.auth); } catch (e) {} user = null; ready = false; delete S.cloud; save(); msg = 'ออกจากระบบแล้ว สถิติในเครื่องนี้ยังอยู่'; render(); }
+  async function signOut() { if (!fb) return; await pushNow(); stop(); try { await fb.U.signOut(fb.auth); } catch (e) {} user = null; ready = false; delete S.cloud; save(); msg = 'ออกจากระบบแล้ว สถิติในเครื่องนี้ยังอยู่'; render(); }
 
   /* ----- the row on the stats page ----- */
+  const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   function render() {
     const el = document.getElementById('cloud-row'); if (!el) return;
     if (!on()) { el.hidden = true; return; }
     el.hidden = false;
     const who = user ? (user.email || user.displayName || 'บัญชี Google') : S.cloud ? S.cloud.email : '';
+    const state = !user ? '' : offline ? ' · ออฟไลน์อยู่ จะซิงก์เองเมื่อกลับมาออนไลน์' : lastSync ? ' · ซิงก์ล่าสุด ' + hm(lastSync) + ' เครื่องอื่นที่เปิดอยู่จะได้ข้อมูลทันที' : '';
     el.innerHTML = user
-      ? `<span class="sub">☁️ ซิงก์สถิติกับ <b>${esc(who)}</b> ทุกเครื่องที่ล็อกอินบัญชีนี้</span><button class="btn" type="button" id="cl-out">ออกจากระบบ</button>`
+      ? `<span class="sub">☁️ ซิงก์สถิติกับ <b>${esc(who)}</b>${state}</span><button class="btn" type="button" id="cl-out">ออกจากระบบ</button>`
       : `<span class="sub">ล็อกอินด้วย Google เพื่อเก็บสถิติ บทเรียน และโจทย์ไว้ ใช้ต่อได้ทุกเครื่อง</span><button class="btn p" type="button" id="cl-in"${busy ? ' disabled' : ''}>ล็อกอินด้วย Google</button>`;
     if (msg) el.innerHTML += `<p class="note" style="margin:0;width:100%">${esc(msg)}</p>`;
-    if (user && !ready && !busy && msg) el.innerHTML += '<button class="btn" type="button" id="cl-retry">ลองซิงก์อีกครั้ง</button>';
+    if (user && msg && !busy) el.innerHTML += '<button class="btn" type="button" id="cl-retry">ลองซิงก์อีกครั้ง</button>';
     const i = document.getElementById('cl-in'), o = document.getElementById('cl-out');
     if (i) i.onclick = signIn; if (o) o.onclick = signOut;
-    const rt = document.getElementById('cl-retry'); if (rt) rt.onclick = () => pull();
+    const rt = document.getElementById('cl-retry'); if (rt) rt.onclick = () => { msg = ''; if (!unsub) listen(); sync(); };
   }
   function boot() {
     render();
     if (S.cloudPending && Date.now() - S.cloudPending > 600000) delete S.cloudPending;
     if (on() && (S.cloud || S.cloudPending)) load().then(() => { if (S.cloudPending) { delete S.cloudPending; save(); } }).catch(() => { msg = 'ยังต่อระบบซิงก์ไม่ได้ ใช้ข้อมูลในเครื่องไปก่อน'; render(); });
-    addEventListener('online', () => { if (user) pull(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) pushNow(); });
+    addEventListener('online', () => { if (user) { if (!unsub) listen(); sync(); } });
+    addEventListener('offline', () => { if (user) { offline = true; render(); } });
+    document.addEventListener('visibilitychange', () => { if (!user) return; if (document.hidden) pushNow(); else { if (!unsub) listen(); sync(); } });
+    // a sign-in finished on the sign-in page of another tab of this site
+    addEventListener('storage', e => { if (e.key === 'rukjon-signin' && on()) load().catch(() => {}); });
   }
-  return { on, boot, signedInNow: () => !!(user && ready), render, dirty, pushNow, signIn, signOut, merge, signedIn: () => !!user, _uidId: uidId };
+  return { on, boot, signedInNow: () => !!(user && ready), render, dirty: () => dirty(), pushNow, signIn, signOut, merge, signedIn: () => !!user, _uidId: uidId };
 })();
 
 /* Fairy-Stockfish (GPL-3.0, Fabian Fichter and the Stockfish authors), WebAssembly build fairy-stockfish-nnue.wasm 1.1.12.
@@ -4251,7 +4320,11 @@ function normLearn() {
 normLearn();
 function mergeLearn(L, R) {
   L = L || {}; R = R || {}; const out = { srs: {}, stars: {}, tiers: {}, psets: {}, rush: {}, mini: {}, drills: {}, badges: {} };
-  const xl = L.xp || {}, xr = R.xp || {}; out.xp = { total: Math.max(xl.total || 0, xr.total || 0), srsOk: Math.max(xl.srsOk || 0, xr.srsOk || 0) };
+  // XP is kept per device and added up, so XP earned on two devices at once is not lost
+  const xl = L.xp || {}, xr = R.xp || {}, bd = {};
+  const bl = xl.byDev || (xl.total ? { base: xl.total } : {}), br = xr.byDev || (xr.total ? { base: xr.total } : {});
+  for (const k of new Set([...Object.keys(bl), ...Object.keys(br)])) bd[k] = Math.max(+bl[k] || 0, +br[k] || 0);
+  out.xp = { total: Object.values(bd).reduce((a, b) => a + b, 0), srsOk: Math.max(xl.srsOk || 0, xr.srsOk || 0), byDev: bd };
   for (const k of ['stars', 'tiers', 'psets', 'rush', 'mini', 'drills', 'badges']) { const a = L[k] || {}, b = R[k] || {}; for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) out[k][id] = Math.max(+a[id] || 0, +b[id] || 0); }
   const a = L.srs || {}, b = R.srs || {};
   for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[id], y = b[id]; out.srs[id] = !x ? y : !y ? x : (x.t || 0) >= (y.t || 0) ? x : y; }
@@ -4979,8 +5052,10 @@ const BADGES = [
   ['acc90', '💎', 'แม่นยำ', 'จบเกมด้วยความแม่นยำ 90% ขึ้นไป', () => S.history.some(h => h.acc >= 90 && h.n >= 10)],
   ['week', '📅', 'วินัยเหล็ก', 'ทำภารกิจครบ 7 วันติด', () => (S.mstreak || 0) >= 7]
 ];
+const DEV = (() => { try { let d = localStorage.getItem('rukjon-dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('rukjon-dev', d); } return d; } catch (e) { return 'd0'; } })();
 function normProg() {
   if (!S.xp || typeof S.xp !== 'object') S.xp = { total: 0, srsOk: 0 };
+  if (!S.xp.byDev || typeof S.xp.byDev !== 'object') S.xp.byDev = S.xp.total ? { base: S.xp.total } : {};
   if (!S.badges || typeof S.badges !== 'object' || Array.isArray(S.badges)) S.badges = {};
   for (const k of ['rush', 'mini', 'drills']) if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {};
 }
@@ -4997,7 +5072,8 @@ function dayRoll() {
   return S.day;
 }
 function xpAdd(n) {
-  if (!n) return; const before = rankOf(S.xp.total || 0); S.xp.total = (S.xp.total || 0) + n;
+  if (!n) return; const before = rankOf(S.xp.total || 0); normProg();
+  S.xp.byDev[DEV] = (S.xp.byDev[DEV] || 0) + n; S.xp.total = Object.values(S.xp.byDev).reduce((a, b) => a + (+b || 0), 0);
   const after = rankOf(S.xp.total);
   if (after > before) setTimeout(() => { ltoast(`<b>เลื่อนขั้นเป็น ${RANKS[after][1]}!</b>${mascot('happy', 'md')}<small>XP ${S.xp.total}</small>`, 'good'); confetti(140); AU.play('win'); }, 900);
 }

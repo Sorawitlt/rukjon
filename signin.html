@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ล็อกอิน · รุกจน</title>
+<meta name="theme-color" content="#163a2d">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#163a2d;--panel:#1f4a3a;--ink:#f6efdc;--mute:#b8cbb9;--acc:#ff7b4f;--bad:#ffab96}
+@media (prefers-color-scheme: light){:root{color-scheme:light;--bg:#f3ecdc;--panel:#fffaf0;--ink:#2a2318;--mute:#6e6450;--acc:#e5602f;--bad:#c0402c}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,'Noto Sans Thai',system-ui,sans-serif;padding:20px}
+.box{width:min(100%,380px);background:var(--panel);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+img{width:72px;height:72px;border-radius:18px}
+h1{font:500 24px/1.3 Mitr,Sarabun,sans-serif;margin:12px 0 4px}
+p{margin:6px 0;color:var(--mute)}
+button,a.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:16px;font:500 17px Mitr,Sarabun,sans-serif;cursor:pointer;text-decoration:none}
+button{background:#fff;color:#2a2318;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+button:disabled{opacity:.5}
+a.btn{background:none;color:var(--ink);border:2px solid rgba(128,128,128,.35)}
+#msg{min-height:1.6em;margin-top:12px}
+#msg.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="icon-192.png" alt="">
+  <h1>ล็อกอินรุกจน</h1>
+  <p>ใช้บัญชี Google เดียวกันได้ทุกเครื่อง สถิติ บทเรียน และโจทย์จะซิงก์ถึงกัน</p>
+  <button type="button" id="go" disabled><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>เลือกบัญชี Google</button>
+  <p id="msg" aria-live="polite">กำลังโหลด</p>
+  <a class="btn" id="back" href="./">กลับไปที่เกม</a>
+</div>
+<script type="module">
+/* Sign-in runs on this page because the game page is cross-origin isolated for Fairy-Stockfish, and isolation blocks
+   Google's sign-in window. The account is saved for this site, so the game page picks it up when it opens. */
+const CFG = {"apiKey": "AIzaSyD3KRMtbTL914DR5UdC57N7CI-Oi2q1pF4", "authDomain": "rukjon.firebaseapp.com", "projectId": "rukjon", "storageBucket": "rukjon.firebasestorage.app", "messagingSenderId": "165758056863", "appId": "1:165758056863:web:b7f3a7dda2bafd418525aa"};
+const BASE = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const $ = id => document.getElementById(id), msg = (t, bad) => { $('msg').textContent = t; $('msg').className = bad ? 'bad' : ''; };
+const qs = new URLSearchParams(location.search), hash = /^#[a-z]+$/.test(qs.get('back') || '') ? qs.get('back') : '#stats';
+const backUrl = './' + hash; $('back').href = backUrl;
+const ERR = { 'auth/unauthorized-domain': 'เว็บนี้ยังไม่ได้อยู่ในรายชื่อโดเมนที่อนุญาตของ Firebase', 'auth/network-request-failed': 'เชื่อมต่อไม่ได้ ลองเช็กเน็ตแล้วกดใหม่', 'auth/operation-not-allowed': 'ยังไม่ได้เปิดการล็อกอินด้วย Google ใน Firebase' };
+const errText = e => ERR[e && e.code] || 'ล็อกอินไม่สำเร็จ (' + String(e && (e.code || e.message) || e).slice(0, 60) + ')';
+let done = false;
+// an older copy of the offline helper may still add the isolation headers here; refresh it once, then reload
+if (self.crossOriginIsolated && !sessionStorage.getItem('rk-si')) { sessionStorage.setItem('rk-si', '1'); try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); } catch (e) {} setTimeout(() => location.reload(), 600); }
+function finish(u) {
+  if (done) return; done = true;
+  try { localStorage.setItem('rukjon-signin', String(Date.now())); } catch (e) {}
+  msg('ล็อกอินแล้วเป็น ' + (u.email || u.displayName || 'บัญชี Google') + ' กำลังกลับไปที่เกม');
+  $('go').disabled = true;
+  setTimeout(() => location.replace(backUrl), 900);
+}
+try {
+  const [A, U] = await Promise.all([import(BASE + 'firebase-app.js'), import(BASE + 'firebase-auth.js')]);
+  const app = A.initializeApp(CFG), auth = U.getAuth(app);
+  try { U.useDeviceLanguage(auth); } catch (e) {}
+  const prov = new U.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+  U.onAuthStateChanged(auth, u => { if (u && qs.has('back')) finish(u); });
+  try { const r = await U.getRedirectResult(auth); if (r && r.user) finish(r.user); } catch (e) { msg(errText(e), true); }
+  if (!done) { msg(auth.currentUser ? 'ล็อกอินอยู่แล้วเป็น ' + (auth.currentUser.email || '') : 'แตะปุ่มด้านบนเพื่อเลือกบัญชี'); $('go').disabled = false; }
+  $('go').onclick = async () => {
+    $('go').disabled = true; msg('กำลังเปิดหน้าต่าง Google');
+    try { const r = await U.signInWithPopup(auth, prov); finish(r.user); }
+    catch (e) {
+      if (e && /popup-blocked|operation-not-supported/.test(e.code || '')) { msg('เบราว์เซอร์นี้ไม่เปิดหน้าต่างใหม่ จะพาไปหน้า Google แทน'); await U.signInWithRedirect(auth, prov); return; }
+      msg(e && /popup-closed-by-user|cancelled-popup/.test(e.code || '') ? 'ยังไม่ได้เลือกบัญชี แตะปุ่มอีกครั้งได้' : errText(e), !/popup-closed|cancelled/.test(e && e.code || ''));
+      $('go').disabled = false;
+    }
+  };
+} catch (e) { msg('โหลดระบบล็อกอินไม่ได้ ลองเช็กเน็ตแล้วเปิดหน้านี้ใหม่', true); }
+</script>
+</body>
+</html>
