@@ -408,6 +408,35 @@ section.on{animation:secIn .32s ease both}
   .stage.fit .bwrap{max-width:none}
   #play .side>.vswitch{margin:0 0 2px}
 }
+
+/* end of game: the mated king's square turns red with a fallen-king badge; the winner's king square turns green with a crown */
+.sq .mfill,.sq .wfill{position:absolute;inset:0;pointer-events:none;z-index:0}
+.sq .mfill{background:linear-gradient(160deg,rgba(236,62,44,.88),rgba(178,22,12,.9))}
+.sq .wfill{background:linear-gradient(160deg,rgba(84,196,112,.82),rgba(38,140,70,.86))}
+.sq.mated svg.pc,.sq.winsq svg.pc{z-index:1}
+.sq.mated .chkl{background:#b5160b;animation:none;transform:translateX(-50%)}
+.sq .winl{position:absolute;left:50%;top:-14%;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#fff;color:#1f7a3e;border:2px solid #2e9a52;font:800 clamp(10px,3vw,14px)/1.2 Sarabun,sans-serif;z-index:3;pointer-events:none;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.sq .mbadge,.sq .wbadge{position:absolute;right:3%;top:3%;width:36%;height:36%;border-radius:50%;display:grid;place-items:center;z-index:3;pointer-events:none;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.sq .mbadge{background:#c81e10}.sq .wbadge{background:#e8a317}
+.sq .mbadge svg,.sq .wbadge svg{width:72%;height:72%}
+/* labels never leave the board: on the top row they sit under the square, on the side files they hug the inner edge */
+.sq .chkl.eb,.sq .winl.eb{top:auto;bottom:-14%}
+.sq .chkl.el,.sq .winl.el{left:2%;transform:none}
+.sq .chkl.er,.sq .winl.er{left:auto;right:2%;transform:none}
+.sq.mated .chkl.el,.sq.mated .chkl.er{transform:none}
+.sq .chkl.el,.sq .chkl.er{animation:none}
+.sq.go .mfill,.sq.go .wfill{animation:mfin .55s .9s both}
+.sq.go .mbadge,.sq.go .wbadge{animation:mbpop .45s 1.35s cubic-bezier(.3,1.6,.5,1) both}
+.sq.go .winl{animation:mbfade .4s 1.5s both}
+@keyframes mfin{from{opacity:0}to{opacity:1}}
+@keyframes mbpop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes mbfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sq.go .mfill,.sq.go .wfill,.sq.go .mbadge,.sq.go .wbadge,.sq.go .winl{animation:none}}
+
+.sq.mated.fl svg.pc{transform:rotate(-84deg) translateX(-6%)}
+.sq.mated.fl.go svg.pc{animation-name:kfallL}
+@keyframes kfallL{0%{transform:rotate(0)}12%{transform:rotate(10deg)}24%{transform:rotate(-7deg)}34%{transform:rotate(4deg)}72%{transform:rotate(-96deg) translateX(-6%)}84%{transform:rotate(-78deg) translateX(-6%)}100%{transform:rotate(-84deg) translateX(-6%)}}
+.sq.mated.fl .mbadge{right:auto;left:3%}
 </style>
 </head>
 <body>
@@ -1022,7 +1051,7 @@ function create3D(THREE, opt) {
   const radial = (() => { const n = 64, b = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x - n / 2 + 0.5, y - n / 2 + 0.5) / (n / 2), a = clamp(1 - d, 0, 1); const i = (y * n + x) * 4; b[i] = 255; b[i + 1] = 255; b[i + 2] = 255; b[i + 3] = Math.round(255 * Math.pow(a, 0.9)); } const t = new THREE.DataTexture(b, n, n, THREE.RGBAFormat); t.needsUpdate = true; return t; })();
   const chkG = new THREE.CircleGeometry(0.5, 40); chkG.rotateX(-Math.PI / 2); const chkRing = new THREE.RingGeometry(0.44, 0.5, 40); chkRing.rotateX(-Math.PI / 2);
   const om = (c, o, map) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, map: map || null, toneMapped: false, side: THREE.DoubleSide });
-  const OM = { last: om(0xd6e85a, 0.5), sel: om(0xff7b4f, 0.7), hl: om(0xff7b4f, 0.95), chk: om(0xff2a1a, 0.55), dot: om(0xff7b4f, 0.9), ring: om(0xff7b4f, 0.85), arrow: om(0xff7b4f, 0.88), arrowG: om(0x3fb565, 0.88), pre: om(0x4f96ff, 0.5) };
+  const OM = { last: om(0xd6e85a, 0.5), sel: om(0xff7b4f, 0.7), hl: om(0xff7b4f, 0.95), chk: om(0xff2a1a, 0.55), dot: om(0xff7b4f, 0.9), ring: om(0xff7b4f, 0.85), arrow: om(0xff7b4f, 0.88), arrowG: om(0x3fb565, 0.88), pre: om(0x4f96ff, 0.5), mfill: om(0xd8281a, 0.82), wfill: om(0x3fb565, 0.7) };
 
   /* state */
   const pieces = new THREE.Group(); scene.add(pieces);
@@ -1064,6 +1093,17 @@ function create3D(THREE, opt) {
     const t = new THREE.CanvasTexture(c), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
     sp.scale.set(0.62 * w / h, 0.62, 1); return sp;
   }
+  function iconSprite(kind, col) {
+    if (typeof document === 'undefined') return null;
+    const n = 112, c = document.createElement('canvas'); c.width = n; c.height = n; const g = c.getContext('2d'); if (!g) return null;
+    g.beginPath(); g.arc(n / 2, n / 2, n / 2 - 5, 0, Math.PI * 2); g.fillStyle = col; g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke();
+    g.save(); g.translate(n / 2, n / 2); g.scale(n / 34, n / 34); g.translate(-12, -12); g.fillStyle = '#fff';
+    if (kind === 'fall') { g.translate(12, 12); g.rotate(-Math.PI / 2); g.translate(-12, -12); g.fill(new Path2D('M11 2.5h2v2h2v2h-2v2.2h-2V6.5H9v-2h2z')); g.fill(new Path2D('M7.2 10.4c3-1.9 6.6-1.9 9.6 0l-1.6 7.6H8.8z')); g.fillRect(6.3, 18.6, 11.4, 2.9); }
+    else { g.fill(new Path2D('M3.2 8.2l4.3 3.9 4.5-6.6 4.5 6.6 4.3-3.9-1.9 10.3H5.1z')); g.fillRect(5, 19.3, 14, 2.4); }
+    g.restore();
+    const t = new THREE.CanvasTexture(c), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+    sp.scale.set(0.42, 0.42, 1); return sp;
+  }
   function arrowMesh(a, from, to) {
     const A = vpos(from), B = vpos(to), dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ang = Math.atan2(dz, dx);
     const s = new THREE.Shape(), w = 0.11, hw = 0.27, hl = 0.42, e = L - 0.22;
@@ -1082,10 +1122,12 @@ function create3D(THREE, opt) {
     if (st.pre) { sq(st.pre[0], OM.pre, null, 0.005); sq(st.pre[1], OM.pre, null, 0.005); }
     if (st.sel >= 0) sq(st.sel, OM.sel, null, 0.006);
     (st.hl || []).forEach(s => sq(s, OM.hl, frameG, 0.008));
+    if (st.mate && st.chk >= 0) { sq(st.chk, OM.mfill, null, 0.009); const bs = iconSprite('fall', '#c81e10'); if (bs) { const p = vpos(st.chk); bs.position.set(p.x + (p.x > 3 ? -0.3 : 0.3), 0.22, p.z + 0.3); bs.renderOrder = 7; fx.add(bs); } }
+    if (st.mate && st.win >= 0) { sq(st.win, OM.wfill, null, 0.009); const p = vpos(st.win); const ws = tagSprite({ sym: 'ชนะ', col: '#2e9a52', fg: '#ffffff', wide: true }); if (ws) { ws.position.set(p.x + (p.x > 3 ? -0.4 : p.x < -3 ? 0.4 : 0), 1.75, p.z); ws.renderOrder = 6; fx.add(ws); } const cs = iconSprite('crown', '#e8a317'); if (cs) { cs.position.set(p.x + (p.x > 3 ? -0.3 : 0.3), 0.22, p.z + 0.3); cs.renderOrder = 7; fx.add(cs); } }
     if (st.chk >= 0) {
-      const m = sq(st.chk, OM.chk, chkG, 0.01); m.userData.pulse = true;
+      const m = sq(st.chk, OM.chk, chkG, 0.01); m.userData.pulse = !st.mate;
       const ring = new THREE.Mesh(chkRing, OM.chk); const p = vpos(st.chk); ring.position.set(p.x, 0.012, p.z); ring.renderOrder = 2; ring.userData.pulse = true; fx.add(ring);
-      const sp = tagSprite({ sym: st.mate ? (st.mateWord || 'จน!') : 'รุก!', col: st.mate ? '#b5160b' : '#e8321f', fg: '#fff', wide: true }); if (sp) { const kh = st.mate ? 1.05 : (st.b[st.chk] & 7) === 6 ? 1.75 : 1.1; sp.position.set(p.x, kh, p.z); sp.renderOrder = 6; fx.add(sp); }
+      const sp = tagSprite({ sym: st.mate ? (st.mateWord || 'จน!') : 'รุก!', col: st.mate ? '#b5160b' : '#e8321f', fg: '#fff', wide: true }); if (sp) { const kh = st.mate ? 1.05 : (st.b[st.chk] & 7) === 6 ? 1.75 : 1.1; sp.position.set(p.x + (p.x > 3 ? -0.4 : p.x < -3 ? 0.4 : 0), kh, p.z); sp.renderOrder = 6; fx.add(sp); }
     }
     (st.dots || []).forEach(s => st.b[s] ? sq(s, OM.ring, ringG, 0.012) : sq(s, OM.dot, disc, 0.012));
     (st.arrows || []).forEach(a => fx.add(arrowMesh(a, a[0], a[1])));
@@ -1096,8 +1138,8 @@ function create3D(THREE, opt) {
     for (let s = 0; s < 64; s++) { const p = st.b[s]; if (!p) continue; const g = pieceMesh(p, st.mk); place(g, s, (p & WHITE) !== 0); g.userData.sq = s; pieces.add(g); byS[s] = g; }
     if (st.sel >= 0 && byS[st.sel]) { const g = byS[st.sel]; g.userData.lift = 0.22; g.position.y = old && old.sel === st.sel ? 0.22 : 0; anims.push({ t0: now(), d: 160, f: k => { g.position.y = 0.22 * k; } }); }
     if (st.mate && st.chk >= 0 && byS[st.chk]) { // the mated king topples over
-      const g = byS[st.chk], P = vpos(st.chk), r = 0.3, H2 = Math.PI / 2;
-      const setA = a => { g.rotation.z = -a; g.position.x = P.x + (a > 0 ? r - r * Math.cos(a) : 0); g.position.y = a > 0 ? r * Math.sin(a) : 0; };
+      const g = byS[st.chk], P = vpos(st.chk), r = 0.3, H2 = Math.PI / 2, sg = P.x > 3 ? -1 : 1;
+      const setA = a => { g.rotation.z = -a * sg; g.position.x = P.x + sg * (a > 0 ? r - r * Math.cos(a) : 0); g.position.y = a > 0 ? r * Math.sin(a) : 0; };
       if (st.mateGo && !opt.still) {
         setA(0);
         anims.push({ t0: now() + 420, d: 1100, f: k => {
@@ -1923,7 +1965,7 @@ function xTargets(pos, side) {
   }
   return Object.values(out).sort((a, b) => b.gain - a.gain);
 }
-function xNames(pos) { const N = PN[pos.v], SQ = pos.mk ? sqNameTh : sqName; return { N, SQ, nm: (t, s) => N[t] + ' ' + SQ(s) + ' ', mate: pos.mk ? 'จน' : 'รุกฆาต' }; }
+function xNames(pos) { const N = PN[pos.v], SQ = pos.mk ? sqNameTh : sqName; return { N, SQ, nm: (t, s) => N[t] + ' ' + SQ(s) + ' ', mate: pos.mk ? 'จน' : 'รุกจน' }; }
 /* play the best line a few plies ahead and return the material balance for `us` */
 function xLine(pos, us, S, plies) {
   let n = 0; const seq = [];
@@ -2218,22 +2260,22 @@ const LESSONS = [
   { id: 'promote', group: 'ท่าพิเศษ', title: 'การเลื่อนขั้นเบี้ย', steps: [
     { fen: '4k3/1P6/8/8/8/8/8/4K3 w - - 0 1', text: 'เมื่อเบี้ยเดินถึงแถวสุดท้าย จะเปลี่ยนเป็นควีน เรือ บิชอป หรือม้าก็ได้ ส่วนใหญ่เลือกควีน ลองเดินเบี้ยไป b8 แล้วเลือกควีน', task: { line: ['b7b8q'] }, ok: 'ได้ควีนตัวใหม่แล้ว', no: 'เลื่อนขั้นได้ถูกกติกา แต่ควีนแข็งที่สุด ลองใหม่แล้วเลือกควีน' }
   ]},
-  { id: 'mate', group: 'การชนะและเสมอ', title: 'รุกฆาตกับอับ', steps: [
-    { fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', text: 'รุกฆาตคือรุกแล้วอีกฝ่ายแก้รุกไม่ได้เลย ผู้ที่รุกฆาตได้คือผู้ชนะ คิงดำติดเบี้ยของตัวเองอยู่ ลองหาตารุกฆาต', task: { mate: true }, ok: 'รุกฆาต! ท่านี้เรียกว่ารุกฆาตแถวหลัง' },
+  { id: 'mate', group: 'การชนะและเสมอ', title: 'รุกจนกับอับ', steps: [
+    { fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', text: 'รุกจนคือรุกแล้วอีกฝ่ายแก้รุกไม่ได้เลย ผู้ที่รุกจนได้คือผู้ชนะ คิงดำติดเบี้ยของตัวเองอยู่ ลองหาตารุกจน', task: { mate: true }, ok: 'รุกจน! ท่านี้เรียกว่ารุกจนแถวหลัง' },
     { fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', text: 'ตาดำเดิน แต่คิงดำไม่โดนรุกและไม่มีช่องให้เดินเลย แบบนี้เรียกว่า "อับ" ผลคือเสมอ ฝ่ายที่ได้เปรียบต้องระวังไม่ให้อีกฝ่ายอับ', hl: ['h8'] },
-    { fen: '8/8/4k3/8/8/2K5/8/8 w - - 0 1', text: 'เกมเสมอได้อีกหลายแบบ: หมากเหลือน้อยจนรุกฆาตไม่ได้ (เช่นคิงกับคิง) ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง และเดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย' }
+    { fen: '8/8/4k3/8/8/2K5/8/8 w - - 0 1', text: 'เกมเสมอได้อีกหลายแบบ: หมากเหลือน้อยเกินกว่าจะรุกจนได้ (เช่นคิงกับคิง) ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง และเดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย' }
   ]},
-  { id: 'patterns', group: 'การชนะและเสมอ', title: 'รูปแบบรุกฆาตที่ควรรู้', steps: [
-    { fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1', text: 'รุกฆาตแถวหลัง: คิงหลบอยู่หลังเบี้ยที่ยังไม่ได้เดิน เรือหรือควีนบุกแถวหลังได้เลย', task: { mate: true }, ok: 'ถูกต้อง วิธีกันคือเดินเบี้ยหน้าคิงเปิดช่องหนีไว้หนึ่งช่อง' },
+  { id: 'patterns', group: 'การชนะและเสมอ', title: 'รูปแบบรุกจนที่ควรรู้', steps: [
+    { fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1', text: 'รุกจนแถวหลัง: คิงหลบอยู่หลังเบี้ยที่ยังไม่ได้เดิน เรือหรือควีนบุกแถวหลังได้เลย', task: { mate: true }, ok: 'ถูกต้อง วิธีกันคือเดินเบี้ยหน้าคิงเปิดช่องหนีไว้หนึ่งช่อง' },
     { fen: '6k1/5p1p/6pQ/8/8/2B5/8/6K1 w - - 0 1', text: 'ควีนกับผู้ช่วย: ควีนเข้าไปชิดคิงโดยมีหมากอีกตัวคุ้มกัน คิงจึงกินควีนไม่ได้', task: { mate: true }, ok: 'ควีนที่ g7 มีบิชอปคุ้มกัน' },
-    { fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1', text: 'รุกฆาตแบบอุดตัน: คิงโดนหมากของตัวเองล้อมจนไม่มีที่ไป ม้ากระโดดเข้ามารุกได้', task: { mate: true }, ok: 'ม้ารุกฆาตแบบอุดตัน' },
-    { fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', orient: 'b', text: 'กับดักที่มือใหม่โดนบ่อย: ควีนกับบิชอปขาวเล็งช่อง f7 ขู่รุกฆาต คุณเล่นฝ่ายดำ ลองหาตาป้องกัน', hl: ['f7'], task: { line: ['g7g6', 'd8e7', 'd8f6'], anyOf: true }, ok: 'ป้องกันได้ ช่อง f7 ปลอดภัยแล้ว', no: 'ยังไม่ใช่ตาที่ดีที่สุด ตาที่ดีควรคุ้มกัน f7 หรือปิดทางควีน ลองใหม่' }
+    { fen: '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1', text: 'รุกจนแบบอุดตัน: คิงโดนหมากของตัวเองล้อมจนไม่มีที่ไป ม้ากระโดดเข้ามารุกได้', task: { mate: true }, ok: 'ม้ารุกจนแบบอุดตัน' },
+    { fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3', orient: 'b', text: 'กับดักที่มือใหม่โดนบ่อย: ควีนกับบิชอปขาวเล็งช่อง f7 ขู่รุกจน คุณเล่นฝ่ายดำ ลองหาตาป้องกัน', hl: ['f7'], task: { line: ['g7g6', 'd8e7', 'd8f6'], anyOf: true }, ok: 'ป้องกันได้ ช่อง f7 ปลอดภัยแล้ว', no: 'ยังไม่ใช่ตาที่ดีที่สุด ตาที่ดีควรคุ้มกัน f7 หรือปิดทางควีน ลองใหม่' }
   ]},
-  { id: 'kq', group: 'การชนะและเสมอ', title: 'ควีนกับคิงรุกฆาต', steps: [
-    { fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', text: 'ไล่คิงดำไปติดขอบกระดาน ใช้ควีนเดินแบบม้าห่างจากคิงดำ เพื่อบีบพื้นที่ให้แคบลงเรื่อยๆ แล้วพาคิงขาวมาช่วย ระวังอย่าให้อับ เล่นจนรุกฆาต (AI จะเป็นฝ่ายดำ)', task: { play: 'mate' }, ok: 'รุกฆาตสำเร็จ' }
+  { id: 'kq', group: 'การชนะและเสมอ', title: 'ควีนกับคิงรุกจน', steps: [
+    { fen: '8/8/8/4k3/8/8/8/3QK3 w - - 0 1', text: 'ไล่คิงดำไปติดขอบกระดาน ใช้ควีนเดินแบบม้าห่างจากคิงดำ เพื่อบีบพื้นที่ให้แคบลงเรื่อยๆ แล้วพาคิงขาวมาช่วย ระวังอย่าให้อับ เล่นต่อจนรุกจนได้ (AI จะเป็นฝ่ายดำ)', task: { play: 'mate' }, ok: 'รุกจนสำเร็จ' }
   ]},
-  { id: 'kr', group: 'การชนะและเสมอ', title: 'เรือกับคิงรุกฆาต', steps: [
-    { fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1', text: 'เรือตัดคิงดำทีละแถว คิงขาวเดินขึ้นไปเผชิญหน้ากับคิงดำ แล้วเรือรุกที่แถวขอบ ถ้าเรือโดนไล่ ให้หนีไปไกลๆ ฝั่งตรงข้าม เล่นจนรุกฆาต', task: { play: 'mate' }, ok: 'รุกฆาตสำเร็จ' }
+  { id: 'kr', group: 'การชนะและเสมอ', title: 'เรือกับคิงรุกจน', steps: [
+    { fen: '8/8/8/4k3/8/8/8/R3K3 w - - 0 1', text: 'เรือตัดคิงดำทีละแถว คิงขาวเดินขึ้นไปเผชิญหน้ากับคิงดำ แล้วเรือรุกที่แถวขอบ ถ้าเรือโดนไล่ ให้หนีไปไกลๆ ฝั่งตรงข้าม เล่นต่อจนรุกจนได้', task: { play: 'mate' }, ok: 'รุกจนสำเร็จ' }
   ]},
   { id: 'kpk', group: 'การชนะและเสมอ', title: 'คิงกับเบี้ยดันขึ้นเป็นควีน', steps: [
     { fen: '4k3/8/4K3/4P3/8/8/8/8 w - - 0 1', text: 'คิงต้องเดินนำหน้าเบี้ยเพื่อเปิดทาง หลักสำคัญคือ "การยืนประจัน" คิงสองฝ่ายยืนห่างกันหนึ่งช่องตรงกัน ฝ่ายที่ต้องเดินจะเสียเปรียบ ลองพาเบี้ยไปเป็นควีนให้ได้ ระวังอับ', task: { play: 'promote' }, ok: 'เบี้ยเป็นควีนแล้ว' }
@@ -2473,7 +2515,7 @@ LESSONS.push(
     { fen: 'rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4', text: 'จากนี้ขาวมักวางหมากเป็นรูปเดิม: ม้า f3 บิชอป d3 เบี้ย c3 ม้า d2 แล้วเข้าป้อม ลองเดินหนึ่งตาจากรูปนี้', task: { line: ['g1f3', 'f1d3', 'c2c3', 'b1d2'], anyOf: true }, ok: 'ใช่ ทำแบบนี้ทุกเกมจนชิน แล้วค่อยเรียนรูปอื่นเพิ่ม', no: 'ตานี้ไม่อยู่ในรูปลอนดอน ลอง ม้า f3, บิชอป d3, เบี้ย c3 หรือ ม้า d2' }
   ]},
   { id: 'trap-legal', group: 'การเปิดเกม', title: 'กับดักเลอกาล', steps: [
-    { fen: 'rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5', text: 'บิชอปดำที่ g4 ตรึงม้า f3 ไว้กับควีน ดูเหมือนม้าขยับไม่ได้ แต่ถ้าดำโลภกินควีน จะโดนรุกฆาต ลองเอาม้ากินเบี้ย e5 แล้วเดินต่อจนจบ', hl: ['g4', 'd1'], arrows: [['f3', 'e5']], task: { line: ['f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'] }, ok: 'รุกฆาตด้วยหมากเบา 3 ตัว นี่คือกับดักเลอกาล อายุกว่า 250 ปี' },
+    { fen: 'rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5', text: 'บิชอปดำที่ g4 ตรึงม้า f3 ไว้กับควีน ดูเหมือนม้าขยับไม่ได้ แต่ถ้าดำโลภกินควีน จะโดนรุกจน ลองเอาม้ากินเบี้ย e5 แล้วเดินต่อจนจบ', hl: ['g4', 'd1'], arrows: [['f3', 'e5']], task: { line: ['f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'] }, ok: 'รุกจนด้วยหมากเบา 3 ตัว นี่คือกับดักเลอกาล อายุกว่า 250 ปี' },
     { fen: 'rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5', text: 'บทเรียนจากกับดักนี้คืออะไร', task: { quiz: ['ห้ามเดินม้าก่อนบิชอป', 'การตรึงกับควีนไม่ใช่การตรึงจริง ถ้าได้ผลคุ้มกว่า หมากที่โดนตรึงยังเดินได้', 'ควรกินควีนของอีกฝ่ายทุกครั้งที่ทำได้', 'ควีนควรอยู่แถวหลังเสมอ'], a: 1 }, ok: 'ใช่ และในมุมฝั่งดำ ก่อนกินอะไรฟรี ให้ถามว่าอีกฝ่ายวางกับดักไว้หรือเปล่า', no: 'ลองดูใหม่ ขาวยอมเสียควีนเพราะได้อะไรกลับมา' }
   ]},
   { id: 'openfile', group: 'กลางกระดาน', title: 'เรือบนไฟล์เปิดและแถว 7', steps: [
@@ -2489,7 +2531,7 @@ LESSONS.push(
     { fen: '8/8/8/8/1P4k1/8/8/7K w - - 0 1', text: 'กฎสี่เหลี่ยมช่วยบอกได้ทันทีว่าคิงจะไล่เบี้ยทันหรือไม่ วาดสี่เหลี่ยมจัตุรัสจากเบี้ยไปถึงแถวสุดท้าย เบี้ย b4 จะได้สี่เหลี่ยม b4 ถึง f8 ถ้าตาดำเดินแล้วคิงก้าวเข้าสี่เหลี่ยมได้ จะไล่ทัน แต่ถ้าไม่ได้ เบี้ยจะไปเป็นควีน', hl: ['b4', 'b8', 'f8', 'f4'] },
     { fen: '8/8/8/8/1P4k1/8/8/7K w - - 0 1', text: 'ตาขาวเดิน คิงดำอยู่ g4 เบี้ย b4 จะไปเป็นควีนได้ไหม', hl: ['g4'], task: { quiz: ['ได้ เพราะคิงดำอยู่นอกสี่เหลี่ยม', 'ไม่ได้ คิงดำไล่ทัน', 'ได้ แต่ต้องให้คิงขาวช่วย', 'บอกไม่ได้ ต้องคิดทีละตา'], a: 0 }, ok: 'ถูกต้อง พอขาวดัน b5 สี่เหลี่ยมจะเหลือ b5 ถึง e8 และคิงดำก้าวเข้าไม่ทัน', no: 'ลองนับใหม่ สี่เหลี่ยมของเบี้ย b4 ไปถึงไฟล์ f เท่านั้น' },
     { fen: '8/8/8/8/1P4k1/8/8/7K w - - 0 1', text: 'ลองดันเบี้ยไปเป็นควีนจริงๆ AI จะเดินฝั่งดำไล่ให้', task: { play: 'promote' }, ok: 'ได้ควีนแล้ว ตามที่กฎสี่เหลี่ยมบอกไว้' },
-    { fen: '8/8/8/8/1P3k2/8/8/7K w - - 0 1', text: 'คราวนี้คิงดำอยู่ f4 ซึ่งอยู่บนขอบสี่เหลี่ยมพอดี ผลจะเป็นอย่างไร', hl: ['f4'], task: { quiz: ['เบี้ยยังไปเป็นควีนได้', 'คิงดำไล่ทัน', 'เสมอเพราะอับ', 'ขาวรุกฆาตได้'], a: 1 }, ok: 'ใช่ คิงดำอยู่ในสี่เหลี่ยมแล้ว เดิน e5 d6 c7 ทันพอดี', no: 'คิงที่อยู่บนขอบสี่เหลี่ยมถือว่าอยู่ข้างใน' }
+    { fen: '8/8/8/8/1P3k2/8/8/7K w - - 0 1', text: 'คราวนี้คิงดำอยู่ f4 ซึ่งอยู่บนขอบสี่เหลี่ยมพอดี ผลจะเป็นอย่างไร', hl: ['f4'], task: { quiz: ['เบี้ยยังไปเป็นควีนได้', 'คิงดำไล่ทัน', 'เสมอเพราะอับ', 'ขาวรุกจนได้'], a: 1 }, ok: 'ใช่ คิงดำอยู่ในสี่เหลี่ยมแล้ว เดิน e5 d6 c7 ทันพอดี', no: 'คิงที่อยู่บนขอบสี่เหลี่ยมถือว่าอยู่ข้างใน' }
   ]},
   { id: 'doublecheck', group: 'ยุทธวิธี', title: 'รุกสองชั้น', steps: [
     { fen: '4k3/7q/8/8/4N3/8/8/4R1K1 w - - 0 1', text: 'รุกสองชั้นคือการรุกด้วยหมาก 2 ตัวพร้อมกัน ฝ่ายโดนรุกบังหรือกินไม่ได้ เพราะแก้ได้ทีละตัว ต้องหนีคิงอย่างเดียว ม้า e4 ขวางเรือ e1 อยู่ ลองหาช่องที่ม้ารุกเองด้วย และตามไปกินควีน', hl: ['e1', 'h7'], task: { line: ['e4f6', 'e8d8', 'f6h7'] }, ok: 'ม้ารุกพร้อมเปิดทางให้เรือรุก ดำต้องหนี แล้วควีนก็หลุด', no: 'ตานี้ยังไม่ใช่รุกสองชั้นที่โจมตีควีนด้วย ลองหาช่องที่ม้ารุกคิงได้' }
@@ -2497,7 +2539,7 @@ LESSONS.push(
   { id: 'think', group: 'คิดแบบเซียน', title: 'มองหารุก กิน ขู่ ก่อนเดินทุกตา', steps: [
     { fen: 'r3k2r/ppp2ppp/2n5/3q4/8/2N5/PPP2PPP/R2QK2R w KQkq - 0 1', text: 'เซียนไม่ได้เดินตามความรู้สึก ก่อนเดินทุกตาจะไล่ดู 3 อย่างตามลำดับ 1) มีตารุกไหม 2) มีตากินไหม 3) มีตาขู่ไหม ทั้งของเราและของอีกฝ่าย ลองใช้ข้อ 2 ตอนนี้มีหมากดำที่กินได้ฟรี', task: { line: ['c3d5', 'd1d5'], anyOf: true }, ok: 'ใช่ ควีนดำยืนอยู่ในที่ที่โดนกินฟรี การไล่ดู "กิน" ทุกตาจะไม่พลาดของแบบนี้', no: 'ลองดูว่ามีหมากดำตัวไหนที่ไม่มีใครคุ้มกัน' },
     { fen: '4k3/p7/2n5/8/8/8/8/Q3K3 w - - 0 1', text: 'ข้อ 4 ที่สำคัญที่สุด: เช็กตาพลาด ก่อนกดเดิน ให้ถามว่า "หลังตานี้ อีกฝ่ายมีตารุก กิน หรือขู่อะไร" ควีนขาวกินเบี้ย a7 ดีไหม', hl: ['a7', 'c6'], task: { quiz: ['ดี ได้เบี้ยฟรี', 'ไม่ดี ม้า c6 กินคืน เสียควีนแลกเบี้ย', 'ดี เพราะรุกคิง', 'ไม่ดี เพราะคิงขาวจะโดนรุก'], a: 1 }, ok: 'ถูกต้อง ม้า c6 คุมช่อง a7 อยู่ ตาเดียวที่ไม่ได้เช็กอาจเสียทั้งเกม', no: 'ลองดูว่าหมากดำตัวไหนคุมช่อง a7' },
-    { fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1', text: 'ข้อ 1 คือดูตารุกก่อนเสมอ เพราะตารุกบังคับอีกฝ่ายได้มากที่สุด ลองหาตารุกที่จบเกมทันที', task: { mate: true }, ok: 'รุกฆาตแถวหลัง ถ้าดูตารุกก่อนทุกตา จะไม่พลาดโอกาสแบบนี้' },
+    { fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1', text: 'ข้อ 1 คือดูตารุกก่อนเสมอ เพราะตารุกบังคับอีกฝ่ายได้มากที่สุด ลองหาตารุกที่จบเกมทันที', task: { mate: true }, ok: 'รุกจนแถวหลัง ถ้าดูตารุกก่อนทุกตา จะไม่พลาดโอกาสแบบนี้' },
     { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', text: 'สรุปวิธีคิดก่อนเดินแต่ละตา เรียงตามลำดับข้อไหนถูก', task: { quiz: ['เดินตามแผน แล้วค่อยดูว่าอีกฝ่ายทำอะไร', 'ดูว่าอีกฝ่ายขู่อะไร ไล่ดูรุก กิน ขู่ของเรา เลือกตา แล้วเช็กตาพลาดก่อนกด', 'เดินตาที่เร็วที่สุดเพื่อประหยัดเวลา', 'ดูแค่ตากินที่ได้หมากมากที่สุด'], a: 1 }, ok: 'ใช่ ทำแบบนี้ทุกตาจนเป็นนิสัย ความแม่นยำในหน้าสถิติจะขึ้นเอง', no: 'ลองดูอีกที วิธีที่ดีเริ่มจากดูว่าอีกฝ่ายกำลังทำอะไร' }
   ]}
 );
@@ -2569,7 +2611,7 @@ LESSONS.push(
   { id: 'plan-ch', group: 'คิดแบบเซียน', title: 'วางแผนเมื่อไม่มีอะไรให้กิน', steps: [
     { fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/N1PP1N2/PP3PPP/R1BQ1RK1 w - - 0 8', text: 'คนเล่นเก่งคิดทุกตาเป็นลำดับ 1 อีกฝ่ายขู่อะไร 2 มีรุก กิน หรือขู่ให้เราเล่นไหม 3 ถ้าไม่มี ให้หาหมากที่ทำงานน้อยที่สุด แล้วพาไปที่ดีกว่า 4 วางแผนตามโครงสร้างเบี้ย ตำแหน่งนี้ไม่มีอะไรให้กิน หมากขาวตัวไหนทำงานน้อยที่สุด', task: { quiz: ['ม้า a3', 'บิชอป c4', 'ม้า f3'], a: 0 }, ok: 'ใช่ ม้าที่ริมกระดานคุมได้แค่ 4 ช่อง และไม่ได้คุมกลางเลย', no: 'นับว่าแต่ละตัวคุมช่องได้กี่ช่อง' },
     { fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/N1PP1N2/PP3PPP/R1BQ1RK1 w - - 0 8', text: 'ลองพาม้า a3 ไป c2 จากนั้นม้าจะไป e3 ได้ ช่วยคุมช่องกลาง d5 และ f5', arrows: [['a3', 'c2']], task: { line: ['a3c2'] }, ok: 'การพาหมากที่แย่ที่สุดไปที่ดีเป็นแผนที่ใช้ได้เกือบทุกตำแหน่ง เมื่อไม่รู้จะเดินอะไร' },
-    { fen: '8/5k2/4p3/8/8/4P3/5PPP/6K1 w - - 0 1', text: 'ช่วงท้ายเกมที่ควีนออกไปหมดแล้ว คิงไม่ต้องหลบอีกต่อไป ควรทำอะไร', task: { quiz: ['ออกมากลางกระดานช่วยเบี้ย', 'หลบอยู่มุมเหมือนเดิม', 'รอให้อีกฝ่ายเดินก่อน'], a: 0 }, ok: 'ถูกต้อง ในช่วงท้าย คิงเป็นหมากที่แข็งแรงตัวหนึ่ง ฝ่ายที่คิงออกมาก่อนมักได้เปรียบ', no: 'ช่วงท้ายไม่มีควีนมารุกฆาตแล้ว คิงจึงทำงานได้' },
+    { fen: '8/5k2/4p3/8/8/4P3/5PPP/6K1 w - - 0 1', text: 'ช่วงท้ายเกมที่ควีนออกไปหมดแล้ว คิงไม่ต้องหลบอีกต่อไป ควรทำอะไร', task: { quiz: ['ออกมากลางกระดานช่วยเบี้ย', 'หลบอยู่มุมเหมือนเดิม', 'รอให้อีกฝ่ายเดินก่อน'], a: 0 }, ok: 'ถูกต้อง ในช่วงท้าย คิงเป็นหมากที่แข็งแรงตัวหนึ่ง ฝ่ายที่คิงออกมาก่อนมักได้เปรียบ', no: 'ช่วงท้ายไม่มีควีนมารุกจนแล้ว คิงจึงทำงานได้' },
     { fen: '8/5k2/4p3/8/8/4P3/5PPP/6K1 w - - 0 1', text: 'ลองพาคิงขาวเดินออกมาหนึ่งก้าว', task: { any: ['g1'] }, ok: 'คิงขาวกำลังเข้าไปกลางกระดาน ตาต่อไปจะได้ช่วยเบี้ยเดินหน้า' },
     { fen: 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/N1PP1N2/PP3PPP/R1BQ1RK1 w - - 0 8', text: 'ทบทวน ถ้าอีกฝ่ายไม่ได้ขู่อะไร และไม่มีรุกหรือกินให้เล่น ควรทำอะไรก่อน', task: { quiz: ['พาหมากที่ทำงานน้อยที่สุดไปที่ดีกว่า', 'ดันเบี้ยริมไปเรื่อยๆ', 'เดินคิงไปมา'], a: 0 }, ok: 'ใช่ นี่คือวิธีคิดที่เซียนใช้เมื่อตำแหน่งเงียบ', no: 'ย้อนดูลำดับ 4 ข้อในขั้นแรก' }
   ]}
@@ -2872,6 +2914,8 @@ function makeBoard(host, cfg) {
     const chk = pos.inCheck() ? pos.kings[pos.turn] : -1;
     const mated = chk >= 0 && !pos.legal().length, mkey = mated ? pos.fen() : '', go = mated && B.mateKey !== mkey;
     B.mateKey = mkey;
+    let wink = -1; if (mated) for (let q = 0; q < 64; q++) if (q !== chk && (pos.b[q] & 7) === 6) { wink = q; break; }
+    const edgeCls = v => ((v >> 3) === 0 ? ' eb' : '') + ((v & 7) === 0 ? ' el' : (v & 7) === 7 ? ' er' : '');
     const names = PNAME[pos.mk ? 'mk' : 'ch'];
     for (let v = 0; v < 64; v++) {
       const s = view2sq(v), c = cells[v], p = pos.b[s], r = s >> 3, f = s & 7;
@@ -2884,11 +2928,14 @@ function makeBoard(host, cfg) {
       if (B.warn && B.warn.includes(s)) cls += ' warn';
       if (B.pen && B.penFrom === s) cls += ' penfrom';
       if (s === chk) cls += ' chk' + (mated ? ' mated' + (go ? ' go' : '') : '');
+      if (s === wink) cls += ' winsq' + (go ? ' go' : '');
+      if (s === chk && mated && (v & 7) === 7) cls += ' fl';
       c.className = cls;
       let h = p ? pieceSvg(p, 'pc', pos.mk) : '';
       if (dots.includes(s)) h += A.b[s] ? '<i class="ring"></i>' : '<i class="dot"></i>';
       if (B.tag && B.tag.sq === s) h += `<i class="tag" style="background:${B.tag.col}">${B.tag.sym}</i>`;
-      if (s === chk) h += '<i class="chkl">' + (mated ? (pos.mk ? 'จน!' : 'รุกฆาต!') : 'รุก!') + '</i>';
+      if (s === chk) h += (mated ? '<i class="mfill"></i><i class="mbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-90 12 12)" fill="#fff"><path d="M11 2.5h2v2h2v2h-2v2.2h-2V6.5H9v-2h2z"/><path d="M7.2 10.4c3-1.9 6.6-1.9 9.6 0l-1.6 7.6H8.8z"/><rect x="6.3" y="18.6" width="11.4" height="2.9" rx="1"/></g></svg></i>' : '') + '<i class="chkl' + edgeCls(v) + '">' + (mated ? 'รุกจน!' : 'รุก!') + '</i>';
+      if (s === wink) h += '<i class="wfill"></i><i class="wbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M3.2 8.2l4.3 3.9 4.5-6.6 4.5 6.6 4.3-3.9-1.9 10.3H5.1z"/><rect fill="#fff" x="5" y="19.3" width="14" height="2.4" rx="1"/></svg></i><i class="winl' + edgeCls(v) + '">ชนะ</i>';
       if ((v & 7) === 0) h += `<span class="co r">${8 - r}</span>`;
       if ((v >> 3) === 7) h += `<span class="co f">${(pos.mk ? E.FILES_TH : 'abcdefgh')[f]}</span>`;
       c.innerHTML = h;
@@ -2900,12 +2947,12 @@ function makeBoard(host, cfg) {
     arrows.innerHTML = `<defs>${[['h', '#ff7b4f'], ['g', AC.g], ['u', AC.u], ['r', AC.r]].map(([k, c]) => `<marker id="a${k}${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>` +
       B.arrows.concat(B.user || []).map(a => { const col = AC[a[2]] || '#ff7b4f', mk = AC[a[2]] ? a[2] : 'h'; if (a[0] === a[1]) { const [x, y] = xy(a[0]); return `<circle cx="${x}" cy="${y}" r="0.44" fill="none" stroke="${col}" stroke-width="0.08" opacity="0.92"/>`; } const [x1, y1] = xy(a[0]), [x2, y2] = xy(a[1]); const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), k = (L - 0.32) / L; return `<line x1="${x1}" y1="${y1}" x2="${x1 + dx * k}" y2="${y1 + dy * k}" stroke="${col}" stroke-width="0.17" stroke-linecap="round" opacity="0.92" marker-end="url(#a${mk}${id})"/>`; }).join('');
     let ban = host.querySelector('.mateban');
-    if (go) { if (ban) ban.remove(); ban = document.createElement('div'); ban.className = 'mateban'; ban.textContent = pos.mk ? 'จน!' : 'รุกฆาต!'; host.appendChild(ban); host.classList.remove('shake'); void host.offsetWidth; host.classList.add('shake'); if (B.onMate) B.onMate(); }
+    if (go) { if (ban) ban.remove(); ban = document.createElement('div'); ban.className = 'mateban'; ban.textContent = 'รุกจน!'; host.appendChild(ban); host.classList.remove('shake'); void host.offsetWidth; host.classList.add('shake'); if (B.onMate) B.onMate(); }
     else if (!mated) { if (ban) ban.remove(); host.classList.remove('shake'); }
     const on3 = want3d();
     if (on3 && B.v3 === 'off') ensure3d();
     host.classList.toggle('is3d', on3 && B.v3 === 'on');
-    if (on3 && B.V) { try { const PP = pcsNow(); B.V.setPieces && B.V.setPieces(PP.w ? [PP.w[0], PP.w[1]] : null, PP.b ? [PP.b[1], PP.b[2]] : null); } catch (e) {} try { B.V.sync({ b: Array.from(pos.b), mk: !!pos.mk, flip: B.flip, theme: LOOK().board, last: B.last, sel: B.sel, dots, hl: B.hl, chk, mate: mated, mateGo: go, mateWord: pos.mk ? 'จน!' : 'รุกฆาต!', arrows: B.arrows, tag: B.tag, anim: B.anim || null, pre: B.preSq }); } catch (e) { console.warn(e); } }
+    if (on3 && B.V) { try { const PP = pcsNow(); B.V.setPieces && B.V.setPieces(PP.w ? [PP.w[0], PP.w[1]] : null, PP.b ? [PP.b[1], PP.b[2]] : null); } catch (e) {} try { B.V.sync({ b: Array.from(pos.b), mk: !!pos.mk, flip: B.flip, theme: LOOK().board, last: B.last, sel: B.sel, dots, hl: B.hl, chk, win: wink, mate: mated, mateGo: go, mateWord: 'รุกจน!', arrows: B.arrows, tag: B.tag, anim: B.anim || null, pre: B.preSq }); } catch (e) { console.warn(e); } }
   };
   return B;
 }
@@ -3193,7 +3240,7 @@ function lvNote(i, style) {
 const STYLES = { bal: ['สมดุล', 'เล่นตามหลัก ไม่บุกหรือรับจนเกินไป'], atk: ['บุกดุดัน', 'ชอบพาหมากเข้าไปใกล้คิงหรือขุนของคุณ ยอมเสี่ยงเพื่อบุก'], safe: ['ตั้งรับแน่น', 'เก็บเบี้ยไว้คุ้มกันคิงหรือขุน และชอบแลกหมากเมื่อได้เปรียบ'] };
 const TCS = [['none', 'ไม่จับเวลา'], ['3+2', '3 นาที +2 วิ'], ['5+0', '5 นาที'], ['10+0', '10 นาที'], ['15+10', '15 นาที +10 วิ']];
 const AI_ELO = [500, 800, 1150, 1500, 1900, 2600];
-const REASON = { time: 'หมดเวลา', mate: 'รุกฆาต', stalemate: 'อับ เดินไม่ได้แต่ไม่โดนรุก', material: 'หมากเหลือไม่พอรุกฆาต', fifty: 'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย', repetition: 'ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง', count: 'นับศักดิ์ครบแล้วยังไม่จน', resign: 'ยอมแพ้' };
+const REASON = { time: 'หมดเวลา', mate: 'รุกจน', stalemate: 'อับ เดินไม่ได้แต่ไม่โดนรุก', material: 'หมากเหลือไม่พอรุกจน', fifty: 'เดินครบ 50 ตาโดยไม่มีการกินหรือเดินเบี้ย', repetition: 'ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง', count: 'นับศักดิ์ครบแล้วยังไม่จน', resign: 'ยอมแพ้' };
 const pb = makeBoard($('play-board'), { onMove: u => playerMove(u), onPremove: u => { premove = u; renderPlay(); }, canPick: () => canPlay() || canPremove() });
 let hintLine = null, linePlay = 0;
 let gpos, gtoken = 0, thinking = false, hintArrow = null, hintSan = '', hintWhy = '', anaToken = 0, freshAnim = false, premove = null, pendConfirm = null, rv = null;
@@ -3776,7 +3823,7 @@ function renderPlay() {
   pb.set(gpos, { last: lastU ? uciSq(lastU) : null, hl: [], arrows, warn: coachWarn(), interactive: true, anim: freshAnim && lastU ? uciSq(lastU) : null, prePos, preSq: premove ? uciSq(premove) : null }); freshAnim = false;
   AU.setTheme(g.v);
   if (ev && (prac || st.over) && lastMine >= g.moves.length - 2) { const c = CLS[CI[ev.cls]], to = uciSq(g.moves[lastMine])[1], pc = gpos.b[to]; if (pc && !!(pc & WHITE) === (meColor() === WHITE)) { pb.tag = { sq: to, sym: c.sym, col: c.col }; pb.render(); } }
-  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกฆาต', opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
+  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกจน', opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
   sEl.className = 'status';
   if (st.over) {
     const draw = st.result === '1/2-1/2', winC = st.result === '1-0' ? WHITE : BLACK;
@@ -4379,7 +4426,7 @@ async function lessonMove(u) {
   AU.play(sanSound(lpos.san(m)));
   const g = lgen;
   const wrong = async msg => { lerr++; lessonMiss(); lbusy = true; lpos.make(m); drawLesson(uciSq(u)); setFb('bad', msg); AU.play('wrong'); await wait(900); if (g !== lgen) return; lpos.unmake(); lbusy = false; drawLesson(); };
-  const mateWord = lv === 'mk' ? 'จน' : 'รุกฆาต';
+  const mateWord = lv === 'mk' ? 'จน' : 'รุกจน';
   if (t.any) { lpos.make(m); stepDone(); return drawLesson(uciSq(u)); }
   if (t.check) { lpos.make(m); if (lpos.inCheck()) { stepDone(); return drawLesson(uciSq(u)); } lpos.unmake(); return wrong('ตานี้ยังไม่รุก ลองใหม่'); }
   if (t.mate) { lpos.make(m); if (lpos.status().reason === 'mate') { stepDone(); return drawLesson(uciSq(u)); } lpos.unmake(); return wrong('ยังไม่' + mateWord + ' ลองใหม่'); }
@@ -4432,11 +4479,11 @@ $('l-show').onclick = () => {
 
 /* ---------- puzzles ---------- */
 const pzOf = v => v === 'mk' ? D.MK_PUZZLES : D.PUZZLES;
-const GOAL = { ch: { task: 'ทำตามโจทย์', mate1: 'รุกฆาตในตาเดียว', mate2: 'รุกฆาตใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' }, mk: { task: 'ทำตามโจทย์', mate1: 'ทำให้จนในตาเดียว', mate2: 'ทำให้จนใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' } };
+const GOAL = { ch: { task: 'ทำตามโจทย์', mate1: 'รุกจนในตาเดียว', mate2: 'รุกจนใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' }, mk: { task: 'ทำตามโจทย์', mate1: 'ทำให้จนในตาเดียว', mate2: 'ทำให้จนใน 2 ตา', win: 'หาตาที่ได้หมากเปรียบ', fix: 'หาตาที่ดีกว่าที่คุณเคยเดิน' } };
 const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function dailyOf(v, key = dayKey()) { const Z = pzOf(v); let h = 7; for (const c of key + v) h = (h * 31 + c.charCodeAt(0)) >>> 0; return Z[h % Z.length]; }
 function mistakeObj(x) { return { id: x.id, lvl: 0, goal: 'fix', fen: x.fen, line: [x.best], played: x.played, hint: 'ในเกม คุณเดิน ' + x.playedSan + ' ซึ่งเสียเปรียบ ลองหาตาอื่น', why: 'ตาที่ดีที่สุดคือ ' + x.bestSan + (x.why ? ' · ' + x.why : ''), mist: true }; }
-const LVL = { ch: { 1: 'ระดับ 1 · รุกฆาตในตาเดียว', 2: 'ระดับ 2 · ยุทธวิธีชนะหมาก', 3: 'ระดับ 3 · รุกฆาตใน 2 ตา' }, mk: { 1: 'ระดับ 1 · จนในตาเดียว', 2: 'ระดับ 2 · หาตาได้หมาก', 3: 'ระดับ 3 · จนใน 2 ตา' } };
+const LVL = { ch: { 1: 'ระดับ 1 · รุกจนในตาเดียว', 2: 'ระดับ 2 · ยุทธวิธีชนะหมาก', 3: 'ระดับ 3 · รุกจนใน 2 ตา' }, mk: { 1: 'ระดับ 1 · จนในตาเดียว', 2: 'ระดับ 2 · หาตาได้หมาก', 3: 'ระดับ 3 · จนใน 2 ตา' } };
 const zb = makeBoard($('pz-board'), { onMove: u => pzMove(u), canPick: () => !pzBusy && !pzDone });
 let pzDaily = '', curPz = null, pv = 'ch', ppos = null, pk = 0, pzDone = false, pzBusy = false, pzHints = 0, pzGen = 0, pzMain = true, pzSide = WHITE;
 function renderPzList() {
@@ -4509,7 +4556,7 @@ async function pzMove(u) {
   if (mini) return miniMove(u);
   if (pzDone || pzBusy) return;
   const m = ppos.fromUci(u); if (!m) return;
-  const g = pzGen, z = curPz, mw = pv === 'mk' ? 'จน' : 'รุกฆาต';
+  const g = pzGen, z = curPz, mw = pv === 'mk' ? 'จน' : 'รุกจน';
   AU.play(sanSound(ppos.san(m)));
   const wrong = async msg => { pzMiss(); pzBusy = true; ppos.make(m); drawPz(uciSq(u)); pfb('bad', msg); AU.play('wrong'); await wait(1000); if (g !== pzGen) return; ppos.unmake(); pzBusy = false; drawPz(); pzAfterMiss(); };
   ppos.make(m);
@@ -4557,7 +4604,7 @@ $('p-hint').onclick = () => {
   const u = expected(); if (!u) return;
   pzHints++;
   const [f, t] = uciSq(u);
-  if (pzHints === 1) { const tip = curPz.mist ? 'ตาที่ดีกว่าใช้หมากตัวที่มีกรอบ' : pk === 0 ? (curPz.hint || bankHint(curPz)) : curPz.goal === 'win' ? 'ตามไปเก็บหมากที่ได้มา' : 'ตานี้' + (pv === 'mk' ? 'จน' : 'รุกฆาต') + 'ได้เลย'; drawPz(null, { hl: [f] }); pfb('', 'คำใบ้: ' + tip + ' (ใช้หมากที่มีกรอบ)'); }
+  if (pzHints === 1) { const tip = curPz.mist ? 'ตาที่ดีกว่าใช้หมากตัวที่มีกรอบ' : pk === 0 ? (curPz.hint || bankHint(curPz)) : curPz.goal === 'win' ? 'ตามไปเก็บหมากที่ได้มา' : 'ตานี้' + (pv === 'mk' ? 'จน' : 'รุกจน') + 'ได้เลย'; drawPz(null, { hl: [f] }); pfb('', 'คำใบ้: ' + tip + ' (ใช้หมากที่มีกรอบ)'); }
   else { drawPz(null, { arrows: [[f, t]] }); pfb('', 'ลองเดินตามลูกศร'); }
 };
 function lineSan() { const p = new Pos(curPz.fen, pv); return curPz.line.map(u => { const m = p.fromUci(u); const s = p.san(m); p.make(m); return s; }).join(' '); }
@@ -4616,11 +4663,11 @@ const OPEN_STEPS = [
   ['pawn', '7k/8/8/2n1r3/3P4/8/8/K7 w - - 0 1', 'เบี้ย d4 กินได้ 2 ตัว เลือกตัวที่มีค่ามากกว่า', { line: ['d4e5'] }, 'ถูกต้อง เรือมีค่าราว 5 แต้ม ม้า 3 แต้ม', 'นับค่าหมากก่อนกิน'],
   ['rook', '7k/8/2p5/1b2R2n/8/8/8/K7 w - - 0 1', 'เรือกินได้ 2 ตัว แต่ตัวหนึ่งมีเบี้ยคุ้มอยู่ เลือกตัวที่กินได้ฟรี', { line: ['e5h5'] }, 'ใช่ ถ้ากินบิชอป เบี้ย c6 จะกินเรือคืน', 'ดูว่าหมากตัวไหนมีเบี้ยดำคุ้มอยู่'],
   ['bishop', '7k/6r1/1q6/8/3B4/8/8/K7 w - - 0 1', 'บิชอปมองเห็นหมากดำ 2 ตัวบนแนวทแยง กินตัวที่คุ้มที่สุด', { line: ['d4b6'] }, 'เยี่ยม ได้ควีนที่มีค่า 9 แต้ม', 'ดูแนวทแยงทั้งสองทาง'],
-  ['queen', '6k1/5ppp/8/8/8/8/8/K2Q4 w - - 0 1', 'ใช้ควีนรุกฆาตในตาเดียว', { mate: true }, 'รุกฆาตที่แถวหลัง เบี้ยดำบังทางหนีของคิงเอง'],
+  ['queen', '6k1/5ppp/8/8/8/8/8/K2Q4 w - - 0 1', 'ใช้ควีนรุกจนในตาเดียว', { mate: true }, 'รุกจนที่แถวหลัง เบี้ยดำบังทางหนีของคิงเอง'],
   ['knight', '7k/8/2r5/5b2/3N4/8/8/K7 w - - 0 1', 'ม้ากินได้ 2 ตัว เลือกตัวที่มีค่ามากกว่า', { line: ['d4c6'] }, 'ถูกต้อง เรือ 5 แต้ม บิชอป 3 แต้ม', 'นับค่าหมากก่อนกิน'],
   ['enpassant', '4k3/8/8/2pP4/8/8/8/4K3 w - c6 0 2', 'ดำเพิ่งดันเบี้ยจาก c7 มา c5 ข้างเบี้ยขาว ลองกินผ่าน', { line: ['d5c6'] }, 'กินผ่านได้แค่ตาถัดไปทันทีเท่านั้น', 'เบี้ย d5 เดินเฉียงไปช่องที่เบี้ยดำเพิ่งผ่าน'],
-  ['promote', '1k6/1p1P4/1K6/8/8/8/8/8 w - - 0 1', 'ดันเบี้ยเลื่อนขั้นให้เป็นรุกฆาต', { mate: true }, 'เลื่อนขั้นพร้อมรุกฆาต คิงดำไม่มีทางหนี'],
-  ['mate', '7k/R7/8/8/8/8/8/1R4K1 w - - 0 1', 'รุกฆาตด้วยเรือ 2 ลำในตาเดียว', { mate: true }, 'เรือลำหนึ่งปิดแถว 7 อีกลำรุกแถว 8 เรียกว่าบันไดเรือ'],
+  ['promote', '1k6/1p1P4/1K6/8/8/8/8/8 w - - 0 1', 'ดันเบี้ยเลื่อนขั้นพร้อมรุกจน', { mate: true }, 'เลื่อนขั้นพร้อมรุกจน คิงดำไม่มีทางหนี'],
+  ['mate', '7k/R7/8/8/8/8/8/1R4K1 w - - 0 1', 'รุกจนด้วยเรือ 2 ลำในตาเดียว', { mate: true }, 'เรือลำหนึ่งปิดแถว 7 อีกลำรุกแถว 8 เรียกว่าบันไดเรือ'],
   ['fork', '2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1', 'หาตาม้าที่รุกคิงและโจมตีควีนพร้อมกัน', { line: ['d5e7'] }, 'คิงต้องหนี ตาหน้าม้ากินควีน', 'ม้าต้องไปช่องที่โจมตีทั้ง g8 และ c8'],
   ['pin', '4k3/3q4/8/8/P7/8/8/4KB2 w - - 0 1', 'หาตาบิชอปที่ตรึงควีนไว้กับคิง', { line: ['f1b5'] }, 'ควีนหนีไม่ได้เพราะคิงอยู่ข้างหลัง ถ้ากินบิชอป เบี้ย a4 ก็กินคืน', 'หาแนวทแยงที่ผ่านควีนไปถึงคิง'],
   ['skewer', '4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1', 'ใช้เรือรุกคิงให้หนี แล้วกินควีนที่อยู่ข้างหลัง', { line: ['a1e1'] }, 'คิงต้องหลบออกจากแนว e ตาหน้าเรือกินควีน', 'คิงกับควีนอยู่บนแนวเดียวกัน'],
@@ -4642,9 +4689,9 @@ const TIER_NAMES = ['เริ่มต้น', 'มือใหม่', 'ฝี
 const PATH_DEF = {
   ch: [
     ['เดินหมากให้เป็น', ['board', 'pawn', 'rook', 'bishop', 'queen', 'knight', 'king', 'value']],
-    ['กติกาครบและรุกฆาตแรก', ['castle', 'enpassant', 'promote', 'mate', 'patterns', ['p', 1, 'รุกฆาตในตาเดียว']]],
+    ['กติกาครบและรุกจนแรก', ['castle', 'enpassant', 'promote', 'mate', 'patterns', ['p', 1, 'รุกจนในตาเดียว']]],
     ['ยุทธวิธีชนะหมาก', ['fork', 'pin', 'skewer', 'discover', 'doublecheck', 'opening', 'trap-legal', ['p', 2, 'ยุทธวิธีชนะหมาก']]],
-    ['เปิดเกม กลางเกม ปิดเกม', ['italian', 'london', 'answer-e4', 'answer-d4', 'openfile', 'outpost', 'pawns-ch', 'kq', 'kr', 'kpk', 'square', ['p', 3, 'รุกฆาตใน 2 ตา']]],
+    ['เปิดเกม กลางเกม ปิดเกม', ['italian', 'london', 'answer-e4', 'answer-d4', 'openfile', 'outpost', 'pawns-ch', 'kq', 'kr', 'kpk', 'square', ['p', 3, 'รุกจนใน 2 ตา']]],
     ['คิดแบบเซียน', ['think', 'plan-ch', ['p', 0, 'โจทย์รวมทุกระดับ']]]
   ],
   mk: [
@@ -5015,8 +5062,8 @@ for (const v of ['ch', 'mk']) (D.BANK && D.BANK[v] || []).forEach((r, i) => BANK
 const TH_OLD = (D.PZ_TH || {});
 const thOf = z => z.th || (z.goal === 'mate1' || z.goal === 'mate2' || z.goal === 'mate3' ? [z.goal] : (TH_OLD[z.id] || 'other').split(','));
 const allPz = v => pzOf(v).concat(BANK[v]);
-const THEMES = v => [['mate1', v === 'mk' ? 'จนในตาเดียว' : 'รุกฆาตในตาเดียว'], ['mate2', v === 'mk' ? 'จนใน 2 ตา' : 'รุกฆาตใน 2 ตา'], ['mate3', v === 'mk' ? 'จนใน 3 ตา' : 'รุกฆาตใน 3 ตา'], ['fork', 'จับสองตัวพร้อมกัน'], ['capture', 'กินหมากที่ไม่มีใครคุ้ม'], ['check', 'รุกแล้วได้หมาก'], ['promote', v === 'mk' ? 'หงายเบี้ย' : 'เลื่อนขั้นเบี้ย'], ['other', 'ยุทธวิธีอื่น']];
-GOAL.ch.mate3 = 'รุกฆาตใน 3 ตา'; GOAL.mk.mate3 = 'ทำให้จนใน 3 ตา';
+const THEMES = v => [['mate1', v === 'mk' ? 'จนในตาเดียว' : 'รุกจนในตาเดียว'], ['mate2', v === 'mk' ? 'จนใน 2 ตา' : 'รุกจนใน 2 ตา'], ['mate3', v === 'mk' ? 'จนใน 3 ตา' : 'รุกจนใน 3 ตา'], ['fork', 'จับสองตัวพร้อมกัน'], ['capture', 'กินหมากที่ไม่มีใครคุ้ม'], ['check', 'รุกแล้วได้หมาก'], ['promote', v === 'mk' ? 'หงายเบี้ย' : 'เลื่อนขั้นเบี้ย'], ['other', 'ยุทธวิธีอื่น']];
+GOAL.ch.mate3 = 'รุกจนใน 3 ตา'; GOAL.mk.mate3 = 'ทำให้จนใน 3 ตา';
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const solvedPz = z => S.puzzles[z.id] && S.puzzles[z.id].ok;
 const asItem = (z, v) => Object.assign({}, z, { v, src: 'p' });
@@ -5181,7 +5228,7 @@ function startDrill(v, id) {
   S.game = newGameState(v, 'practice', 5, 'w', { opp: 'ai', style: 'bal', tc: 'none', start: fen });
   S.game.drill = { id, name: d[1], target: d[3] };
   rebuild(); show('play'); renderPlay();
-  gtoast({ t: v === 'mk' ? 'ฝึกปิดเกม: ทำให้ขุนดำจนก่อนนับครบ' : 'ฝึกปิดเกม: รุกฆาตให้ได้ภายใน ' + d[3] + ' ตา', s: v === 'mk' ? 'AI จะหนีเต็มที่ ถ้านับครบจะเสมอ' : 'AI จะหนีเต็มที่ ใช้ตาน้อยยิ่งได้ดาวมาก', ms: 4200 }, '', true);
+  gtoast({ t: v === 'mk' ? 'ฝึกปิดเกม: ทำให้ขุนดำจนก่อนนับครบ' : 'ฝึกปิดเกม: รุกจนให้ได้ภายใน ' + d[3] + ' ตา', s: v === 'mk' ? 'AI จะหนีเต็มที่ ถ้านับครบจะเสมอ' : 'AI จะหนีเต็มที่ ใช้ตาน้อยยิ่งได้ดาวมาก', ms: 4200 }, '', true);
 }
 function drillDone(g, won) {
   if (!g.drill) return 0;
