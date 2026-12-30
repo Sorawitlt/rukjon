@@ -457,6 +457,7 @@ section.on{animation:secIn .32s ease both}
 
 .sheet:not(.pvp):not(.net) .fr-only{display:none}
 .sheet.hs .hsx{display:none!important}
+.sheet.hs:not(.net) .tc-row{display:none!important}
 </style>
 </head>
 <body>
@@ -524,12 +525,14 @@ section.on{animation:secIn .32s ease both}
       <p class="note" id="hs-3dn" hidden style="margin:0 0 8px">หมากฮอสแสดงเป็นกระดาน 2 มิติ</p>
       <div class="stage">
         <div>
-          <div class="who" id="hs-topbar"><div><b id="hs-tn">AI</b> <small id="hs-tc"></small></div></div>
+          <div class="who" id="hs-topbar"><div><b id="hs-tn">AI</b> <small id="hs-tc"></small></div><span class="clock" id="hs-ct" hidden></span></div>
           <div class="bwrap" id="hs-board"></div>
-          <div class="who" style="margin-top:8px"><div><b id="hs-bn">คุณ</b> <small id="hs-bc"></small></div></div>
+          <div class="who" style="margin-top:8px"><div><b id="hs-bn">คุณ</b> <small id="hs-bc"></small></div><span class="clock" id="hs-cb" hidden></span></div>
         </div>
         <div class="side">
-          <div class="card"><p class="status" id="hs-status">หมากฮอส</p><p class="sub" id="hs-sub"></p></div>
+          <div class="card"><p class="status" id="hs-status">หมากฮอส</p><p class="sub" id="hs-sub"></p>
+            <div class="netbar" id="hs-netbar" hidden><span id="hs-netst"></span><button class="btn" id="hs-netlink" type="button">ลิงก์ห้อง</button><button class="btn" id="hs-netleave" type="button">ออกจากห้อง</button></div>
+            <button class="btn p" id="hs-again" type="button" hidden style="width:100%;margin-top:10px">เล่นอีกตา สลับฝ่าย</button></div>
           <div class="grid5" style="grid-template-columns:repeat(4,minmax(0,1fr))">
             <button class="btn p" id="hs-new" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เกมใหม่</button>
             <button class="btn" id="hs-undo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>ถอย</button>
@@ -627,7 +630,7 @@ section.on{animation:secIn .32s ease both}
     <p class="note ai-only" id="sh-note"></p>
     <div class="ai-only hsx"><h3>บุคลิก AI</h3><div class="chips" id="sh-style"></div></div>
     <p class="note ai-only hsx" id="sh-snote"></p>
-    <div class="tc-row hsx"><h3>จับเวลา</h3><div class="chips" id="sh-tc"></div></div>
+    <div class="tc-row"><h3>จับเวลา</h3><div class="chips" id="sh-tc"></div></div>
     <p class="note net-only">คุณจะได้ลิงก์ห้องไปส่งให้เพื่อน เพื่อนเปิดลิงก์แล้วเล่นกันได้ทันที ตาเดินขึ้นทั้งสองเครื่อง เพื่อนไม่ต้องสมัครอะไร</p>
     <div class="ai-only col-row"><h3>คุณเล่นฝ่าย</h3><div class="chips" id="sh-col"></div></div>
     <div class="pvp-only"><h3>กระดาน</h3><div class="chips" id="sh-rot"></div></div>
@@ -3516,7 +3519,8 @@ var NET = (function () {
   let curOp = null, peer = null, conn = null, st = 'off', retryT = null, tries = 0, joinRoom = null, closing = false;
   const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % ABC.length]).join('');
   const qRoom = () => { try { const r = new URLSearchParams(location.search).get('room'); return r && /^[a-z0-9]{4,12}$/.test(r) ? r : null; } catch (e) { return null; } };
-  const N = () => (G() && G().opp === 'net' && G().net) || null;
+  const hsA = () => !!(S.hsOn && window.HS && HS.isNet()); // the checkers screen is the game in the room
+  const N = () => hsA() ? S.hs.net : (G() && G().opp === 'net' && G().net) || null;
   const linkFor = r => location.origin + location.pathname + '?room=' + r;
   const opts = () => Object.assign({ debug: 0 }, window.RUK_PEER_OPTS || {});
   const LABEL = { off: 'ยังไม่ได้เชื่อมต่อ', open: 'กำลังเปิดห้อง', wait: 'รอเพื่อนเข้าห้อง ส่งลิงก์ห้องให้เพื่อนได้เลย', join: 'กำลังเข้าห้อง', on: 'เชื่อมต่อกับเพื่อนแล้ว', lost: 'การเชื่อมต่อหลุด กำลังต่อใหม่', nohost: 'ยังไม่เจอห้อง รอเจ้าของห้องเปิดเกมค้างไว้ กำลังลองใหม่', full: 'ห้องนี้มีคนเล่นอยู่แล้ว', fail: 'ต่อเซิร์ฟเวอร์ไม่ได้ ลองเช็กเน็ต กำลังลองใหม่', nortc: 'เบราว์เซอร์นี้เล่นออนไลน์ไม่ได้ ลองเปิดด้วย Chrome', bye: 'เพื่อนออกจากห้องแล้ว' };
@@ -3526,9 +3530,9 @@ var NET = (function () {
     const c = cleanPf(p); if (!c) return;
     const fresh = !curOp || curOp.id !== c.id || curOp.name !== c.name || curOp.av !== c.av; curOp = c;
     const n = N(); if (n) n.op = c;
-    if (fresh) { try { save(); renderPlay(); } catch (e) {} renderSheet(); }
+    if (fresh) { try { save(); renderPlay(); if (window.HS) HS.render(); } catch (e) {} renderSheet(); }
   }
-  function set(s) { st = s; try { renderPlay(); } catch (e) {} renderSheet(); }
+  function set(s) { st = s; try { renderPlay(); } catch (e) {} try { if (window.HS) HS.render(); } catch (e) {} renderSheet(); }
   function send(o) { if (conn && conn.open) try { conn.send(o); return true; } catch (e) {} return false; }
   function retry(fn, ms) { clearTimeout(retryT); retryT = setTimeout(fn, ms || Math.min(15000, 2000 + tries++ * 1500)); }
   function killPeer() { closing = true; try { conn && conn.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {} conn = null; peer = null; closing = false; }
@@ -3537,9 +3541,11 @@ var NET = (function () {
   /* ----- game state helpers ----- */
   function resetView() { gtoken++; anaToken++; pendingAna = 0; thinking = false; hintArrow = null; premove = null; pendConfirm = null; rv = null; S.flip = false; }
   function makeGame(v, start, me, net, tc) { const g = newGameState(v, 'net', 2, me, { opp: 'net', start: start && start !== (v === 'mk' ? E.MK_START : E.START) ? start : null, tc: parseTc(tc) ? tc : 'none' }); net.op = curOp; g.net = net; return g; }
-  function syncMsg() { const g = G(), n = g.net; return { t: 'sync', gid: n.gid, v: g.v, start: g.start, moves: g.moves.slice(), guest: g.me === 'w' ? 'b' : 'w', resigned: g.reason === 'resign' ? g.resigned : null, pf: myPf(), tc: g.tc ? g.tc.k : null, clk: g.clock ? { w: Math.max(0, liveClock('w')), b: Math.max(0, liveClock('b')), run: g.clock.last ? 1 : 0 } : null, flagged: g.reason === 'time' ? g.flagged : null }; }
+  function syncMsg() { if (hsA()) return Object.assign(HS.netSync(), { pf: myPf() }); const g = G(), n = g.net; return { t: 'sync', gid: n.gid, v: g.v, start: g.start, moves: g.moves.slice(), guest: g.me === 'w' ? 'b' : 'w', resigned: g.reason === 'resign' ? g.resigned : null, pf: myPf(), tc: g.tc ? g.tc.k : null, clk: g.clock ? { w: Math.max(0, liveClock('w')), b: Math.max(0, liveClock('b')), run: g.clock.last ? 1 : 0 } : null, flagged: g.reason === 'time' ? g.flagged : null }; }
   function applySync(m) {
+    if (m && m.v === 'hs') { if (window.HS) HS.netApplySync(m, joinRoom || (N() && N().room), curOp); return; }
     if (!m || !/^(ch|mk)$/.test(m.v) || !Array.isArray(m.moves) || !/^[wb]$/.test(m.guest)) return;
+    if (S.hsOn && window.HS) HS.close(true);
     let g = G(), n = N();
     const same = n && !n.host && n.gid === m.gid;
     if (!same) { resetView(); S.game = makeGame(m.v, m.start, m.guest, { room: joinRoom, host: false, gid: m.gid }, m.tc); g = S.game; }
@@ -3553,6 +3559,7 @@ var NET = (function () {
     renderPlay();
   }
   function applyMove(m) {
+    if (hsA()) { const r = HS.netApplyMove(m); if (r === 'resync') { const x = N(); if (x.host) send(syncMsg()); else send(helloMsg(x.gid)); } return; }
     const g = G(), n = N(); if (!n || m.gid !== n.gid || typeof m.u !== 'string') return;
     if (m.n !== g.moves.length) { if (m.n < g.moves.length && g.moves[m.n] === m.u) return; return n.host ? send(syncMsg()) : send(helloMsg(n.gid)); }
     const them = meColor() === WHITE ? BLACK : WHITE;
@@ -3571,8 +3578,10 @@ var NET = (function () {
     if (m.t === 'hello' && n && n.host) send(syncMsg());
     else if (m.t === 'sync' && (!n || !n.host)) applySync(m);
     else if (m.t === 'move') applyMove(m);
+    else if (m.t === 'resign' && hsA()) { if (n && m.gid === n.gid) HS.netResign(); }
     else if (m.t === 'resign' && n && m.gid === n.gid && !G().over) { G().reason = 'resign'; G().resigned = G().me === 'w' ? 'b' : 'w'; renderPlay(); }
-    else if (m.t === 'again' && n && n.host && G().over) newRound();
+    else if (m.t === 'again' && n && n.host && (hsA() ? HS.netOver() : G().over)) newRound();
+    else if (m.t === 'flag' && hsA()) { if (n && m.gid === n.gid) HS.netFlag(m.side); }
     else if (m.t === 'flag' && n && m.gid === n.gid && !G().over && G().clock && /^[wb]$/.test(m.side)) { const g = G(); g.clock[m.side] = 0; g.clock.last = null; g.reason = 'time'; g.flagged = m.side; renderPlay(); }
     else if (m.t === 'full') { clearTimeout(retryT); joinRoom = null; set('full'); killPeer(); }
     else if (m.t === 'bye') { if (n && n.host) set('wait'); else { clearTimeout(retryT); joinRoom = null; set('bye'); killPeer(); } }
@@ -3625,6 +3634,7 @@ var NET = (function () {
   }
   function newRound() {
     const g = G(), n = N(); if (!n || !n.host) return;
+    if (hsA()) { HS.netNewRound(rnd(6)); send(syncMsg()); return; }
     resetView(); S.game = makeGame(g.v, null, g.me === 'w' ? 'b' : 'w', { room: n.room, host: true, gid: rnd(6) }, g.tc ? g.tc.k : 'none');
     rebuild(); renderPlay(); send(syncMsg());
   }
@@ -3654,7 +3664,7 @@ var NET = (function () {
     $('net-copy').onclick = e => copyLink(e.currentTarget);
     $('net-share').onclick = async e => {
       const n = N(); if (!n) return;
-      if (navigator.share) { try { await navigator.share({ title: 'มาเล่นหมากรุกกัน', text: 'มาเล่น' + VNAME[G().v] + 'กับผมใน รุกจน', url: linkFor(n.room) }); } catch (x) {} }
+      if (navigator.share) { try { await navigator.share({ title: 'มาเล่นหมากรุกกัน', text: 'มาเล่น' + VNAME[hsA() ? 'hs' : G().v] + 'กับผมใน รุกจน', url: linkFor(n.room) }); } catch (x) {} }
       else copyLink(e.currentTarget);
     };
     $('net-leave').onclick = () => leave(false);
@@ -3664,11 +3674,13 @@ var NET = (function () {
     const op = peer, oc = conn; peer = null; conn = null; st = 'off';
     setTimeout(() => { closing = true; try { oc && oc.close(); } catch (e) {} try { op && op.destroy(); } catch (e) {} closing = false; }, 300);
     try { if (qRoom()) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-    if (!keep) { resetView(); S.game = newGameState(G().v, 'practice', 2, 'w'); rebuild(); renderPlay(); aiTurn(); }
+    if (!keep) { if (hsA()) { HS.netLeft(); return; } resetView(); S.game = newGameState(G().v, 'practice', 2, 'w'); rebuild(); renderPlay(); aiTurn(); }
   }
 
   return {
     live: () => st === 'on' && !!(conn && conn.open),
+    label: () => st === 'on' && curOp ? 'เชื่อมต่อกับ ' + pfLabel(curOp) + ' แล้ว' : LABEL[st] || '',
+    openRoom: () => openSheet(),
     state: () => st,
     joining: () => !!qRoom(),
     renderBar,
@@ -3676,9 +3688,11 @@ var NET = (function () {
     sendFlag: side => { const x = N(); if (x) send({ t: 'flag', gid: x.gid, side }); },
     sendProfile: () => { const p = myPf(); const n = N(); if (p && n) send({ t: 'pf', pf: p }); },
     sendResign: () => { const x = N(); if (x) send({ t: 'resign', gid: x.gid }); },
-    again: () => { const n = N(); if (!n) return; if (n.host) newRound(); else if (!send({ t: 'again' })) $('sub').textContent = 'ยังไม่ได้เชื่อมต่อกับเพื่อน'; else $('sub').textContent = 'ส่งคำขอเล่นอีกตาแล้ว รอเจ้าของห้อง'; },
+    again: () => { const n = N(); if (!n) return; const out = hsA() ? $('hs-sub') : $('sub'); if (n.host) newRound(); else if (!send({ t: 'again' })) out.textContent = 'ยังไม่ได้เชื่อมต่อกับเพื่อน'; else out.textContent = 'ส่งคำขอเล่นอีกตาแล้ว รอเจ้าของห้อง'; },
     host: (v, me, tc) => {
       clearTimeout(retryT); joinRoom = null;
+      if (v === 'hs') { HS.netNew(me, { room: rnd(6), host: true, gid: rnd(6) }, tc, curOp); startHost(); openSheet(); return; }
+      if (S.hsOn && window.HS) HS.close(true);
       resetView(); S.game = makeGame(v, null, me, { room: rnd(6), host: true, gid: rnd(6) }, tc);
       rebuild(); renderPlay(); show('play'); startHost(); openSheet();
     },
@@ -3689,7 +3703,7 @@ var NET = (function () {
       if (n && n.op && !curOp) curOp = cleanPf(n.op);
       if (r && n && n.host && n.room === r) return startHost();
       if (r && !S.profile) return openProfile(() => NET.boot(), 'ตั้งชื่อกับรูปก่อนเข้าห้องของเพื่อน เพื่อนจะได้เห็นว่าใครเข้ามา', () => { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} $('sub').textContent = 'ยังไม่ได้เข้าห้องเพื่อน ถ้าจะเข้า ให้เปิดลิงก์ห้องอีกครั้ง'; });
-      if (r) { if (!(n && !n.host && n.room === r)) { if (n) { resetView(); S.game = newGameState(G().v, 'practice', 2, 'w'); rebuild(); renderPlay(); } } return startGuest(r); }
+      if (r) { if (!(n && !n.host && n.room === r)) { if (n) { if (hsA()) HS.netLeft(false); else { resetView(); S.game = newGameState(G().v, 'practice', 2, 'w'); rebuild(); renderPlay(); } } } return startGuest(r); }
       if (n && n.host) return startHost();
       if (n && !n.host && n.room) { joinRoom = n.room; try { history.replaceState(null, '', location.pathname + '?room=' + n.room + location.hash); } catch (e) {} return startGuest(n.room); }
     },
@@ -4029,8 +4043,8 @@ function accSummary() {
   return { acc: Math.round(acc), n: ev.length, best: Math.round(100 * (cls.best || 0) / ev.length), cls };
 }
 function switchVariant(k) {
-  if (k === 'hs') { if (window.HS) HS.open(); return; }
-  if (S.hsOn) { if (window.HS) HS.close(); if (k === G().v) { renderPlay(); return; } }
+  if (k === 'hs') { if (S.hsOn) return; if (isNet() && !G().over) { $('sub').textContent = 'กำลังเล่นกับเพื่อนอยู่ ออกจากห้องก่อนถ้าจะเปลี่ยนเกม'; return; } if (HASNET && isNet()) NET.leave(false); if (window.HS) HS.open(); return; }
+  if (S.hsOn) { if (window.HS && !HS.close()) return; if (k === G().v) { renderPlay(); return; } }
   const c = G(); if (k === c.v) return;
   if (isNet() && !c.over) { $('sub').textContent = 'กำลังเล่นกับเพื่อนอยู่ ออกจากห้องก่อนถ้าจะเปลี่ยนเกม'; return; }
   if (isNet() && HASNET) NET.leave(true);
@@ -4297,10 +4311,10 @@ $('rs-yes').onclick = () => { $('rs-sheet').classList.remove('on'); gtoken++; th
 let pick = { v: 'ch', mode: 'practice', lvl: 2, col: 'w', opp: 'ai', style: 'bal', tc: 'none', rot: true, start: null };
 function renderSheet() {
   const pvp = pick.opp === 'human', net = pick.opp === 'net';
-  const hsv = pick.v === 'hs'; if (hsv && pick.opp === 'net') { pick.opp = 'ai'; return renderSheet(); }
+  const hsv = pick.v === 'hs';
   $('sheet').classList.toggle('pvp', pvp); $('sheet').classList.toggle('net', net); $('sheet').classList.toggle('hs', hsv);
   chips($('sh-var'), [['ch', 'หมากรุกสากล'], ['mk', 'หมากรุกไทย'], ['hs', 'หมากฮอส']], pick.v, k => { if (k !== pick.v) pick.start = null; pick.v = k; renderSheet(); });
-  chips($('sh-opp'), [['ai', 'เล่นกับ AI'], ['human', 'สองคนในเครื่องนี้']].concat(HASNET && !hsv ? [['net', 'เพื่อนออนไลน์']] : []), pick.opp, k => { if (k === 'net' && pick.opp !== 'net' && pick.tc === 'none') pick.tc = '10+0'; pick.opp = k; renderSheet(); });
+  chips($('sh-opp'), [['ai', 'เล่นกับ AI'], ['human', 'สองคนในเครื่องนี้']].concat(HASNET ? [['net', 'เพื่อนออนไลน์']] : []), pick.opp, k => { if (k === 'net' && pick.opp !== 'net' && pick.tc === 'none') pick.tc = '10+0'; pick.opp = k; renderSheet(); });
   chips($('sh-mode'), [['practice', 'ฝึกซ้อม'], ['rated', 'แข่งขัน']], pick.mode, k => { pick.mode = k; renderSheet(); });
   $('sh-mnote').textContent = pick.mode === 'practice' ? 'ถอยได้ ขอดูตาที่ดีได้ และบอกทุกตาว่าเป็นตาที่ดีที่สุดหรือไม่ พร้อมความแม่นยำเป็น %' : 'ถอยและขอดูตาที่ดีไม่ได้ เหมือนแข่งจริง สรุปความแม่นยำเมื่อจบเกม และคิดเรตติ้งให้' + (pick.start ? ' (ตำแหน่งที่ตั้งเองไม่คิดเรตติ้ง)' : '');
   if (pick.lvl >= nLv()) pick.lvl = nLv() - 1;
@@ -4316,7 +4330,7 @@ function renderSheet() {
   chips($('sh-start'), [['std', 'ตำแหน่งปกติ'], ['custom', 'ตั้งเอง']], pick.start ? 'custom' : 'std', k => { if (k === 'std') { pick.start = null; renderSheet(); } else openEditor(); });
   const hs = S.history.filter(h => h.v === pick.v && h.mode === pick.mode && h.level === pick.lvl);
   const c = r => hs.filter(h => h.r === r).length;
-  if (hsv) { chips($('sh-col'), [['w', 'สีเข้ม (เดินก่อน)'], ['b', 'สีอ่อน'], ['r', 'สุ่ม']], pick.col, k => { pick.col = k; renderSheet(); }); $('sh-note').textContent = 'AI หมากฮอส ระดับ ' + (pick.lvl + 1) + ': ' + (window.HS ? HS.levelNote(pick.lvl) : ''); $('sh-stats').textContent = 'เกมหมากฮอสยังไม่นับในสถิติ · เล่นออนไลน์ยังไม่ได้'; return; }
+  if (hsv) { chips($('sh-col'), [['w', 'สีเข้ม (เดินก่อน)'], ['b', 'สีอ่อน'], ['r', 'สุ่ม']], pick.col, k => { pick.col = k; renderSheet(); }); $('sh-note').textContent = 'AI หมากฮอส ระดับ ' + (pick.lvl + 1) + ': ' + (window.HS ? HS.levelNote(pick.lvl) : ''); $('sh-stats').textContent = net ? 'เกมกับเพื่อนไม่นับในสถิติ' : 'เกมหมากฮอสยังไม่นับในสถิติ'; return; }
   $('sh-stats').textContent = net ? 'เกมกับเพื่อนไม่นับในสถิติ' : pvp ? 'เกมสองคนไม่นับในสถิติ' : hs.length ? `สถิติ${VNAME[pick.v]} โหมด${MNAME[pick.mode]} ระดับนี้: ชนะ ${c('w')} แพ้ ${c('l')} เสมอ ${c('d')}` : 'ยังไม่เคยเล่นแบบนี้';
 }
 function openNew(o) { const g = G(); pick = Object.assign({ v: g.v, mode: g.mode === 'rated' ? 'rated' : 'practice', lvl: g.level, col: g.me, opp: g.opp || 'ai', style: g.style || 'bal', tc: g.tc ? g.tc.k : 'none', rot: g.rot !== false, start: null }, o || {}); if (pick.opp === 'net' && !HASNET) pick.opp = 'ai'; if (pick.opp === 'net' && pick.tc === 'none') pick.tc = '10+0'; renderSheet(); $('sheet').classList.add('on'); $('sh-go').focus(); }
@@ -4328,7 +4342,19 @@ $('pf-ok').onclick = saveProfile;
 $('pf-name').onkeydown = e => { if (e.key === 'Enter') saveProfile(); };
 $('pf-x').onclick = () => { $('pf-sheet').classList.remove('on'); const c = pfCancel; pfAfter = null; pfCancel = null; if (c) c(); };
 $('sh-go').onclick = () => {
-  if (pick.v === 'hs') { if (window.HS) HS.start(pick); return; }
+  const hsNet = !!(window.HS && HS.isNet());
+  if (pick.v === 'hs') {
+    if (HASNET && pick.opp === 'net') {
+      if (!S.profile) { openProfile(() => $('sh-go').onclick(), 'ตั้งชื่อกับรูปก่อนเปิดห้อง เพื่อนจะได้รู้ว่าเป็นห้องของใคร'); return; }
+      const me = pick.col === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pick.col;
+      if (isNet() || hsNet) NET.leave(true);
+      if (isNet()) { gtoken++; S.game = newGameState(G().v, 'practice', 2, 'w'); rebuild(); renderPlay(); }
+      $('sheet').classList.remove('on'); NET.host('hs', me, pick.tc); return;
+    }
+    if (HASNET && (isNet() || hsNet)) NET.leave(false);
+    if (window.HS) HS.start(pick); return;
+  }
+  if (HASNET && hsNet) { NET.leave(true); HS.netLeft(false); }
   const me = pick.col === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pick.col, pvp = pick.opp === 'human';
   if (HASNET && isNet()) NET.leave(true);
   if (HASNET && pick.opp === 'net' && !S.profile) { openProfile(() => $('sh-go').onclick(), 'ตั้งชื่อกับรูปก่อนเปิดห้อง เพื่อนจะได้รู้ว่าเป็นห้องของใคร'); return; }
@@ -5778,26 +5804,31 @@ function start(data) {
   show(HASNET && NET.joining() ? 'play' : qLesson && curLesson ? 'learn' : location.hash.slice(1) || 'home');
   if (window.HS) HS.boot();
 }
-/* หมากฮอส screen: its own board, AI, two players on one device; lives inside the play tab */
+/* หมากฮอส screen: its own board, AI, two players on one device, and online rooms through NET; lives inside the play tab */
 (function () {
   const H = window.HSE; if (!H || !document.getElementById('hs-board')) return;
   const { DK, LT, KING } = H;
   const LV_HS = ['เดินพลาดบ่อย เหมาะกับคนเพิ่งเริ่ม', 'มองล่วงหน้า 2 ตา', 'มองล่วงหน้า 4 ตา ไม่ค่อยปล่อยหมากฟรี', 'มองล่วงหน้า 6 ตา เล่นจริงจัง', 'คิดราว 1 วินาที', 'คิดราว 2 วินาที แข็งที่สุด'];
-  const REASON = { none: 'กินหมากอีกฝ่ายหมดกระดาน', blocked: 'อีกฝ่ายไม่มีตาเดิน', rep: 'ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง', quiet: 'เดินครบ 16 ตาต่อฝ่ายโดยไม่มีการกินหรือเดินเบี้ย', resign: 'อีกฝ่ายยอมแพ้' };
+  const REASON = { none: 'กินหมากอีกฝ่ายหมดกระดาน', blocked: 'อีกฝ่ายไม่มีตาเดิน', rep: 'ตำแหน่งเดิมเกิดซ้ำ 3 ครั้ง', quiet: 'เดินครบ 16 ตาต่อฝ่ายโดยไม่มีการกินหรือเดินเบี้ย', resign: 'อีกฝ่ายยอมแพ้', time: 'อีกฝ่ายหมดเวลา' };
   const sideName = c => c === DK ? 'ฝ่ายสีเข้ม' : 'ฝ่ายสีอ่อน';
+  const chOf = side => side === DK ? 'w' : 'b', sideOf = ch => ch === 'w' ? DK : LT; // online rooms name dark w (moves first) and light b
+  function fresh() { return { opp: 'ai', lvl: 2, me: 'd', rot: true, moves: [], over: null, t0: Date.now() }; }
   function st() {
     let g = S.hs;
-    if (!g || typeof g !== 'object' || !Array.isArray(g.moves)) g = S.hs = { opp: 'ai', lvl: 2, me: 'd', rot: true, moves: [], over: null, t0: Date.now() };
+    if (!g || typeof g !== 'object' || !Array.isArray(g.moves)) g = S.hs = fresh();
     return g;
   }
   let pos = null, sel = -1, path = [], busy = false, tok = 0, flipUser = false, hint = '';
   const pvp = () => st().opp === 'human';
+  const net = () => st().opp === 'net' && !!st().net;
+  const live = () => HASNET && NET.live();
   const meSide = () => st().me === 'l' ? LT : DK;
   function rebuildPos() {
     pos = new H.Pos(); const g = st(), ok = [];
     for (const u of g.moves) { const m = pos.fromUci(u); if (!m) break; pos.make(m); ok.push(u); }
     g.moves = ok;
   }
+  const P = () => { if (!pos) rebuildPos(); return pos; };
   /* AI in a worker so the page stays smooth; falls back to the page */
   let W = null, wid = 0; const wait = {};
   try {
@@ -5813,6 +5844,11 @@ function start(data) {
     });
   }
   function local(moves, lvl) { const p = new H.Pos(); for (const u of moves) p.make(p.fromUci(u)); const m = H.pick(p, lvl); return m ? p.uci(m) : ''; }
+
+  /* clocks for online rooms: kept as in chess rooms, w = dark, b = light */
+  const turnCh = () => st().moves.length % 2 ? 'b' : 'w';
+  function liveClk(ch) { const g = st(); if (!g.clock) return 0; let v = g.clock[ch]; if (ch === turnCh() && g.clock.last && !g.over) v -= Date.now() - g.clock.last; return v; }
+  function clockAfter(ch) { const g = st(); if (!g.clock || !g.tc || g.over) return; const now = Date.now(); if (g.clock.last) g.clock[ch] -= now - g.clock.last; g.clock[ch] = Math.max(0, g.clock[ch]) + g.tc.i; g.clock.last = now; }
 
   /* board */
   const host = document.getElementById('hs-board');
@@ -5831,23 +5867,24 @@ function start(data) {
       `<circle cx="50" cy="${y}" r="35" fill="url(#${id})" stroke="${sk}" stroke-width="3"/><circle cx="50" cy="${y}" r="24" fill="none" stroke="${ring}" stroke-width="3"/>` +
       (k ? `<path d="M33 ${y + 9}l-3-18 10 8 10-14 10 14 10-8-3 18z" fill="#f0c341" stroke="#6f4c0e" stroke-width="2.2" stroke-linejoin="round"/>` : '') + '</svg>';
   }
-  function bottomSide() { const g = st(); let b = pvp() ? (g.rot ? pos.turn : DK) : meSide(); if (flipUser) b ^= 24; return b; }
-  const canMove = () => !busy && !st().over && !(pos.status().over) && (pvp() || pos.turn === meSide());
+  function bottomSide() { const g = st(); let b = pvp() ? (g.rot ? P().turn : DK) : meSide(); if (flipUser) b ^= 24; return b; }
+  function overNow() { const g = st(); if (g.over) return g.over; const ps = P().status(); return ps.over ? { winner: ps.winner, reason: ps.reason } : null; }
+  const canMove = () => !busy && !overNow() && (pvp() || (P().turn === meSide() && (!net() || live())));
   const cands = () => pos.legal().filter(m => m.f === sel && path.every((x, i) => m.p[i] === x));
   const view2sq = v => bottomSide() === LT ? 63 - v : v;
-  function lastMove() { const g = st(); if (!pos.stack.length) return null; return pos.stack[pos.stack.length - 1]; }
+  function lastMove() { if (!pos.stack.length) return null; return pos.stack[pos.stack.length - 1]; }
 
   function render() {
-    const g = st(), bot = bottomSide(), top = bot ^ 24, face = pvp() && LOOK().face === 'each';
+    if (!pos) rebuildPos();
+    const g = st(), bot = bottomSide(), top = bot ^ 24, face = (pvp() || net()) && LOOK().face === 'each';
     const L = pos.legal(), C = sel >= 0 ? cands() : [];
     const show = Array.from(pos.b); let cur = sel; const gone = [];
     if (sel >= 0 && path.length) { const p0 = show[sel]; show[sel] = 0; cur = path[path.length - 1]; show[cur] = p0; if (C[0]) for (const c of C[0].c.slice(0, path.length)) gone.push(c); }
     const targets = new Set(C.map(m => m.p[path.length]).filter(x => x !== undefined));
     const must = canMove() && sel < 0 && L.length && L[0].c.length ? new Set(L.map(m => m.f)) : null;
     const lm = lastMove(), lastSq = lm ? [lm.m.f].concat(lm.m.p) : [], lastCap = lm ? lm.m.c : [];
-    el.classList.toggle('face', face);
     for (let v = 0; v < 64; v++) {
-      const s = view2sq(v), c = cells[v], p = show[s], r = s >> 3, f = s & 7, dark = H.play(s);
+      const s = view2sq(v), c = cells[v], p = show[s], dark = H.play(s);
       let cls = 'sq' + (dark ? ' d' : '');
       if (sel < 0 && lastSq.includes(s)) cls += ' last';
       if (s === cur && sel >= 0) cls += ' sel';
@@ -5866,32 +5903,50 @@ function start(data) {
     renderSide();
   }
   function countTxt(side) { const c = pos.count(side); return 'เหลือ ' + c.n + ' ตัว' + (c.k ? ' · ฮอส ' + c.k : ''); }
+  function renderClocks() {
+    const g = st(), on = !!(net() && g.tc && g.clock), bot = bottomSide(), top = bot ^ 24;
+    for (const [id, side] of [['hs-ct', top], ['hs-cb', bot]]) {
+      const e = $(id); e.hidden = !on; if (!on) continue;
+      const ch = chOf(side), v = liveClk(ch);
+      e.textContent = fmtClock(v); e.className = 'clock' + (ch === turnCh() && !overNow() ? ' on' : '') + (v < 20000 ? ' low' : '');
+    }
+  }
   function renderSide() {
-    const g = st(), bot = bottomSide(), top = bot ^ 24, face = pvp() && LOOK().face === 'each';
-    const nameOf = side => pvp() ? sideName(side) : side === meSide() ? 'คุณ' : 'AI ระดับ ' + (g.lvl + 1);
+    const g = st(), bot = bottomSide(), top = bot ^ 24, face = (pvp() || net()) && LOOK().face === 'each';
+    const op = g.net && g.net.op;
+    const nameOf = side => pvp() ? sideName(side) : side === meSide() ? 'คุณ' : net() ? (op ? pfLabel(op) : 'เพื่อน') : 'AI ระดับ ' + (g.lvl + 1);
     $('hs-tn').textContent = nameOf(top); $('hs-tc').textContent = (pvp() ? '' : sideName(top) + ' · ') + countTxt(top);
-    $('hs-bn').textContent = nameOf(bot); $('hs-bc').textContent = (pvp() ? '' : sideName(bot) + ' · ') + countTxt(bot);
-    $('hs-topbar').classList.toggle('upd', face);
-    const S1 = $('hs-status'), S2 = $('hs-sub');
-    const ps = pos.status(), over = g.over || (ps.over ? { winner: ps.winner, reason: ps.reason } : null);
+    $('hs-bn').textContent = nameOf(bot); $('hs-bc').textContent = (pvp() ? '' : sideName(bot) + ' · ') + countTxt(bot) + (net() ? ' · เพื่อนออนไลน์' + (g.tc ? ' · ' + ((TCS.find(t => t[0] === g.tc.k) || ['', ''])[1]) : '') : '');
+    $('hs-topbar').classList.toggle('upd', face && pvp());
+    renderClocks();
+    const S1 = $('hs-status'), S2 = $('hs-sub'), over = overNow();
     if (over) {
       const w = over.winner;
       S1.className = 'status ' + (w === 0 ? 'draw' : (pvp() || w === meSide()) ? 'win' : 'lose');
-      S1.textContent = w === 0 ? 'เสมอ' : pvp() ? sideName(w) + 'ชนะ' : w === meSide() ? 'คุณชนะ!' : 'AI ชนะ';
-      S2.textContent = (w === 0 ? '' : 'ชนะเพราะ') + (over.reason === 'resign' ? (w === 0 ? '' : 'อีกฝ่ายยอมแพ้') : REASON[over.reason] || '') + ' · แตะ เกมใหม่ เพื่อเล่นอีกตา';
+      S1.textContent = w === 0 ? 'เสมอ' : pvp() ? sideName(w) + 'ชนะ' : w === meSide() ? 'คุณชนะ!' : net() ? (op ? op.name : 'เพื่อน') + 'ชนะ' : 'AI ชนะ';
+      const why = over.reason === 'resign' ? (w === meSide() || pvp() ? 'อีกฝ่ายยอมแพ้' : 'คุณยอมแพ้') : over.reason === 'time' ? (w === meSide() || pvp() ? 'อีกฝ่ายหมดเวลา' : 'คุณหมดเวลา') : (w === 0 ? '' : 'ชนะเพราะ') + (REASON[over.reason] || '');
+      S2.textContent = why + (net() ? ' · แตะ เล่นอีกตา เพื่อเริ่มเกมใหม่กับเพื่อน สลับฝ่ายให้' : ' · แตะ เกมใหม่ เพื่อเล่นอีกตา');
     } else {
       S1.className = 'status';
       const L = pos.legal(), forced = L.length && L[0].c.length;
-      S1.textContent = busy ? 'AI กำลังคิด' : pvp() ? 'ตา' + sideName(pos.turn) : pos.turn === meSide() ? 'ตาคุณ' : 'ตา AI';
+      S1.textContent = busy ? 'AI กำลังคิด' : pvp() ? 'ตา' + sideName(pos.turn) : pos.turn === meSide() ? 'ตาคุณ' : net() ? 'ตาเพื่อน' : 'ตา AI';
       const quiet = pos.quiet >= 8 ? ' · เดินไม่มีการกินหรือเดินเบี้ยมา ' + Math.floor(pos.quiet / 2) + ' จาก 16 ตา' : '';
-      S2.textContent = (hint ? hint : sel >= 0 && path.length ? 'ยังกินต่อได้ แตะช่องถัดไปที่มีจุด' : forced && canMove() ? 'มีตากิน ต้องกินก่อน หมากที่มีวงส้มกินได้' : canMove() ? 'แตะหมากแล้วแตะช่องที่จะเดิน' : '') + quiet;
+      S2.textContent = (net() && !live() ? 'รอเชื่อมต่อกับเพื่อนก่อนจึงเดินได้' : hint ? hint : sel >= 0 && path.length ? 'ยังกินต่อได้ แตะช่องถัดไปที่มีจุด' : forced && canMove() ? 'มีตากิน ต้องกินก่อน หมากที่มีวงส้มกินได้' : canMove() ? 'แตะหมากแล้วแตะช่องที่จะเดิน' : net() ? 'รอเพื่อนเดิน' : '') + quiet;
     }
     const ol = $('hs-moves'); const notes = [], p = new H.Pos();
     for (const u of g.moves) { const m = p.fromUci(u); if (!m) break; notes.push(p.note(m) + (m.k ? '=ฮอส' : '')); p.make(m); }
     let h = ''; for (let i = 0; i < notes.length; i += 2) h += `<li><span>${notes[i]}</span><span>${notes[i + 1] || ''}</span></li>`;
     ol.innerHTML = h || '<li class="sub">ยังไม่มีตาเดิน ฝ่ายสีเข้มเดินก่อน</li>';
-    $('hs-undo').disabled = !g.moves.length || (!pvp() && g.moves.length < 1);
+    $('hs-undo').disabled = !g.moves.length || net();
+    $('hs-resign').disabled = !!over || !g.moves.length;
     $('hs-3dn').hidden = !(LOOK().view === '3d');
+    // room bar and rematch
+    const bar = $('hs-netbar'); bar.hidden = !net();
+    if (net()) {
+      const lab = $('hs-netst'); lab.textContent = NET.label(); lab.className = live() ? 'on' : '';
+      $('hs-netlink').hidden = !g.net.host;
+      $('hs-again').hidden = !over;
+    }
   }
   function tap(s) {
     hint = '';
@@ -5917,13 +5972,16 @@ function start(data) {
   cells.forEach((c, v) => c.addEventListener('click', () => tap(view2sq(v))));
   function snd(m) { try { AU.play(m.k ? 'promote' : m.c.length ? 'capture' : 'move'); } catch (e) {} }
   function commit(m) {
-    const g = st(); g.moves.push(pos.uci(m)); pos.make(m); sel = -1; path = []; snd(m); after();
+    const g = st(), u = pos.uci(m), ch = chOf(pos.turn);
+    g.moves.push(u); pos.make(m); sel = -1; path = []; snd(m);
+    if (net()) { clockAfter(ch); NET.sendMove(u, g.moves.length - 1, g.clock ? Math.max(0, g.clock[ch]) : undefined); }
+    after();
   }
   function after() {
     const g = st(), ps = pos.status();
-    if (ps.over && !g.over) { g.over = { winner: ps.winner, reason: ps.reason }; try { AU.play(ps.winner === 0 ? 'move' : 'check'); } catch (e) {} }
+    if (ps.over && !g.over) { g.over = { winner: ps.winner, reason: ps.reason }; if (g.clock) { const t = turnCh(); if (g.clock.last) g.clock[t] -= Date.now() - g.clock.last; g.clock.last = null; } try { AU.play(ps.winner === 0 ? 'move' : 'check'); } catch (e) {} }
     save(); render();
-    if (!g.over && !pvp() && pos.turn !== meSide()) aiMove();
+    if (!g.over && g.opp === 'ai' && pos.turn !== meSide()) aiMove();
   }
   async function aiMove() {
     const g = st(), my = ++tok, t0 = Date.now(); busy = true; render();
@@ -5935,15 +5993,19 @@ function start(data) {
     g.moves.push(u); pos.make(m); snd(m); after();
   }
   function undo() {
-    const g = st(); tok++; busy = false; g.over = null; sel = -1; path = [];
+    const g = st(); if (net()) return; tok++; busy = false; g.over = null; sel = -1; path = [];
     if (pvp()) g.moves.pop();
     else { g.moves.pop(); rebuildPos(); while (g.moves.length && pos.turn !== meSide()) { g.moves.pop(); rebuildPos(); } }
-    rebuildPos(); save(); render(); if (!pvp() && pos.turn !== meSide()) aiMove();
+    rebuildPos(); save(); render(); if (g.opp === 'ai' && pos.turn !== meSide()) aiMove();
   }
   function resign() {
-    const g = st(); if (g.over || pos.status().over || !g.moves.length) return;
+    const g = st(); if (overNow() || !g.moves.length) return;
     tok++; busy = false;
-    g.over = { winner: pvp() ? pos.turn ^ 24 : meSide() ^ 24, reason: 'resign' }; save(); render();
+    const loser = pvp() ? pos.turn : meSide();
+    g.over = { winner: loser ^ 24, reason: 'resign', resigned: chOf(loser) };
+    if (g.clock) g.clock.last = null;
+    if (net()) NET.sendResign();
+    save(); render();
   }
   function start(o) {
     tok++; busy = false; sel = -1; path = []; flipUser = false;
@@ -5956,15 +6018,87 @@ function start(data) {
     $('play').classList.add('hs'); if (S.view !== 'play') show('play');
     if (!pos) rebuildPos();
     renderPlay(); render(); if (typeof fitLand === 'function') setTimeout(fitLand, 30);
-    const g = st(); if (!g.over && !pvp() && pos.turn !== meSide() && !busy) aiMove();
+    const g = st(); if (!g.over && g.opp === 'ai' && pos.turn !== meSide() && !busy) aiMove();
   }
-  function close() { S.hsOn = false; save(); tok++; busy = false; $('play').classList.remove('hs'); if (typeof fitLand === 'function') setTimeout(fitLand, 30); }
+  /* leaving the view: a live online game stays until it ends or the room is left */
+  function close(force) {
+    const g = st();
+    if (net() && !force) {
+      if (!overNow()) { hint = 'กำลังเล่นกับเพื่อนอยู่ ออกจากห้องก่อนถ้าจะเปลี่ยนเกม'; render(); return false; }
+      NET.leave(true); netLeft(true);
+    }
+    S.hsOn = false; save(); tok++; busy = false; $('play').classList.remove('hs'); if (typeof fitLand === 'function') setTimeout(fitLand, 30);
+    return true;
+  }
+  /* ----- online rooms (NET is the link; the host is the authority, as in chess rooms) ----- */
+  function netGame(me, n, tcK, op) {
+    const tc = parseTc(tcK);
+    n.op = op || null;
+    S.hs = { opp: 'net', lvl: 2, me: me === 'b' ? 'l' : 'd', rot: true, moves: [], over: null, t0: Date.now(), net: n, tc, clock: tc ? { w: tc.b, b: tc.b, last: null } : null };
+    tok++; busy = false; sel = -1; path = []; flipUser = false; rebuildPos();
+  }
+  function netNew(me, n, tcK, op) { netGame(me, n, tcK, op); $('sheet').classList.remove('on'); open(); save(); }
+  function netSync() {
+    const g = st(), n = g.net, o = g.over;
+    return { t: 'sync', gid: n.gid, v: 'hs', start: null, moves: g.moves.slice(), guest: g.me === 'd' ? 'b' : 'w', resigned: o && o.reason === 'resign' ? o.resigned : null,
+      tc: g.tc ? g.tc.k : null, clk: g.clock ? { w: Math.max(0, liveClk('w')), b: Math.max(0, liveClk('b')), run: g.clock.last ? 1 : 0 } : null, flagged: o && o.reason === 'time' ? o.flagged : null };
+  }
+  function netApplySync(m, room, op) {
+    if (!Array.isArray(m.moves) || !/^[wb]$/.test(m.guest)) return false;
+    let g = st();
+    const same = net() && !g.net.host && g.net.gid === m.gid;
+    if (!same) { netGame(m.guest, { room, host: false, gid: m.gid }, m.tc, op); g = st(); }
+    const before = g.moves.join(' ');
+    pos = new H.Pos(); const ok = [];
+    for (const u of m.moves.slice(0, 900)) { if (typeof u !== 'string') break; const mv = pos.fromUci(u); if (!mv) break; pos.make(mv); ok.push(u); }
+    g.moves = ok; g.over = null; sel = -1; path = [];
+    if (m.resigned && /^[wb]$/.test(m.resigned)) g.over = { winner: sideOf(m.resigned) ^ 24, reason: 'resign', resigned: m.resigned };
+    if (g.clock && m.clk && typeof m.clk.w === 'number' && typeof m.clk.b === 'number') { g.clock.w = m.clk.w; g.clock.b = m.clk.b; g.clock.last = m.clk.run ? Date.now() : null; }
+    if (g.clock && /^[wb]$/.test(m.flagged || '')) { g.clock[m.flagged] = 0; g.clock.last = null; g.over = { winner: sideOf(m.flagged) ^ 24, reason: 'time', flagged: m.flagged }; }
+    if (!g.over) { const ps = pos.status(); if (ps.over) g.over = { winner: ps.winner, reason: ps.reason }; }
+    if (before !== g.moves.join(' ') && g.moves.length) { const lm = lastMove(); if (lm) snd(lm.m); }
+    if (!S.hsOn) open(); else { save(); render(); }
+    return true;
+  }
+  function netApplyMove(m) {
+    const g = st(), n = g.net; if (!n || m.gid !== n.gid || typeof m.u !== 'string') return 'skip';
+    P();
+    if (m.n !== g.moves.length) { if (m.n < g.moves.length && g.moves[m.n] === m.u) return 'dup'; return 'resync'; }
+    const them = meSide() ^ 24;
+    if (pos.turn !== them || g.over) return 'resync';
+    const mv = pos.fromUci(m.u); if (!mv) return 'resync';
+    const ch = chOf(them);
+    g.moves.push(m.u); pos.make(mv); sel = -1; path = []; hint = ''; snd(mv);
+    if (g.clock) { if (typeof m.c === 'number' && m.c >= 0) g.clock[ch] = m.c; g.clock.last = Date.now(); }
+    try { if (mv.c.length) navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+    after(); return 'ok';
+  }
+  function netResign() { const g = st(); if (overNow()) return; const them = meSide() ^ 24; g.over = { winner: meSide(), reason: 'resign', resigned: chOf(them) }; if (g.clock) g.clock.last = null; save(); render(); }
+  function netFlag(side) { const g = st(); if (overNow() || !g.clock || !/^[wb]$/.test(side)) return; g.clock[side] = 0; g.clock.last = null; g.over = { winner: sideOf(side) ^ 24, reason: 'time', flagged: side }; save(); render(); }
+  function netNewRound(gid) { const g = st(), n = g.net; netGame(g.me === 'd' ? 'b' : 'w', { room: n.room, host: true, gid }, g.tc ? g.tc.k : 'none', n.op); save(); render(); }
+  function netLeft(keepView) { tok++; busy = false; S.hs = fresh(); rebuildPos(); save(); if (keepView !== false) render(); }
+  function clockTick() {
+    const g = S.hs; if (!S.hsOn || !g || g.opp !== 'net' || !g.clock || !g.tc || g.over || document.hidden || !pos) return;
+    renderClocks();
+    const t = turnCh(), v = liveClk(t), mine = t === chOf(meSide());
+    if (v <= 0) {
+      if (!mine && !live()) return; // the friend's clock: wait for their word while the link is down
+      g.clock[t] = 0; g.clock.last = null; g.over = { winner: sideOf(t) ^ 24, reason: 'time', flagged: t };
+      NET.sendFlag(t); save(); render();
+    }
+  }
+  setInterval(clockTick, 200);
   $('hs-new').onclick = () => { const g = st(); openNew({ v: 'hs', opp: g.opp, lvl: g.lvl, col: g.me === 'l' ? 'b' : 'w', rot: g.rot }); };
   $('hs-undo').onclick = undo;
   $('hs-flip').onclick = () => { flipUser = !flipUser; render(); };
   $('hs-resign').onclick = resign;
+  $('hs-netlink').onclick = () => { if (HASNET) NET.openRoom(); };
+  $('hs-netleave').onclick = () => { if (HASNET) NET.leave(false); };
+  $('hs-again').onclick = () => { if (HASNET) NET.again(); };
   function boot() { tok++; busy = false; sel = -1; path = []; rebuildPos(); if (S.hsOn) open(); else $('play').classList.remove('hs'); }
-  window.HS = { open, close, start, boot, render: () => { if (pos) render(); }, levelNote: i => LV_HS[i] || '', _state: () => ({ pos, sel, path, busy }), _tap: s => tap(s) };
+  window.HS = { open, close, start, boot, render: () => { if (pos) render(); }, levelNote: i => LV_HS[i] || '', isNet: () => !!(S.hs && S.hs.opp === 'net' && S.hs.net), liveGame: () => !!(S.hs && S.hs.opp === 'net' && S.hs.net && !overNow()),
+    netNew, netSync, netApplySync, netApplyMove, netResign, netFlag, netNewRound, netLeft, netOver: () => !!overNow(),
+    _state: () => ({ pos, sel, path, busy }), _tap: s => tap(s) };
 })();
 
 window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(S)));
