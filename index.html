@@ -721,6 +721,7 @@ section.on{animation:secIn .32s ease both}
     <div><h3>สีหมาก</h3><div class="swatches" id="lk-pcs"></div><p class="note" style="margin:6px 0 0">ใช้ทั้งแบบ 2 มิติและ 3 มิติ ถ้าหมากกลืนกับลายกระดาน ลองชุดทองหรือแดง</p></div>
     <div><h3>ป้ายแจ้งระหว่างเกม</h3><div class="chips" id="lk-toast"></div><p class="note" style="margin:6px 0 0">ป้ายเล็กบนขอบกระดาน บอกเมื่อเริ่มนับศักดิ์ ใกล้นับครบ และเมื่อฝ่ายไหนได้เปรียบเรื่องหมาก ขึ้นราว 2 วินาทีแล้วหายเอง ไม่บังการเดิน</p></div>
     <div><h3>โค้ชช่วยเตือน (โหมดฝึกซ้อม)</h3><div class="chips" id="lk-coach"></div><p class="note" style="margin:6px 0 0">เตือนก่อน AI ตอบ ถ้าตาที่คุณเดินทำให้เสียเปรียบ ให้ถอนไปคิดใหม่ได้ และขึ้นวงส้มรอบหมากที่โดนขู่แต่ไม่มีตัวคุ้ม</p></div>
+    <div><h3>ผลประเมินหลังเดิน (โหมดฝึกซ้อม)</h3><div class="chips" id="lk-verdict"></div><p class="note" style="margin:6px 0 0">ป้ายบอกว่าตานั้นดีแค่ไหน เปอร์เซ็นต์ความแม่นยำ ลูกศรเขียว และเครื่องหมายในรายการตาเดิน ถ้าปิด แอปยังวิเคราะห์อยู่เบื้องหลัง ดูผลได้ตอนจบเกม ในรีวิว และในคลังเกม ปุ่มตาที่ดีกับถอยยังใช้ได้</p></div>
     <details class="note credits"><summary>เครดิตรูปหมาก</summary>
       <p>หมากสากล 2 มิติ: ชุด cburnett โดย Colin M.L. Burnett สัญญาอนุญาต GPLv2 ขึ้นไป ย่อขนาดไฟล์แล้ว (github.com/lichess-org/lila)</p>
       <p>หมากไทย 2 มิติ: ชุด makruk-pieces-image โดย Fulmene สัญญาอนุญาต CC BY-SA 4.0 ย่อขนาดไฟล์แล้ว (github.com/Fulmene/makruk-pieces-image)</p>
@@ -4123,12 +4124,12 @@ function renderPlay() {
   const arrows = [];
   if (hintArrow) arrows.push(hintArrow);
   else if (pendConfirm) arrows.push(uciSq(pendConfirm));
-  else if (prac && ev && !ev.same && ev.cls !== 'best' && ev.best && lastMine >= g.moves.length - 2 && !st.over) arrows.push([...uciSq(ev.best), 'g']);
+  else if (prac && verdictOn() && ev && !ev.same && ev.cls !== 'best' && ev.best && lastMine >= g.moves.length - 2 && !st.over) arrows.push([...uciSq(ev.best), 'g']);
   let prePos = null;
   if (canPremove()) { const f = gpos.fen().split(' '); f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-'; try { prePos = new Pos(f.join(' '), g.v); } catch (e) { prePos = null; } }
   pb.set(gpos, { last: lastU ? uciSq(lastU) : null, hl: [], arrows, warn: coachWarn(), interactive: true, anim: freshAnim && lastU ? uciSq(lastU) : null, prePos, preSq: premove ? uciSq(premove) : null }); freshAnim = false;
   AU.setTheme(g.v);
-  if (ev && (prac || st.over) && lastMine >= g.moves.length - 2) { const c = CLS[CI[ev.cls]], to = uciSq(g.moves[lastMine])[1], pc = gpos.b[to]; if (pc && !!(pc & WHITE) === (meColor() === WHITE)) { pb.tag = { sq: to, sym: c.sym, col: c.col }; pb.render(); } }
+  if (ev && ((prac && verdictOn()) || st.over) && lastMine >= g.moves.length - 2) { const c = CLS[CI[ev.cls]], to = uciSq(g.moves[lastMine])[1], pc = gpos.b[to]; if (pc && !!(pc & WHITE) === (meColor() === WHITE)) { pb.tag = { sq: to, sym: c.sym, col: c.col }; pb.render(); } }
   const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกจน', opN = g.lib ? (g.lib.op || 'คู่แข่ง') : isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
   sEl.className = 'status';
   if (st.over) {
@@ -4161,7 +4162,7 @@ function renderPlay() {
   if (pendConfirm) { const m = gpos.fromUci(pendConfirm); $('cf-yes').textContent = 'ยืนยัน ' + (m ? gpos.san(m) : pendConfirm); }
   renderClocks();
   renderVerdict(st, ev, lastMine);
-  const ms = g.sans, out = [], showQ = prac || st.over, first = new Pos(g.start, g.v).turn;
+  const ms = g.sans, out = [], showQ = (prac && verdictOn()) || st.over, first = new Pos(g.start, g.v).turn;
   const mark = i => { const e = g.evals[i]; if (!showQ || !e) return ''; const c = CLS[CI[e.cls]]; return `<i style="color:${c.col}">${c.sym}</i>`; };
   const off = first === BLACK ? 1 : 0;
   for (let i = -off; i < ms.length; i += 2) {
@@ -4218,7 +4219,8 @@ function renderVerdict(st, ev, lastMine) {
     if (g.moves.length > 1) h += '<p><button class="btn" id="rv-open" type="button" style="width:100%">รีวิวเกม ไล่ดูทีละตา พร้อมกราฟ</button></p>';
     if (sum) h += `<p><b>สรุปเกม</b></p><div class="meter"><span>ความแม่นยำ</span><div class="bar"><i style="width:${sum.acc}%;background:${accCol(sum.acc)}"></i></div><b>${sum.acc}%</b></div><p class="sub">ตาที่ดีที่สุด ${sum.best}% ของตาที่คุณเดิน (${sum.n} ตา) · ` + CLS.filter(c => sum.cls[c.k]).map(c => `${c.name} ${sum.cls[c.k]}`).join(' · ') + '</p>';
     else if (pendingAna) h += '<p class="sub">กำลังวิเคราะห์เกม</p>';
-  } else if (prac && ev && lastMine >= g.moves.length - 2) {
+  } else if (prac && !verdictOn() && !isPvp()) h += '<p class="sub">ซ่อนผลประเมินระหว่างเกมไว้ ดูได้ตอนจบเกมหรือในรีวิว เปิดคืนได้ที่ปรับหน้าตา</p>';
+  else if (prac && ev && lastMine >= g.moves.length - 2) {
     const c = CLS[CI[ev.cls]];
     h += `<p><span class="badge" style="background:${c.col}">${c.sym} ${c.name}</span> <span class="sub">ความแม่นยำตานี้ ${ev.acc}%</span></p>`;
     if (ev.cls === 'best') h += `<p class="sub">${ev.same ? 'ตรงกับตาที่ AI เห็นว่าดีที่สุด' : 'ดีเท่ากับตาที่ดีที่สุด (' + ev.bestSan + ')'}${ev.same && ev.why ? ' · ' + esc(ev.why) : ''}</p>`;
@@ -4256,7 +4258,7 @@ function analyzeMove(ply) {
     if (G().t0 !== key || G().moves.length <= ply) { renderPlay(); return; }
     const jv = judge(a); G().evals[ply] = jv;
     if (jv.cls === 'mistake' || jv.cls === 'blunder') keepMistake(G(), ply, jv);
-    if (isPractice() && !G().over) AU.play(jv.cls === 'best' ? 'best' : (jv.cls === 'mistake' || jv.cls === 'blunder') ? 'bad' : '');
+    if (isPractice() && verdictOn() && !G().over) AU.play(jv.cls === 'best' ? 'best' : (jv.cls === 'mistake' || jv.cls === 'blunder') ? 'bad' : '');
     renderPlay();
   });
 }
@@ -4680,8 +4682,10 @@ function renderLook() {
   $('lk-pcs').querySelectorAll('.swatch').forEach(b => b.onclick = () => { L.pcs = b.dataset.k; save(); renderLook(); BOARDS.forEach(x => x.render()); if (S.view === 'home') renderHome(); });
   chips($('lk-toast'), [['all', 'แจ้งทุกอย่าง'], ['count', 'เฉพาะนับศักดิ์'], ['off', 'ปิด']], L.toasts, k => { L.toasts = k; save(); renderLook(); if (k !== 'off') gtoast({ t: k === 'all' ? 'เปิดป้ายแจ้งแล้ว' : 'แจ้งเฉพาะการนับศักดิ์', s: 'จะขึ้นตรงนี้ระหว่างเกม' }, '', true); });
 }
+const verdictOn = () => LOOK().verdict !== false;
+function renderVerdictLk() { const L = LOOK(), el = $('lk-verdict'); if (el) chips(el, [['1', 'เปิด'], ['0', 'ปิด']], L.verdict === false ? '0' : '1', k => { L.verdict = k === '1'; save(); renderVerdictLk(); renderPlay(); }); }
 function renderCoachLk() { const L = LOOK(), el = $('lk-coach'); if (el) chips(el, [['1', 'เปิด'], ['0', 'ปิด']], L.coach === false ? '0' : '1', k => { L.coach = k === '1'; save(); renderCoachLk(); renderPlay(); }); }
-$('look').onclick = () => { renderLook(); renderCoachLk(); $('look-sheet').classList.add('on'); };
+$('look').onclick = () => { renderLook(); renderCoachLk(); renderVerdictLk(); $('look-sheet').classList.add('on'); };
 $('lk-x').onclick = () => $('look-sheet').classList.remove('on');
 
 /* ---------- lessons ---------- */
