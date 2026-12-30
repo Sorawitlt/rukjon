@@ -458,6 +458,20 @@ section.on{animation:secIn .32s ease both}
 .sheet:not(.pvp):not(.net) .fr-only{display:none}
 .sheet.hs .hsx{display:none!important}
 .sheet.hs:not(.net) .tc-row{display:none!important}
+
+.libhead{justify-content:space-between;align-items:center;gap:8px}.libhead h3{margin:0}
+.libl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.librow{width:100%;text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;cursor:pointer}
+.librow .ls{color:var(--mute);font-size:13px}
+.habit .hrow{border-top:1px solid var(--line);padding:10px 0 4px}
+.habit .ht{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.habit .tag{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--acc2);color:#1b1208;font-weight:600}
+.habit .hrow .btn{margin-top:4px}
+.habit .hl{font-weight:600;margin:8px 0}
+.habit .hnote{color:var(--mute);margin:6px 0 10px;font-size:14px;line-height:1.5}
+#st-habit .card,#st-lib .card{margin-top:12px}
+.rvm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.rvm>b{font-size:14px;margin-right:2px}
+#lib-txt{width:100%;min-height:150px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:10px 12px;font:15px/1.5 system-ui,sans-serif;resize:vertical;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -507,6 +521,8 @@ section.on{animation:secIn .32s ease both}
           <h3>รีวิวเกม</h3>
           <div id="rv-graph"></div>
           <p class="sub" id="rv-text" style="margin:8px 0"></p>
+          <p class="note" id="rv-ana" hidden style="margin:0 0 8px"></p>
+          <div class="rvm" id="rv-mist" hidden></div>
           <div class="row"><button class="btn" id="rv-first" aria-label="ตาแรก">⏮</button><button class="btn" id="rv-prev" aria-label="ย้อนหนึ่งตา">◀</button><button class="btn" id="rv-next" aria-label="ถัดไปหนึ่งตา">▶</button><button class="btn" id="rv-last" aria-label="ตาสุดท้าย">⏭</button><button class="btn" id="rv-close" style="flex:1">ปิดรีวิว</button></div>
           <button class="btn p" id="rv-fix" hidden style="width:100%;margin-top:8px"></button>
         </div>
@@ -517,7 +533,7 @@ section.on{animation:secIn .32s ease both}
           <button class="btn" id="b-flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>หมุน</button>
           <button class="btn" id="b-resign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>ยอมแพ้</button>
         </div>
-        <div class="card"><h3>ตาที่เดินแล้ว</h3><ol class="moves" id="moves"></ol><p class="foot" id="legend-mk" hidden style="margin:10px 0 0">ช่องเรียกด้วยอักษรไทย ก ถึง ญ จากซ้ายไปขวา · =เม็ด คือเบี้ยหงาย</p></div>
+        <div class="card"><h3>ตาที่เดินแล้ว</h3><ol class="moves" id="moves"></ol><p class="foot" id="legend-mk" hidden style="margin:10px 0 0">ช่องเรียกด้วยอักษรไทย ก ถึง ญ จากซ้ายไปขวา · =เม็ด คือเบี้ยหงาย</p><div class="row" style="margin-top:10px"><button class="btn" type="button" id="b-librv" hidden style="flex:1">รีวิวเกมนี้</button><button class="btn" type="button" id="b-lib" style="flex:1">เปิดเกมเก่าหรือวางรายการตาเดิน</button></div></div>
         <p class="foot">เกมและสถิติบันทึกไว้ในเบราว์เซอร์นี้ เปิดใหม่แล้วเล่นต่อได้</p>
       </div>
     </div>
@@ -614,6 +630,8 @@ section.on{animation:secIn .32s ease both}
     <div class="pfcard" id="cloud-row" hidden style="flex-wrap:wrap"></div>
     <div class="chips vswitch" id="st-v"></div>
     <div class="chips vswitch" id="st-m" style="margin-bottom:14px"></div>
+    <div id="st-habit"></div>
+    <div id="st-lib"></div>
     <div id="st-body"></div>
     <div id="st-fr"></div>
   </section>
@@ -638,6 +656,16 @@ section.on{animation:secIn .32s ease both}
     <div class="start-row hsx"><h3>ตำแหน่งเริ่ม</h3><div class="row"><div class="chips" id="sh-start"></div><button class="btn" id="sh-edit" type="button">ตั้งตำแหน่ง</button></div></div>
     <p class="sub" id="sh-stats"></p>
     <div class="row"><button class="btn p" id="sh-go" style="flex:1">เริ่มเล่น</button><button class="btn" id="sh-x">ปิด</button></div>
+  </div>
+</div>
+<div class="sheet" id="lib-sheet" role="dialog" aria-modal="true" aria-labelledby="lib-t">
+  <div class="box">
+    <h2 id="lib-t">เปิดเกมจากรายการตาเดิน</h2>
+    <p class="note" style="margin:0">วางรายการตาเดินที่คัดลอกจากรุกจน หรือพิมพ์เองแบบ 1.จ4 ง5 2.ม้าง2 ม้าจ7 ใช้ได้ทั้งหมากรุกไทยและหมากรุกสากล บรรทัดหัวและท้ายไม่ต้องลบ</p>
+    <textarea id="lib-txt" rows="8" spellcheck="false" autocomplete="off" aria-label="รายการตาเดิน"></textarea>
+    <div><h3>คุณเล่นฝ่าย</h3><div class="chips" id="lib-side"></div></div>
+    <p class="note" id="lib-msg" style="margin:0"></p>
+    <div class="row"><button class="btn p" id="lib-go" style="flex:1">เปิดบนกระดาน</button><button class="btn" id="lib-x">ปิด</button></div>
   </div>
 </div>
 <div class="sheet" id="ed-sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t">
@@ -2928,7 +2956,7 @@ const VNAME = { ch: 'หมากรุกสากล', mk: 'หมากรุ
 
 /* ---------- storage ---------- */
 const KEY = 'rukpen.v1';
-let S = { view: 'play', game: null, stats: {}, history: [], lessons: {}, puzzles: {}, flip: false, learnV: 'ch', pzV: 'ch', stV: 'all', stM: 'all', pref: null, daily: null, mistakes: [] };
+let S = { view: 'play', game: null, stats: {}, history: [], lessons: {}, puzzles: {}, flip: false, learnV: 'ch', pzV: 'ch', stV: 'all', stM: 'all', pref: null, daily: null, mistakes: [], games: [] };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} try { if (typeof HASCLOUD !== 'undefined' && HASCLOUD) CLOUD.dirty(); } catch (e) {} }
 function loadSaved(extra) {
   let got = false;
@@ -2936,6 +2964,7 @@ function loadSaved(extra) {
   if (!got && extra && typeof extra === 'object' && extra.game) Object.assign(S, extra);
   if (!Array.isArray(S.history)) S.history = [];
   if (!Array.isArray(S.mistakes)) S.mistakes = [];
+  if (!Array.isArray(S.games)) S.games = [];
   normLearn();
   if (!S.daily || typeof S.daily !== 'object') S.daily = { last: '', streak: 0, best: 0 };
   // older saves kept only win/loss counts per level
@@ -3031,7 +3060,7 @@ function judge(a) {
   const loss = Math.max(0, winP(a.sBest) - winP(a.sPlayed));
   const acc = a.same ? 100 : Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
   const cls = (a.same || loss < 0.6) ? 'best' : loss <= 2 ? 'great' : loss <= 5 ? 'good' : loss <= 10 ? 'ok' : loss <= 20 ? 'inacc' : loss <= 30 ? 'mistake' : 'blunder';
-  return { acc: Math.round(acc), cls, loss: Math.round(loss * 10) / 10, best: a.best, bestSan: a.bestSan, same: a.same, why: a.why || '', whyBad: cls === 'best' || !a.whyBad || a.whyBad.startsWith('พลาดโอกาส') ? '' : a.whyBad };
+  return { acc: Math.round(acc), cls, loss: Math.round(loss * 10) / 10, best: a.best, bestSan: a.bestSan, same: a.same, why: a.why || '', whyBad: cls === 'best' || !a.whyBad || a.whyBad.startsWith('พลาดโอกาส') ? '' : a.whyBad, k: cls === 'mistake' || cls === 'blunder' ? kindOf(a.whyBad) : '' };
 }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const accCol = a => a >= 90 ? '#8fe3a0' : a >= 75 ? '#ffd36b' : a >= 55 ? '#ffab73' : '#ff7d6b';
@@ -3747,6 +3776,7 @@ var CLOUD = (function () {
     out.puzzles = {}; for (const k of new Set([...Object.keys(R.puzzles || {}), ...Object.keys(L.puzzles || {})])) { const a = (L.puzzles || {})[k] || {}, b = (R.puzzles || {})[k] || {}; out.puzzles[k] = Object.assign({}, b, a, { ok: !!(a.ok || b.ok), star: !!(a.star || b.star) }); }
     const M = new Map(); [...(R.mistakes || []), ...(L.mistakes || [])].forEach(x => { if (!x || !x.id) return; const o = M.get(x.id); M.set(x.id, o ? Object.assign({}, o, x, { fixed: !!(o.fixed || x.fixed) }) : x); });
     out.mistakes = [...M.values()].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-100);
+    if (L.games || R.games) { const GM = new Map(), nE = x => x && x.ev ? String(x.ev).split('|').length : 0; [...(R.games || []), ...(L.games || [])].forEach(x => { if (!x || !x.id) return; const o = GM.get(x.id); GM.set(x.id, !o ? x : Object.assign({}, o, x, nE(o) > nE(x) ? { ev: o.ev } : {}, x.tx || o.tx ? { tx: x.tx || o.tx } : {})); }); out.games = [...GM.values()].sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-100); }
     out.friends = {}; for (const k of new Set([...Object.keys(R.friends || {}), ...Object.keys(L.friends || {})])) { const a = (L.friends || {})[k] || {}, b = (R.friends || {})[k] || {}, nw = (a.t || 0) >= (b.t || 0) ? a : b; out.friends[k] = { name: nw.name, av: nw.av, t: Math.max(a.t || 0, b.t || 0), w: Math.max(a.w || 0, b.w || 0), l: Math.max(a.l || 0, b.l || 0), d: Math.max(a.d || 0, b.d || 0) }; }
     const rl = L.rating, rr = R.rating; out.rating = rl && rr ? ((rr.n || 0) > (rl.n || 0) ? rr : rl) : rl || rr || null;
     const dl = L.daily || {}, dr = R.daily || {}; out.daily = (dr.last || '') > (dl.last || '') ? Object.assign({}, dr, { best: Math.max(dl.best || 0, dr.best || 0) }) : Object.assign({}, dl, { best: Math.max(dl.best || 0, dr.best || 0) });
@@ -3756,13 +3786,15 @@ var CLOUD = (function () {
     out.learn = mergeLearn(L.learn, R.learn);
     return out;
   }
-  let noLearn = false;
-  const payload = () => Object.assign(noLearn ? {} : { learn: learnPayload() }, { v: 1, profile: S.profile || null, pt: S.profileT || 0, history: S.history || [], lessons: S.lessons || {}, puzzles: S.puzzles || {}, mistakes: S.mistakes || [], friends: S.friends || {}, rating: S.rating || null, daily: S.daily || null });
+  let noLearn = false, noGames = false;
+  const gamesOut = () => (S.games || []).map(x => { const y = Object.assign({}, x); delete y.tx; return y; });
+  const payload = () => Object.assign(noLearn ? {} : { learn: learnPayload() }, noGames ? {} : { games: gamesOut() }, { v: 1, profile: S.profile || null, pt: S.profileT || 0, history: S.history || [], lessons: S.lessons || {}, puzzles: S.puzzles || {}, mistakes: S.mistakes || [], friends: S.friends || {}, rating: S.rating || null, daily: S.daily || null });
   // the same data always gives the same text, whatever order the cloud returns the fields in
   const stable = v => v === undefined ? undefined : v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? '[' + v.map(x => stable(x) === undefined ? 'null' : stable(x)).join(',') + ']' : '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
-  const keyOf = d => { const x = Object.assign({}, d); delete x.t; delete x.v; if (noLearn) delete x.learn; return stable(x); };
+  const keyOf = d => { const x = Object.assign({}, d); delete x.t; delete x.v; if (noLearn) delete x.learn; if (noGames) delete x.games; return stable(x); };
   function apply(m) {
     const before = keyOf(payload());
+    if (m.games && !noGames) { const TX = new Map((S.games || []).filter(x => x.tx).map(x => [x.id, x.tx])); S.games = m.games.map(x => { const y = Object.assign({}, x); if (!y.tx && TX.has(y.id)) y.tx = TX.get(y.id); return y; }); }
     Object.assign(S, { history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
     if (m.learn && !noLearn) Object.assign(S, { srs: m.learn.srs, lstars: m.learn.stars, tiers: m.learn.tiers, psets: m.learn.psets, xp: m.learn.xp, badges: m.learn.badges, rush: m.learn.rush, mini: m.learn.mini, drills: m.learn.drills });
     const p = cleanPf(m.profile) || (S.profile ? cleanPf(S.profile) : null);
@@ -3822,7 +3854,7 @@ var CLOUD = (function () {
       }, e => { if (!netErr(e)) { msg = errText(e); render(); } unsub = null; setTimeout(() => { if (user && !unsub) listen(); }, 15000); });
     } catch (e) {}
   }
-  const payloadFromMerge = m => ({ learn: noLearn ? undefined : m.learn, profile: m.profile, pt: m.pt, history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
+  const payloadFromMerge = m => Object.assign(noGames || !m.games ? {} : { games: m.games.map(x => { const y = Object.assign({}, x); delete y.tx; return y; }) }, { learn: noLearn ? undefined : m.learn, profile: m.profile, pt: m.pt, history: m.history, lessons: m.lessons, puzzles: m.puzzles, mistakes: m.mistakes, friends: m.friends, rating: m.rating, daily: m.daily });
   // read the cloud copy, merge, write the result, all in one transaction so two devices never overwrite each other
   async function sync(first) {
     if (!user || !fb || !ready) return;
@@ -3847,6 +3879,7 @@ var CLOUD = (function () {
           if (typeof HASNET !== 'undefined' && HASNET) NET.sendProfile();
         }
       } catch (e) {
+        if (e && e.code === 'permission-denied' && !noGames) { noGames = true; pushing = null; return sync(first); }
         if (e && e.code === 'permission-denied' && !noLearn) { noLearn = true; pushing = null; return sync(first); }
         if (netErr(e)) { offline = true; msg = ''; } else msg = errText(e);
       }
@@ -3983,7 +4016,7 @@ const HASNET = typeof NET !== 'undefined';
 const HASCLOUD = typeof CLOUD !== 'undefined' && CLOUD.on();
 function meColor() { const g = G(); if (g.opp === 'human') return g.rot && gpos ? gpos.turn : WHITE; return g.me === 'b' ? BLACK : WHITE; }
 function isPractice() { return G().mode !== 'rated' && G().mode !== 'net'; }
-function canPlay() { return !thinking && !G().over && !rv && !pendConfirm && (isPvp() || gpos.turn === meColor()) && (!isNet() || (HASNET && NET.live())); }
+function canPlay() { return !thinking && !G().lib && !G().over && !rv && !pendConfirm && (isPvp() || gpos.turn === meColor()) && (!isNet() || (HASNET && NET.live())); }
 function canPremove() { return !isPvp() && thinking && !G().over && !rv; }
 const sideName = c => c === WHITE ? 'ฝ่ายขาว' : 'ฝ่ายดำ';
 /* clocks */
@@ -4065,7 +4098,11 @@ function renderPlay() {
   pb.flip = (pvp ? (g.rot && gpos.turn === BLACK) : g.me === 'b') !== !!S.flip;
   { const fe = (pvp || isNet()) && LOOK().face === 'each'; pb.faceTop = fe ? (pb.flip ? WHITE : BLACK) : 0; $('top-who').classList.toggle('upd', fe && pvp); $('caps-top').classList.toggle('upd', fe && pvp); }
   const topC = pb.flip ? WHITE : BLACK, botC = topC === WHITE ? BLACK : WHITE, tcName = g.tc ? ' · ' + (TCS.find(t => t[0] === g.tc.k) || ['', ''])[1] : '';
-  if (pvp) {
+  if (g.lib) {
+    const LB = g.lib, me = LB.me;
+    $('ai-name').textContent = me ? (LB.op || 'คู่แข่ง') : 'ฝ่าย' + (topC === WHITE ? 'ขาว' : 'ดำ'); $('ai-lvl').textContent = VNAME[g.v] + ' · เกมจากคลัง ' + libDate(LB.t);
+    $('me-name').textContent = me ? (S.profile ? pfLabel(S.profile) : 'คุณ') : 'ฝ่าย' + (botC === WHITE ? 'ขาว' : 'ดำ'); $('me-col').textContent = me ? (me === 'w' ? 'ฝ่ายขาว' : 'ฝ่ายดำ') : ''; $('mode-tag').textContent = LB.src === 'paste' ? '· วางรายการตาเดิน' : '';
+  } else if (pvp) {
     $('ai-name').textContent = 'ผู้เล่น' + sideName(topC); $('ai-lvl').textContent = VNAME[g.v] + tcName;
     $('me-name').textContent = 'ผู้เล่น' + sideName(botC); $('me-col').textContent = ''; $('mode-tag').textContent = 'สองคนในเครื่องนี้';
   } else if (isNet()) {
@@ -4092,7 +4129,7 @@ function renderPlay() {
   pb.set(gpos, { last: lastU ? uciSq(lastU) : null, hl: [], arrows, warn: coachWarn(), interactive: true, anim: freshAnim && lastU ? uciSq(lastU) : null, prePos, preSq: premove ? uciSq(premove) : null }); freshAnim = false;
   AU.setTheme(g.v);
   if (ev && (prac || st.over) && lastMine >= g.moves.length - 2) { const c = CLS[CI[ev.cls]], to = uciSq(g.moves[lastMine])[1], pc = gpos.b[to]; if (pc && !!(pc & WHITE) === (meColor() === WHITE)) { pb.tag = { sq: to, sym: c.sym, col: c.col }; pb.render(); } }
-  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกจน', opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
+  const sEl = $('status'), sub = $('sub'), mw = mk ? 'จน' : 'รุกจน', opN = g.lib ? (g.lib.op || 'คู่แข่ง') : isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
   sEl.className = 'status';
   if (st.over) {
     const draw = st.result === '1/2-1/2', winC = st.result === '1-0' ? WHITE : BLACK;
@@ -4119,6 +4156,7 @@ function renderPlay() {
     else { sEl.textContent = 'ตา' + opN; sub.textContent = isNet() ? 'รอเพื่อนเดิน' + cnt : cnt.slice(3); }
   }
   renderHintLine(st);
+  if (g.lib && !st.over) { sEl.className = 'status'; sEl.textContent = 'เกมจากคลัง'; const LE = S.games.find(x => x.id === g.lib.id); sub.textContent = (LE ? libRes(LE) + ' · ' : '') + 'กด รีวิวเกมนี้ เพื่อดูทีละตา'; }
   $('confirm').hidden = !pendConfirm || !!st.over;
   if (pendConfirm) { const m = gpos.fromUci(pendConfirm); $('cf-yes').textContent = 'ยืนยัน ' + (m ? gpos.san(m) : pendConfirm); }
   renderClocks();
@@ -4133,9 +4171,10 @@ function renderPlay() {
   $('moves').innerHTML = out.join('') || '<li style="color:var(--mute)">ยังไม่มี</li>';
   $('moves').scrollTop = 1e6;
   renderCaps();
-  $('b-undo').disabled = pvp ? (thinking || !g.moves.length) : (!prac || thinking || !myPlies().length);
+  $('b-undo').disabled = g.lib ? true : pvp ? (thinking || !g.moves.length) : (!prac || thinking || !myPlies().length);
   $('b-hint').disabled = !prac || !canPlay();
-  $('b-resign').disabled = !!g.over || !g.moves.length;
+  $('b-resign').disabled = !!g.lib || !!g.over || !g.moves.length;
+  { const lb = $('b-librv'); if (lb) lb.hidden = !g.lib; }
   if (HASNET) NET.renderBar();
   try { coachSub(); } catch (e) {}
   try { gameEvents(g, st); } catch (e) {}
@@ -4226,7 +4265,7 @@ function keepMistake(g, ply, jv) {
   const p = new Pos(g.start, g.v); for (const u of g.moves.slice(0, ply)) { const m = p.fromUci(u); if (!m) return; p.make(m); }
   const fen = p.fen(), played = g.moves[ply];
   if (S.mistakes.some(x => x.fen === fen && x.played === played)) return;
-  const mid = 'x' + Date.now().toString(36) + ply; S.mistakes.push({ id: mid, gid: g.t0, ply, v: g.v, fen, played, playedSan: g.sans[ply], best: jv.best, bestSan: jv.bestSan, why: jv.why || '', loss: jv.loss, cls: jv.cls, t: Date.now(), fixed: false });
+  const mid = 'x' + Date.now().toString(36) + ply; S.mistakes.push({ id: mid, gid: g.t0, ply, v: g.v, fen, played, playedSan: g.sans[ply], best: jv.best, bestSan: jv.bestSan, why: jv.why || '', loss: jv.loss, cls: jv.cls, k: jv.k || '', t: Date.now(), fixed: false });
   srsAdd('m:' + mid, g.v);
   while (S.mistakes.length > 100) { const i = S.mistakes.findIndex(x => x.fixed); S.mistakes.splice(i >= 0 ? i : 0, 1); }
   save();
@@ -4248,7 +4287,7 @@ $('cf-yes').onclick = () => { if (pendConfirm) playerMove(pendConfirm, true); };
 $('cf-no').onclick = () => { pendConfirm = null; renderPlay(); };
 async function aiTurn() {
   const g = G();
-  if (isPvp() || isNet() || rv || g.over || gpos.turn === meColor() || gameStatus().over) return;
+  if (g.lib || isPvp() || isNet() || rv || g.over || gpos.turn === meColor() || gameStatus().over) return;
   const tok = ++gtoken; thinking = true; renderPlay();
   if (!(await coachGate(g, tok))) return;
   const t0 = Date.now(), aiCh = gpos.turn === WHITE ? 'w' : 'b';
@@ -4268,6 +4307,7 @@ function finishGame() {
   if (g.counted) return;
   if (pendingAna) { setTimeout(() => { if (G() === g) renderPlay(); }, 400); return; }
   g.counted = true;
+  try { libAdd(g); } catch (e) {}
   if (isNet()) recordFriend(g);
   if (isPvp() || isNet()) { save(); return; }
   const won = (g.over === '1-0' && g.me === 'w') || (g.over === '0-1' && g.me === 'b');
@@ -4280,12 +4320,12 @@ function finishGame() {
   progress('game', { won, level: g.level });
   if (g.over !== '1/2-1/2') aiSay(won ? 'lose' : 'win', true);
   const sum = accSummary();
-  S.history.push({ v: g.v, mode: g.mode, level: g.level, style: g.style, tc: g.tc ? g.tc.k : null, rating: S.rating && g.ratingDelta !== undefined ? S.rating.r : null, r: g.over === '1/2-1/2' ? 'd' : won ? 'w' : 'l', reason: g.reason, acc: sum ? sum.acc : null, best: sum ? sum.best : null, n: sum ? sum.n : 0, cls: sum ? sum.cls : null, undos: g.undos || 0, hints: g.hints || 0, me: g.me, t: Date.now() });
+  S.history.push({ v: g.v, mode: g.mode, level: g.level, style: g.style, tc: g.tc ? g.tc.k : null, rating: S.rating && g.ratingDelta !== undefined ? S.rating.r : null, r: g.over === '1/2-1/2' ? 'd' : won ? 'w' : 'l', reason: g.reason, acc: sum ? sum.acc : null, best: sum ? sum.best : null, n: sum ? sum.n : 0, cls: sum ? sum.cls : null, undos: g.undos || 0, hints: g.hints || 0, me: g.me, t: g.libT || Date.now() });
   if (S.history.length > 300) S.history = S.history.slice(-300);
   save();
 }
 $('b-undo').onclick = () => {
-  const g = G(); if (!isPractice()) return;
+  const g = G(); if (!isPractice() || g.lib) return;
   gtoken++; anaToken++; thinking = false; hintArrow = null; premove = null; pendConfirm = null;
   const mine = isPvp() ? g.moves.map((_, i) => i) : myPlies(); if (!mine.length) return;
   const cut = mine[mine.length - 1];
@@ -4410,10 +4450,10 @@ $('ed-x').onclick = () => { $('ed-sheet').classList.remove('on'); renderSheet();
 $('ed-ok').onclick = () => { if (edCheck()) return; pick.start = edFen(); $('ed-sheet').classList.remove('on'); renderSheet(); };
 
 /* ---------- game review ---------- */
-function openReview() {
+function openReview(at) {
   const g = G(); if (!g.moves.length) return; hideEnd();
-  rv = { i: g.moves.length, n: g.moves.length, sc: new Array(g.moves.length + 1).fill(null), tok: ++anaToken };
-  renderPlay(); runReview(rv);
+  rv = { i: at >= 0 ? Math.min(g.moves.length, at + 1) : g.moves.length, n: g.moves.length, sc: new Array(g.moves.length + 1).fill(null), tok: ++anaToken };
+  const R = rv; renderPlay(); libReview(R).then(() => { if (rv === R) runReview(R); });
 }
 async function runReview(R) {
   const g = G(), first = new Pos(g.start, g.v).turn;
@@ -4446,6 +4486,7 @@ function renderReview(graphOnly) {
   let t = R.i ? `ตาที่ ${R.i}/${R.n}: ${num(R.i - 1)}${(R.i - 1 + (firstW ? 0 : 1)) % 2 ? '...' : '.'} ${g.sans[R.i - 1]}` : 'ตำแหน่งเริ่มต้น';
   if (ev) t += ` · ${CLS[CI[ev.cls]].name} ${ev.acc}%` + (ev.whyBad ? ` · ${ev.whyBad}` : '') + (ev.cls !== 'best' && ev.bestSan ? ` · ตาที่ดีกว่าคือ ${ev.bestSan} (ลูกศรเขียว${ev.cls === 'mistake' || ev.cls === 'blunder' ? ' ลูกศรแดงคือตาที่เดิน' : ''})` + (ev.why ? ` ${ev.why}` : '') : ev.same && ev.why ? ` · ${ev.why}` : '');
   $('rv-text').textContent = t;
+  libReviewExtras(R);
   { const n = retryCount(), b = $('rv-fix'); b.hidden = !n || !G().over && !gameStatus().over; b.textContent = 'ฝึกตาที่พลาดในเกมนี้ (' + n + ' ตา)'; b.onclick = () => { rv = null; renderPlay(); startRetry(); }; }
   $('rv-first').disabled = $('rv-prev').disabled = R.i === 0; $('rv-last').disabled = $('rv-next').disabled = R.i === R.n;
 }
@@ -4453,7 +4494,7 @@ $('rv-first').onclick = () => { if (rv) { rv.i = 0; renderReview(); } };
 $('rv-prev').onclick = () => { if (rv && rv.i > 0) { rv.i--; renderReview(); } };
 $('rv-next').onclick = () => { if (rv && rv.i < rv.n) { rv.i++; renderReview(); } };
 $('rv-last').onclick = () => { if (rv) { rv.i = rv.n; renderReview(); } };
-$('rv-close').onclick = () => { rv = null; renderPlay(); };
+$('rv-close').onclick = () => { rv = null; if (G().lib && S.paused) { anaToken++; const p = S.paused; S.paused = null; S.game = p; S.flip = false; rebuild(); renderPlay(); aiTurn(); return; } renderPlay(); };
 
 
 /* ---------- game toasts: counting and who is ahead ---------- */
@@ -4486,7 +4527,7 @@ function gameEvents(g, st) {
   const c = st.count || null, lvl = advLevel(), pref = LOOK().toasts;
   if (fresh) { Object.assign(TZ, { k, n, cnt: c, adv: lvl, cand: lvl, candN: 2 }); renderCntPill(g, c, st); return; }
   if (n === TZ.n) { renderCntPill(g, c, st); return; }
-  const pvp = isPvp(), opN = isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
+  const pvp = isPvp(), opN = g.lib ? (g.lib.op || 'คู่แข่ง') : isNet() ? (g.net && g.net.op ? g.net.op.name : 'เพื่อน') : charOf(g).n;
   const nm = side => (side === WHITE ? 'ฝ่ายขาว' : 'ฝ่ายดำ') + (pvp ? '' : side === meColor() ? ' (คุณ)' : ' (' + opN + ')');
   const dot = side => side === WHITE ? 'w' : 'b';
   const out = [];
@@ -5120,11 +5161,11 @@ function sessDecorate() {
   $('p-title').textContent = sess.title + ' · ข้อ ' + (sess.i + 1) + '/' + n;
   if (z.prompt) $('p-prompt').textContent = (pzSide === WHITE ? 'ขาวเดิน' : 'ดำเดิน') + ' · ' + (pv === 'mk' ? thSq(z.prompt) : z.prompt);
   if (z.goal === 'task') pfb('', 'ลองคิดก่อนเดิน ดูว่าอีกฝ่ายจะตอบอย่างไร');
-  if (sess.kind === 'retry') pfb('', 'ตาที่ ' + (Math.floor(z.ply / 2) + 1) + ' ในเกม คุณเดิน ' + z.playedSan + ' ลองหาตาที่ดีกว่า');
+  if (sess.kind === 'retry' || (z.goal === 'fix' && z.playedSan)) pfb('', 'ตาที่ ' + (Math.floor((z.ply | 0) / 2) + 1) + ' ในเกม คุณเดิน ' + z.playedSan + ' ลองหาตาที่ดีกว่า');
   const test = sess.kind === 'test' || sess.kind === 'place' || isRush();
   rushBar();
   $('p-hint').hidden = $('p-sol').hidden = test; $('p-nav').classList.toggle('n2', test);
-  back.textContent = sess.back === 'learn' ? '‹ กลับเส้นทาง' : sess.back === 'play' ? '‹ กลับไปที่เกม' : '‹ โจทย์ทั้งหมด';
+  back.textContent = sess.back === 'learn' ? '‹ กลับเส้นทาง' : sess.back === 'play' ? '‹ กลับไปที่เกม' : sess.back === 'stats' ? '‹ กลับไปสรุปจุดพลาด' : '‹ โจทย์ทั้งหมด';
   $('p-next').textContent = sess.i === n - 1 ? 'ดูผล ›' : 'ข้อถัดไป ›';
   const dots = $('p-dots') || (() => { const d = document.createElement('div'); d.id = 'p-dots'; d.className = 'steps'; $('p-title').parentNode.appendChild(d); return d; })();
   dots.hidden = isRush(); dots.innerHTML = sess.items.map((_, j) => `<i class="${j < sess.i ? (sess.res[j] ? 'on' : 'no') : j === sess.i ? 'cur' : ''}"></i>`).join('');
@@ -5169,7 +5210,7 @@ function sessNext() {
 function sessExit() {
   clearInterval(rushT); rushT = null; { const r = $('p-rush'); if (r) r.hidden = true; }
   const back = sess ? sess.back : 'practice'; sess = null; hideSessEnd(); curPz = null; sessDecorate(); const d = $('p-dots'); if (d) d.hidden = true;
-  if (back === 'learn') { show('learn'); renderLessonList(); } else if (back === 'play') show('play'); else renderPzList();
+  if (back === 'learn') { show('learn'); renderLessonList(); } else if (back === 'play') show('play'); else if (back === 'stats') { renderPzList(); show('stats'); } else renderPzList();
 }
 function hideSessEnd() { const el = $('sessend'); if (el) el.classList.remove('on'); }
 function sessFinish() {
@@ -5267,7 +5308,7 @@ function retryItems(g) {
   }
   void first; return out.slice(0, 10);
 }
-const retryCount = () => { try { const g = G(); return isPvp() || isNet() ? 0 : retryItems(g).length; } catch (e) { return 0; } };
+const retryCount = () => { try { const g = G(); return isPvp() || isNet() || (g.lib && !g.lib.me) ? 0 : retryItems(g).length; } catch (e) { return 0; } };
 function startRetry() {
   const g = G(), sum = accSummary();
   const mine = myPlies().filter(i => g.evals[i]).map(i => [i, g.evals[i].acc]);
@@ -5753,6 +5794,7 @@ function renderStats() {
   if (HASCLOUD) CLOUD.render();
   const FR = Object.values(S.friends && typeof S.friends === 'object' ? S.friends : {}).filter(f => f && f.name).sort((a, b) => (b.t || 0) - (a.t || 0));
   $('st-fr').innerHTML = FR.length ? '<h3>เพื่อนที่เคยเล่นออนไลน์ด้วย</h3><ul class="frl">' + FR.slice(0, 30).map(f => `<li><span class="a" aria-hidden="true">${AVS.includes(f.av) ? f.av : '👤'}</span><span class="n">${esc(cleanName(f.name))}</span><span class="sub">ชนะ ${f.w || 0} · แพ้ ${f.l || 0} · เสมอ ${f.d || 0}</span></li>`).join('') + '</ul>' : '';
+  try { renderHabit(); renderLib(); } catch (e) { console.error(e); }
   const H = S.history.filter(h => (S.stV === 'all' || !S.stV || h.v === S.stV) && (S.stM === 'all' || !S.stM || h.mode === S.stM));
   const body = $('st-body');
   const solvedPz = Object.values(S.puzzles).filter(x => x.ok).length, lessonsDone = Object.keys(S.lessons).length;
@@ -6100,6 +6142,333 @@ function start(data) {
     netNew, netSync, netApplySync, netApplyMove, netResign, netFlag, netNewRound, netLeft, netOver: () => !!overNow(),
     _state: () => ({ pos, sel, path, busy }), _tap: s => tap(s) };
 })();
+
+/* ---------- game library, pasted move lists, repeated-mistake summary ---------- */
+const LIB_MAX = 100;
+if (!Array.isArray(S.games)) S.games = [];
+// kinds of mistake, read from the reason the engine gives for a bad move
+const KIND = {
+  h: ['เดินหมากไปช่องที่โดนกินได้', 'ก่อนวางหมาก ดูว่าช่องนั้นมีหมากอีกฝ่ายโจมตีอยู่ไหม และมีตัวคุ้มพอไหม', ['capture']],
+  l: ['ปล่อยหมากอีกตัวให้โดนกิน', 'ก่อนเดิน ดูว่าหมากที่จะขยับคุ้มตัวไหนอยู่ และอีกฝ่ายกำลังขู่กินอะไร', ['capture']],
+  m: ['เปิดทางให้อีกฝ่ายรุกจน', 'ก่อนเดิน ดูทุกตาที่อีกฝ่ายรุกได้ โดยเฉพาะเรือกับม้าที่อยู่ใกล้ขุน', ['mate1', 'mate2']],
+  t: ['เดินแล้วโดนยุทธวิธีตอบกลับ เช่น จับสองตัว', 'ก่อนเดิน ลองคิดแทนอีกฝ่ายว่าจะรุกหรือจับสองตัวได้ไหม', ['fork', 'check']],
+  s: ['พลาดโอกาสได้หมากหรือรุกจนเอง', 'ก่อนเดิน หาตารุก ตากิน และตาขู่ของคุณเองก่อน', ['capture', 'fork', 'mate1']],
+  o: ['เสียเปรียบทีละน้อย ไม่มีหมากโดนกินทันที', 'ดูลูกศรเขียวในรีวิวว่าตาที่ดีกว่าวางหมากไว้ตรงไหน', []]
+};
+const THREAT = ['h', 'l', 'm', 't'];
+const PHASE = { o: 'ช่วงเปิดเกม', m: 'ช่วงกลางเกม', e: 'ช่วงท้ายเกม' };
+function kindOf(t) { t = String(t || ''); return /^เปิดให้อีกฝ่าย/.test(t) ? 'm' : /ไปช่องที่โดนกินได้/.test(t) ? 'h' : /^อีกฝ่ายกิน/.test(t) ? 'l' : /^อีกฝ่ายตอบ/.test(t) ? 't' : /^พลาดโอกาส/.test(t) ? 's' : 'o'; }
+const isBad = e => !!e && (e.cls === 'mistake' || e.cls === 'blunder');
+const isNote = e => isBad(e) || (!!e && e.cls === 'inacc');
+const hashStr = t => { let h = 2166136261; for (const c of String(t)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
+const THMON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const libDate = t => { const d = new Date(t || 0); return d.getDate() + ' ' + THMON[d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+
+/* evals packed into one short line per game, so a hundred games stay small in the cloud copy */
+function packEv(ev) {
+  return Object.keys(ev || {}).map(Number).filter(i => i >= 0).sort((a, b) => a - b).map(i => {
+    const e = ev[i]; if (!e || CI[e.cls] === undefined) return '';
+    return [i, CI[e.cls], Math.round(e.acc) || 0, e.same ? '=' : String(e.best || '').replace(/[^a-z0-9]/g, ''), e.loss || 0, /^[hlmtso]$/.test(e.k) ? e.k : ''].join(':');
+  }).filter(Boolean).join('|');
+}
+function unpackEv(s, tx) {
+  const out = {};
+  for (const r of String(s || '').split('|')) {
+    const f = r.split(':'); if (f.length < 5) continue;
+    const i = +f[0], c = CLS[+f[1]]; if (!c || !(i >= 0)) continue;
+    const same = f[3] === '=';
+    out[i] = { cls: c.k, acc: +f[2] || 0, best: same ? '' : f[3], same, loss: +f[4] || 0, k: f[5] || '', why: '', whyBad: '', bestSan: '' };
+    const t = tx && tx[i]; if (t) { out[i].why = t[0] || ''; out[i].whyBad = t[1] || ''; out[i].tx = 1; }
+  }
+  return out;
+}
+const evCount = s => s ? String(s).split('|').length : 0;
+function libTexts(ev) { const tx = {}; for (const [i, x] of Object.entries(ev || {})) if (isNote(x) && (x.why || x.whyBad || x.tx)) tx[i] = [x.why || '', x.whyBad || '']; return Object.keys(tx).length ? tx : null; }
+const firstW = e => !e.st || String(e.st).split(/\s+/)[1] !== 'b';
+const minePly = (e, i) => !e.me || ((i % 2 === 0) === (firstW(e) === (e.me === 'w')));
+
+/* ----- keeping finished games ----- */
+function libPut(e) {
+  const i = S.games.findIndex(x => x.id === e.id);
+  if (i >= 0) S.games[i] = Object.assign({}, S.games[i], e); else S.games.push(e);
+  S.games.sort((a, b) => (a.t || 0) - (b.t || 0));
+  if (S.games.length > LIB_MAX) S.games = S.games.slice(-LIB_MAX);
+}
+function libAdd(g) {
+  if (!g || g.lib || g.v === 'hs' || !g.moves || !g.moves.length) return;
+  const net = g.opp === 'net', pvp = g.opp === 'human';
+  let op = 'AI';
+  try { op = net ? (g.net && g.net.op && g.net.op.name ? cleanName(g.net.op.name) : 'เพื่อน') : pvp ? 'สองคนในเครื่องนี้' : charOf(g).n + ' ระดับ ' + ((g.level | 0) + 1); } catch (e) {}
+  const t = Date.now(), e = { id: 'g' + g.t0, g0: g.t0, t, v: g.v, me: pvp ? '' : (g.me === 'b' ? 'b' : 'w'), res: g.over || '', why: g.reason || '', src: net ? 'net' : pvp ? 'pvp' : 'ai', mode: g.mode === 'rated' ? 'rated' : 'practice', lv: g.level | 0, op, mv: g.moves.join(' '), ev: packEv(g.evals) };
+  if (g.custom && g.start) e.st = g.start;
+  const tx = libTexts(g.evals); if (tx) e.tx = tx;
+  g.libT = t; libPut(e);
+}
+function libSave(g) {
+  const e = S.games.find(x => x.id === (g.lib && g.lib.id)); if (!e) return;
+  e.ev = packEv(g.evals); const tx = libTexts(g.evals); if (tx) e.tx = tx; e.u = Date.now(); save();
+}
+
+/* ----- a kept game back on the board ----- */
+function libGame(e) {
+  const v = e.v === 'mk' ? 'mk' : 'ch';
+  const g = newGameState(v, e.mode === 'rated' ? 'rated' : 'practice', e.lv | 0, e.me === 'b' ? 'b' : 'w', { start: e.st || undefined, tc: 'none' });
+  g.moves = String(e.mv || '').split(/\s+/).filter(Boolean); g.sans = []; g.evals = unpackEv(e.ev, e.tx);
+  g.t0 = e.g0 || g.t0; g.lib = { id: e.id, me: e.me || '', op: e.op || '', src: e.src || '', t: e.t || 0 };
+  g.counted = true; g.endSounded = true; g.hi = true;
+  g.over = null; g.reason = null;
+  if (e.why === 'resign' || e.why === 'time') { g.reason = e.why; g.over = e.res || null; if (e.why === 'resign') g.resigned = e.res === '1-0' ? 'b' : 'w'; else g.flagged = e.res === '1-0' ? 'b' : 'w'; }
+  return g;
+}
+function libFill(g) {
+  const p = new Pos(g.start, g.v);
+  g.moves.forEach((u, i) => { const e = g.evals[i]; if (e && e.best && !e.bestSan) { const m = p.fromUci(e.best); if (m) e.bestSan = p.san(m); } const m = p.fromUci(u); if (m) p.make(m); });
+}
+function openLib(id, ply) {
+  const e = S.games.find(x => x.id === id); if (!e) return;
+  if (S.hsOn && window.HS && !HS.close()) { ltoast('<b>กำลังเล่นหมากฮอสกับเพื่อนอยู่ ออกจากห้องก่อน</b>'); return; }
+  const cur = G();
+  if (isNet() && !cur.over && cur.moves.length) { ltoast('<b>กำลังเล่นกับเพื่อนอยู่ ออกจากห้องก่อนแล้วค่อยเปิดเกมเก่า</b>'); return; }
+  if (HASNET && isNet()) NET.leave(true);
+  if (!cur.lib) S.paused = !cur.over && cur.moves.length && !gameStatus().over ? cur : null;
+  gtoken++; anaToken++; thinking = false; hintArrow = null; premove = null; pendConfirm = null; rv = null;
+  S.game = libGame(e); S.flip = false; rebuild(); libFill(G());
+  show('play'); renderPlay(); openReview(ply);
+}
+const revPlies = g => g.lib && !g.lib.me ? g.moves.map((_, i) => i) : myPlies();
+function moveLabel(g, i) { const fw = new Pos(g.start, g.v).turn === WHITE, k = i + (fw ? 0 : 1); return (Math.floor(k / 2) + 1) + (k % 2 ? '...' : '.') + (g.sans[i] || ''); }
+/* analyse the moves of a kept game that have no verdict yet, one at a time, while the review is open */
+async function libReview(R) {
+  const g = G(); if (!g.lib) return;
+  const todo = revPlies(g).filter(i => !g.evals[i] || (isNote(g.evals[i]) && !g.evals[i].tx && !g.evals[i].why && !g.evals[i].whyBad));
+  if (!todo.length) return;
+  R.ana = { n: todo.length, k: 0 }; renderReview();
+  for (const i of todo) {
+    if (rv !== R || G() !== g) return;
+    let a = null; try { a = await ask(W2, { kind: 'analyze', v: g.v, start: g.start, moves: g.moves.slice(0, i), played: g.moves[i], time: 900 }); } catch (e) {}
+    if (rv !== R || G() !== g) return;
+    if (a && typeof a.sBest === 'number') { const jv = judge(a); jv.tx = 1; g.evals[i] = jv; if (g.lib.me && isBad(jv)) keepMistake(g, i, jv); }
+    R.ana.k++; libSave(g); renderReview();
+  }
+  R.ana = null; libSave(g); renderReview();
+}
+function libReviewExtras(R) {
+  const g = G(), el = $('rv-mist'), an = $('rv-ana'); if (!el) return;
+  if (an) { an.hidden = !(R.ana && R.ana.n); if (R.ana) an.textContent = 'กำลังวิเคราะห์' + (g.lib && !g.lib.me ? 'ทุกตา' : 'ตาของคุณ') + ' ' + R.ana.k + '/' + R.ana.n; }
+  const bad = revPlies(g).filter(i => isNote(g.evals[i]));
+  const any = revPlies(g).some(i => g.evals[i]);
+  el.hidden = !bad.length && !(any && !R.ana);
+  el.innerHTML = bad.length ? '<b>จุดที่พลาด</b>' + bad.map(i => { const c = CLS[CI[g.evals[i].cls]]; return `<button class="chip" type="button" data-i="${i}" aria-pressed="${R.i === i + 1}">${esc(moveLabel(g, i))} <i style="color:${c.col}">${c.sym}</i></button>`; }).join('') : '<span class="sub">ไม่มีตาที่พลาดในเกมนี้</span>';
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { R.i = +b.dataset.i + 1; renderReview(); });
+  $('rv-close').textContent = g.lib && S.paused ? 'กลับไปเกมที่ค้างไว้' : 'ปิดรีวิว';
+}
+
+/* ----- reading a move list: the app's own copied list, typed moves or PGN ----- */
+const RX_MK = /^(ขุน|เม็ด|โคน|ม้า|เรือ)?[กขคงจฉชญ]?[1-8]?x?[กขคงจฉชญ][1-8](=เม็ด)?$/;
+const RX_CH = /^(?:[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=?[NBRQ])?|O-O(?:-O)?|[a-h][1-8][a-h][1-8][qrbn]?)$/;
+function lbTok(raw) {
+  let t = String(raw).trim();
+  t = t.replace(/^\d+\s*(?:\.{1,3}|…)/, '').replace(/^(?:…|\.{2,3})/, '');
+  t = t.replace(/[★✓·!?+#]+/g, '').replace(/×/g, 'x').replace(/^0-0-0$/, 'O-O-O').replace(/^0-0$/, 'O-O');
+  if (/^เบี้ย/.test(t)) t = t.slice(5);
+  return t;
+}
+function lbLoose(san, v) {
+  const s = san.replace(/[+#]/g, '');
+  const m = v === 'mk' ? s.match(/^(ขุน|เม็ด|โคน|ม้า|เรือ)?(?:[กขคงจฉชญ]?[1-8]?)x?([กขคงจฉชญ][1-8])(=เม็ด)?$/) : s.match(/^([NBRQK])?(?:[a-h]?[1-8]?)x?([a-h][1-8])(=[NBRQ])?$/);
+  return m ? [(m[1] || '') + m[2] + (m[3] || ''), (m[1] || '') + m[2]] : [s];
+}
+function lbMatch(p, tok) {
+  const legal = p.legal(), clean = s => s.replace(/[+#]/g, '').replace(/x/g, '');
+  if (p.v === 'ch' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(tok)) { const m = p.fromUci(tok, legal); if (m) return m; }
+  const sans = legal.map(m => [m, p.san(m, legal)]);
+  let c = sans.filter(([, s]) => clean(s) === clean(tok));
+  if (c.length === 1) return c[0][0];
+  if (c.length > 1) return -1;
+  const t = clean(tok);
+  c = sans.filter(([, s]) => lbLoose(s, p.v).map(clean).includes(t));
+  return c.length === 1 ? c[0][0] : c.length > 1 ? -1 : 0;
+}
+function parseWith(text, v) {
+  const p = new Pos(null, v), moves = [], sans = [], RX = v === 'mk' ? RX_MK : RX_CH;
+  let err = null, res = '', extra = 0;
+  for (const raw of text.split(/[\s,;]+/)) {
+    if (!raw) continue;
+    if (/^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(raw)) { res = raw === '½-½' ? '1/2-1/2' : raw === '*' ? '' : raw; continue; }
+    const tok = lbTok(raw); if (!tok || !RX.test(tok)) continue;
+    if (p.status().over) { extra++; continue; }
+    const m = lbMatch(p, tok);
+    if (m <= 0) { err = { ply: moves.length, tok: raw, amb: m < 0 }; break; }
+    sans.push(p.san(m)); moves.push(p.uci(m)); p.make(m);
+  }
+  const st = p.status();
+  return { v, moves, sans, err, extra, res: st.over ? st.result : res, reason: st.over ? st.reason : '', over: !!st.over };
+}
+function parseMoves(text) {
+  let t = String(text || '').replace(/\{[^}]*\}/g, ' ').replace(/\[[^\]]*\]/g, ' ');
+  for (let k = 0; k < 4; k++) t = t.replace(/\([^()]*\)/g, ' ');
+  const toks = t.split(/[\s,;]+/).map(lbTok), nMk = toks.filter(x => RX_MK.test(x)).length, nCh = toks.filter(x => RX_CH.test(x)).length;
+  const r = parseWith(t, nMk > nCh ? 'mk' : 'ch');
+  r.side = /(?:เล่น|ถือ)\s*(?:ฝ่าย|ฝั่ง)?\s*ขาว|\bI (?:played|was|am) white\b/i.test(text) ? 'w' : /(?:เล่น|ถือ)\s*(?:ฝ่าย|ฝั่ง)?\s*ดำ|\bI (?:played|was|am) black\b/i.test(text) ? 'b' : null;
+  return r;
+}
+let pasteSide = null, pastePicked = false, pasteRes = null;
+function openPaste() { pasteSide = null; pastePicked = false; $('lib-txt').value = ''; pasteRender(); $('lib-sheet').classList.add('on'); setTimeout(() => { try { $('lib-txt').focus(); } catch (e) {} }, 60); }
+function pasteRender() {
+  const txt = $('lib-txt').value, r = txt.trim() ? parseMoves(txt) : null; pasteRes = r;
+  if (r && !pastePicked) pasteSide = r.side;
+  chips($('lib-side'), [['w', 'ขาว'], ['b', 'ดำ'], ['n', 'ไม่ได้เล่นเอง']], pasteSide === '' ? 'n' : pasteSide, k => { pasteSide = k === 'n' ? '' : k; pastePicked = true; pasteRender(); });
+  let msg = 'วางรายการตาเดินลงในช่องด้านบน', bad = true;
+  if (r) {
+    const at = e => (Math.floor(e.ply / 2) + 1) + (e.ply % 2 ? ' ดำ' : ' ขาว');
+    if (r.err) msg = (r.moves.length ? 'อ่านได้ ' + r.moves.length + ' ครั้ง แล้วหยุดที่ตาที่ ' : 'อ่านไม่ได้ตั้งแต่ตาที่ ') + at(r.err) + ': "' + r.err.tok + '" ' + (r.err.amb ? 'มีหมากไปช่องนั้นได้มากกว่าหนึ่งตัว ใส่อักษรช่องเดิมของหมากด้วย' + (r.v === 'mk' ? ' เช่น ม้าขค6' : ' เช่น Nbd2') : 'เดินไม่ได้ในตำแหน่งนั้น แก้ตานี้แล้วลองใหม่');
+    else if (!r.moves.length) msg = 'ยังไม่พบตาเดินในข้อความนี้';
+    else {
+      bad = false;
+      const end = r.over ? (r.reason === 'mate' ? ' · จบด้วยรุกจน' : ' · จบเกม') : r.res ? ' · ผล ' + r.res : '';
+      msg = VNAME[r.v] + ' · อ่านได้ ' + Math.ceil(r.moves.length / 2) + ' ตา' + end + (r.extra ? ' · ไม่นับตาที่อยู่หลังเกมจบ' : '') + (pasteSide === null ? ' · เลือกฝ่ายที่คุณเล่นก่อน' : '');
+    }
+  }
+  $('lib-msg').textContent = msg;
+  $('lib-go').disabled = bad || pasteSide === null;
+}
+function pasteGo() {
+  const r = pasteRes; if (!r || r.err || !r.moves.length || pasteSide === null) return;
+  const mv = r.moves.join(' '), id = 'p' + hashStr(r.v + ':' + mv);
+  let e = S.games.find(x => x.id === id);
+  if (!e) { const t = Date.now(); e = { id, g0: t, t, v: r.v, me: pasteSide, res: r.res || '', why: r.reason || '', src: 'paste', mode: 'practice', lv: 0, op: 'คู่แข่ง', mv, ev: '' }; libPut(e); }
+  else e.me = pasteSide;
+  save(); $('lib-sheet').classList.remove('on'); openLib(id);
+}
+
+/* ----- the library on the stats screen ----- */
+let libAll = false;
+function libRes(e) {
+  if (!e.res) return 'ไม่ทราบผล';
+  if (e.res === '1/2-1/2') return 'เสมอ';
+  if (!e.me) return e.res === '1-0' ? 'ขาวชนะ' : 'ดำชนะ';
+  return (e.res === '1-0') === (e.me === 'w') ? 'ชนะ' : 'แพ้';
+}
+function libSum(e) {
+  const ev = unpackEv(e.ev), mine = Object.keys(ev).map(Number).filter(i => minePly(e, i)).map(i => ev[i]);
+  return { n: mine.length, acc: mine.length ? Math.round(mine.reduce((a, x) => a + x.acc, 0) / mine.length) : null, bad: mine.filter(isBad).length };
+}
+function renderLib() {
+  const el = $('st-lib'); if (!el) return;
+  const v = S.stV || 'all', L = S.games.filter(e => v === 'all' || e.v === v).slice().reverse(), show = libAll ? L : L.slice(0, 8);
+  const rows = show.map(e => {
+    const s = libSum(e), n = Math.ceil(String(e.mv || '').split(/\s+/).filter(Boolean).length / 2);
+    const side = e.me ? (e.me === 'w' ? 'ขาว' : 'ดำ') : '';
+    return `<li><button class="librow" type="button" data-id="${esc(e.id)}"><span class="lt"><b>${libRes(e)}</b> · ${esc(e.op || 'คู่แข่ง')}${side ? ' · คุณเล่น' + side : ''}</span><span class="ls">${libDate(e.t)} · ${VNAME[e.v] || ''} · ${n} ตา${s.acc !== null ? ' · แม่นยำ ' + s.acc + '%' : ' · ยังไม่ได้วิเคราะห์'}${s.bad ? ' · พลาด ' + s.bad + ' ตา' : ''}${e.src === 'paste' ? ' · วางเอง' : ''}</span></button></li>`;
+  }).join('');
+  el.innerHTML = `<div class="card libcard"><div class="row libhead"><h3>คลังเกม</h3><button class="btn" type="button" id="lib-paste">วางรายการตาเดิน</button></div>
+    <p class="sub">${L.length ? 'เก็บเกมที่เล่นจบ' + (v === 'all' ? '' : 'ใน' + VNAME[v]) + ' ' + L.length + ' เกม แตะเกมเพื่อดูบนกระดานทีละตา' : 'ยังไม่มีเกมในคลัง เล่นจนจบหนึ่งเกม หรือวางรายการตาเดินที่คัดลอกมา'} · เก็บได้ ${LIB_MAX} เกมล่าสุด${HASCLOUD ? ' และซิงก์ทุกเครื่องที่ล็อกอิน' : ''}</p>
+    ${rows ? '<ul class="libl">' + rows + '</ul>' : ''}${L.length > 8 ? `<button class="btn" type="button" id="lib-more" style="width:100%;margin-top:8px">${libAll ? 'แสดงน้อยลง' : 'ดูทั้งหมด ' + L.length + ' เกม'}</button>` : ''}</div>`;
+  $('lib-paste').onclick = openPaste;
+  el.querySelectorAll('.librow').forEach(b => b.onclick = () => openLib(b.dataset.id));
+  const mo = $('lib-more'); if (mo) mo.onclick = () => { libAll = !libAll; renderLib(); };
+}
+
+/* ----- repeated mistakes: own mistakes from kept games and from stored mistakes, grouped by kind ----- */
+function phaseOf(fen, ply, v) {
+  if (ply < 20) return 'o';
+  const b = String(fen).split(' ')[0], big = (b.match(v === 'mk' ? /[nsrmNSRM]/g : /[nbrqNBRQ]/g) || []).length;
+  return big <= 4 ? 'e' : 'm';
+}
+function habitItems(v) {
+  const M = new Map(), ok = x => v === 'all' || x.v === v;
+  for (const e of S.games) {
+    if (!e.me || !ok(e)) continue;
+    const ev = unpackEv(e.ev, e.tx), mv = String(e.mv || '').split(/\s+/).filter(Boolean);
+    if (!Object.keys(ev).some(i => isBad(ev[i]) && minePly(e, +i))) continue;
+    const p = new Pos(e.st || null, e.v);
+    for (let i = 0; i < mv.length; i++) {
+      const x = ev[i];
+      if (isBad(x) && minePly(e, i) && x.best) {
+        const fen = p.fen(), pm = p.fromUci(mv[i]), bm = p.fromUci(x.best);
+        if (pm && bm) M.set(fen + '|' + mv[i], { key: fen + '|' + mv[i], v: e.v, gid: String(e.g0 || e.id), ply: i, fen, played: mv[i], best: x.best, playedSan: p.san(pm), bestSan: p.san(bm), why: x.why, k: x.k || '', t: e.t });
+      }
+      const m = p.fromUci(mv[i]); if (!m) break; p.make(m);
+    }
+  }
+  for (const x of S.mistakes) {
+    if (!x || !ok(x) || !x.fen || !x.played || !x.best) continue;
+    const key = x.fen + '|' + x.played, o = M.get(key);
+    if (o) { o.mid = x.id; o.fixed = !!x.fixed; if (!o.k && x.k) o.k = x.k; continue; }
+    M.set(key, { key, v: x.v, gid: String(x.gid), ply: x.ply | 0, fen: x.fen, played: x.played, best: x.best, playedSan: x.playedSan, bestSan: x.bestSan, why: x.why, k: x.k || '', mid: x.id, fixed: !!x.fixed, t: x.t });
+  }
+  return [...M.values()];
+}
+function analyzedGames(v) {
+  const ok = x => v === 'all' || x.v === v, libT = new Set(); let n = 0;
+  for (const e of S.games) if (e.me && ok(e) && e.ev) { n++; libT.add(e.t); }
+  for (const h of S.history) if (h && ok(h) && h.n > 0 && !libT.has(h.t)) n++;
+  return n;
+}
+let clsRun = false;
+// mistakes kept before this version carry no kind yet: work it out once, a few at a time
+function classifyOld() {
+  if (clsRun) return; clsRun = true; let n = 0;
+  const step = () => {
+    const x = S.mistakes.find(y => y && !y.k && y.fen && y.played && y.best);
+    if (!x) { clsRun = false; save(); if (S.view === 'stats') renderHabit(); return; }
+    try { const p = new Pos(x.fen, x.v), pm = p.fromUci(x.played), bm = p.fromUci(x.best); x.k = pm ? kindOf(E.explainBad(p, pm, bm)) : 'o'; } catch (e) { x.k = 'o'; }
+    if (++n % 4 === 0) { save(); if (S.view === 'stats') renderHabit(); }
+    setTimeout(step, 30);
+  };
+  setTimeout(step, 50);
+}
+function habitPool(v, k) {
+  const th = KIND[k][2], seen = new Set(), P = [];
+  for (const t of th) for (const z of themePool(v, t)) if (!seen.has(z.id)) { seen.add(z.id); P.push(z); }
+  return P;
+}
+function habitSet(k, v, L) {
+  const own = [...L.filter(x => !x.fixed), ...L.filter(x => x.fixed)].sort((a, b) => (!!a.fixed - !!b.fixed) || (b.t || 0) - (a.t || 0)).slice(0, 6).map(x => ({
+    id: x.mid || ('h' + hashStr(x.key)), mid: x.mid || null, src: 'm', v: x.v, lvl: 0, goal: 'fix', fen: x.fen, line: [x.best], played: x.played, playedSan: x.playedSan, ply: x.ply, mist: !!x.mid,
+    hint: 'ในเกม คุณเดิน ' + x.playedSan + ' ซึ่งเสียเปรียบ ลองหาตาอื่น', why: 'ตาที่ดีที่สุดคือ ' + x.bestSan + (x.why ? ' · ' + x.why : '') }));
+  const vv = v === 'all' ? (own[0] ? own[0].v : 'ch') : v, P = habitPool(vv, k);
+  const pz = [...shuffle(P.filter(z => !solvedPz(z))), ...shuffle(P.filter(solvedPz))].slice(0, 4).map(z => asItem(z, vv));
+  return [...own, ...pz];
+}
+function startHabit(k) {
+  const v = S.stV || 'all', L = habitItems(v).filter(x => x.k === k); if (!L.length) return;
+  sessStart({ kind: 'habit', title: 'ฝึก: ' + KIND[k][0], items: habitSet(k, v, L), back: 'stats', remake: () => (startHabit(k), null) });
+}
+function renderHabit() {
+  const el = $('st-habit'); if (!el) return;
+  const v = S.stV || 'all', all = habitItems(v), items = all.filter(x => x.k), pend = all.length - items.length;
+  if (S.mistakes.some(x => x && !x.k && x.fen && x.played && x.best)) classifyOld();
+  const nG = analyzedGames(v), gOf = L => new Set(L.map(x => x.gid)).size, games = gOf(items), enough = nG >= 3;
+  const vt = v === 'all' ? '' : VNAME[v] + ' · ';
+  if (!all.length) { el.innerHTML = `<div class="card habit"><h3>จุดที่พลาดซ้ำ</h3><p class="sub">${vt}${nG ? 'วิเคราะห์แล้ว ' + nG + ' เกม ยังไม่พบตาที่พลาดหนัก' : 'ยังไม่มีเกมที่วิเคราะห์ เล่นกับ AI จนจบ หรือวางรายการตาเดินในคลังเกมแล้วเปิดดู'}</p></div>`; return; }
+  const by = {}; items.forEach(x => (by[x.k] = by[x.k] || []).push(x));
+  const order = Object.keys(KIND).filter(k => by[k]).sort((a, b) => by[b].length - by[a].length || gOf(by[b]) - gOf(by[a]));
+  let head = '';
+  const threat = items.filter(x => THREAT.includes(x.k)), tg = gOf(threat), top = order.find(k => gOf(by[k]) >= 2 && by[k].length >= 2);
+  if (!enough) head = `<p class="hnote">ยังสรุปเป็นนิสัยไม่ได้ เพราะมีเกมที่วิเคราะห์แล้ว ${nG} เกม ต้องมีอย่างน้อย 3 เกม ด้านล่างคือสิ่งที่พบจนถึงตอนนี้</p>`;
+  else if (threat.length >= 2 && tg >= 2 && threat.length * 2 >= items.length) head = `<p class="hl">จุดที่พลาดบ่อยที่สุดคือไม่ทันเห็นสิ่งที่อีกฝ่ายขู่ ${threat.length} จาก ${items.length} ตา ใน ${tg} เกม</p>`;
+  else if (top) head = `<p class="hl">จุดที่พลาดบ่อยที่สุดคือ${KIND[top][0]} ${by[top].length} จาก ${items.length} ตา ใน ${gOf(by[top])} เกม</p>`;
+  else head = `<p class="hnote">ตาที่พลาดยังกระจายกัน ยังไม่มีแบบไหนเกิดใน 2 เกมขึ้นไป</p>`;
+  let phase = '';
+  if (enough && items.length >= 3) {
+    const ph = {}; items.forEach(x => { const p = phaseOf(x.fen, x.ply, x.v); (ph[p] = ph[p] || []).push(x); });
+    const pk = Object.keys(ph).sort((a, b) => ph[b].length - ph[a].length)[0];
+    if (ph[pk].length >= 3 && ph[pk].length >= 0.6 * items.length && gOf(ph[pk]) >= 2) phase = `<p class="sub">พลาดบ่อยใน${PHASE[pk]} ${ph[pk].length} จาก ${items.length} ตา</p>`;
+  }
+  const rows = order.map(k => {
+    const L = by[k], g = gOf(L), rep = enough && g >= 2 && L.length >= 2, n = habitSet(k, v, L).length;
+    return `<div class="hrow"><div class="ht"><b>${KIND[k][0]}</b>${rep ? '<span class="tag">ซ้ำ</span>' : ''}</div><p class="sub">${L.length} ตา ใน ${g} เกม · ${KIND[k][1]}</p><button class="btn" type="button" data-k="${k}">ฝึกจุดนี้ ${n} ข้อ</button></div>`;
+  }).join('');
+  el.innerHTML = `<div class="card habit"><h3>จุดที่พลาดซ้ำ</h3><p class="sub">${vt}วิเคราะห์แล้ว ${nG} เกม · ตาที่พลาดหนัก ${items.length} ตา จาก ${games} เกม${pend ? ' · กำลังจัดกลุ่มอีก ' + pend + ' ตา' : ''}</p>${head}${phase}${rows}<p class="foot" style="margin:8px 0 0">นับเฉพาะตาของคุณที่ทำให้เสียเปรียบหนัก โจทย์ฝึกเป็นตำแหน่งจากเกมของคุณก่อน ตามด้วยโจทย์แบบเดียวกันในแอป</p></div>`;
+  el.querySelectorAll('.hrow button').forEach(b => b.onclick = () => startHabit(b.dataset.k));
+}
+$('lib-txt').oninput = pasteRender;
+$('lib-go').onclick = pasteGo;
+$('lib-x').onclick = () => $('lib-sheet').classList.remove('on');
+$('b-lib').onclick = () => { show('stats'); setTimeout(() => { const x = $('st-lib'); try { x && x.scrollIntoView({ block: 'start' }); } catch (e) {} }, 60); };
+$('b-librv').onclick = () => openReview();
+Object.assign(window.__ruk, { lib: { parseMoves, habitItems, analyzedGames, openLib, libAdd, packEv, unpackEv, kindOf, openPaste, startHabit, renderHabit, renderLib, classifying: () => clsRun } });
 
 window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(S)));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
