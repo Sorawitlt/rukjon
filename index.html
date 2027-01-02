@@ -2187,7 +2187,7 @@ function xSac(pos, m) {
     const t = p & 7, at = pos.b[c & 63] & 7;
     pos.make(c); const back = pos.attacked(s, us); pos.unmake();
     const net = pos.val[t] - (back && at !== KING ? pos.val[at] : 0) - got;
-    if (net >= 150 && (!worst || net > worst.net)) worst = { t, sq: s, net, cap: c, by: at };
+    if (net >= 100 && (!worst || net > worst.net)) worst = { t, sq: s, net, cap: c, by: at };
   }
   pos.unmake();
   return worst;
